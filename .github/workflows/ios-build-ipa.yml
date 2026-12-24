@@ -17,8 +17,8 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
-    timeout-minutes: 120
+    runs-on: macos-15-intel
+    timeout-minutes: 300
     name: RoboVM iOS build (unsigned IPA)
     env:
       APP_ID: ${{ github.event.inputs.bundle_id || 'forge.cardforge.ios' }}
