@@ -65,17 +65,23 @@ public class UiSmokeTest {
         return (T) task.get();
     }
 
+    private static boolean started() {
+        return Forge.getCurrentScreen() != null;
+    }
+
     private static void waitFor(final String what, final int seconds, final BooleanSupplier condition) throws Exception {
         final long end = System.currentTimeMillis() + seconds * 1000L;
         while (System.currentTimeMillis() < end) {
             try {
-                if (Gdx.app != null && condition.getAsBoolean()) {
+                //on the UI thread, and not before the app has made its first screen
+                if (Gdx.app != null && Gdx.graphics != null && Gdx.gl != null && started()
+                        && UiSmokeTest.<Boolean>ui(condition::getAsBoolean)) {
                     Thread.sleep(1200); //let animations end
                     System.out.println("STEP " + what);
                     return;
                 }
-            } catch (RuntimeException e) {
-                //the UI thread is changing it
+            } catch (java.util.concurrent.ExecutionException e) {
+                //not ready
             }
             Thread.sleep(200);
         }
@@ -139,7 +145,8 @@ public class UiSmokeTest {
     }
 
     private static void run() throws Exception {
-        waitFor("home screen", 420, () -> Forge.getCurrentScreen() == HomeScreen.instance || Forge.getCurrentScreen() != null && FOverlay.getTopOverlay() != null);
+        waitFor("home screen", 420, () -> Forge.getCurrentScreen() instanceof HomeScreen);
+        Thread.sleep(3000);
         while (FOverlay.getTopOverlay() != null) {
             picture("first-run");
             press("Not Now");

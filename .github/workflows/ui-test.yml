@@ -27,7 +27,7 @@ jobs:
           java-version: '17'
           cache: maven
       - name: Install a software screen
-        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 imagemagick
       - name: Build
         run: |
           mvn -B -ntp -q compile dependency:build-classpath -pl forge-gui-mobile-dev -am -Dmdep.outputFile="$RUNNER_TEMP/cp"
@@ -57,3 +57,11 @@ jobs:
         with:
           name: screens
           path: ${{ runner.temp }}/shots
+      - name: Pictures in the log
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/shots" || exit 0
+          for f in */*.png; do
+            convert "$f" -resize 900x900 -quality 60 /tmp/p.jpg
+            echo "PICTURE $f $(base64 -w0 /tmp/p.jpg)"
+          done
