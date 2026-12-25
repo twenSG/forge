@@ -13,7 +13,9 @@ import forge.Forge;
 import forge.deck.Deck;
 import forge.deck.DeckType;
 import forge.deck.FDeckChooser;
+import forge.game.Game;
 import forge.game.GameType;
+import forge.game.player.Player;
 import forge.gamemodes.tournament.MetaTournament;
 import forge.localinstance.properties.ForgeConstants;
 import forge.model.FModel;
@@ -144,6 +146,37 @@ public class UiSmokeTest {
         });
     }
 
+    private static boolean isPlaying() {
+        return Forge.getCurrentScreen() instanceof MatchScreen && !hasResult(false) && MatchController.getHostedMatch() != null
+                && MatchController.getHostedMatch().getGame() != null && !MatchController.getHostedMatch().getGame().isGameOver()
+                && MatchController.instance.getGameController() != null;
+    }
+
+    private static boolean hasResult(final boolean withDialog) {
+        for (final FOverlay o : FOverlay.getOverlays()) {
+            if (o instanceof ViewWinLose) { return !withDialog || FOverlay.getTopOverlay() != o; }
+        }
+        return false;
+    }
+
+    private static void enter(final int event, final int length) throws Exception {
+        start();
+        choose("event", event);
+        choose("format", 2);
+        choose("length", length);
+        waitFor("deck chooser", 60, () -> FOverlay.getTopOverlay() != null);
+        press("OK");
+        waitFor("tournament", 30, () -> MetaTournament.get() != null);
+    }
+
+    private static void pressOnScreen(final String text) throws Exception {
+        ui(() -> {
+            find(Forge.getCurrentScreen(), FButton.class, text).trigger();
+            return null;
+        });
+        Thread.sleep(1500);
+    }
+
     private static void run() throws Exception {
         waitFor("home screen", 420, () -> Forge.getCurrentScreen() instanceof HomeScreen || FOverlay.getTopOverlay() != null);
         Thread.sleep(3000);
@@ -205,6 +238,66 @@ public class UiSmokeTest {
         ui(() -> { Forge.openScreen(new MetaTrophyScreen()); return null; });
         Thread.sleep(1500);
         picture("trophies");
+
+        //win a larger event, best of 3, with a restart of the app between the rounds
+        ui(() -> { Forge.openScreen(new MetaTournamentScreen()); return null; });
+        enter(1, 1);
+        for (int round = 1; round <= 6; round++) {
+            waitFor("larger event, round " + round, 60, () -> Forge.getCurrentScreen() instanceof MetaTournamentScreen && FOverlay.getTopOverlay() == null);
+            ui(() -> { //read the saved file again
+                final java.lang.reflect.Field f = MetaTournament.class.getDeclaredField("current");
+                f.setAccessible(true);
+                f.set(null, null);
+                Forge.getCurrentScreen().onActivate();
+                return null;
+            });
+            Thread.sleep(500);
+            picture("larger-round-" + round);
+            pressOnScreen("Standings");
+            picture("standings-" + round);
+            press("OK");
+            start();
+            for (int game = 1; game <= 2; game++) {
+                waitFor("game " + game, 120, UiSmokeTest::isPlaying);
+                Thread.sleep(5000);
+                while (ui(() -> FOverlay.getTopOverlay() != null)) {
+                    press("OK");
+                }
+                ui(() -> {
+                    final Game g = MatchController.getHostedMatch().getGame();
+                    for (final Player player : g.getPlayers()) {
+                        if (player.getController().isAI()) {
+                            player.concede();
+                        }
+                    }
+                    g.getAction().checkGameOverCondition();
+                    ((forge.player.PlayerControllerHuman) MatchController.instance.getGameController()).getInputQueue().onGameOver(true);
+                    return null;
+                });
+                final boolean last = game == 2;
+                waitFor("won", 60, () -> hasResult(last));
+                Thread.sleep(1500);
+                picture("larger-result-" + round + "-" + game);
+                press(last ? "OK" : "Next Game");
+            }
+            press("Back to tournament");
+        }
+        waitFor("end of the larger event", 60, () -> Forge.getCurrentScreen() instanceof MetaTournamentScreen && MetaTournament.get() == null);
+        if (MetaTournament.getTrophies().size() < 6) {
+            throw new AssertionError("No cup: " + MetaTournament.getTrophies());
+        }
+        pressOnScreen("Trophies");
+        picture("trophies-won");
+
+        //leave an event
+        ui(() -> { Forge.back(); return null; });
+        waitFor("tournament screen again", 20, () -> Forge.getCurrentScreen() instanceof MetaTournamentScreen);
+        enter(0, 0);
+        pressOnScreen("Drop out");
+        picture("drop-out");
+        ui(() -> { find(FOverlay.getTopOverlay(), FButton.class, null).trigger(); return null; });
+        waitFor("no tournament", 30, () -> MetaTournament.get() == null);
+        picture("dropped");
 
         //the meta decks
         final FDeckChooser chooser = ui(() -> new FDeckChooser(GameType.DeckManager, false, null));

@@ -46,7 +46,7 @@ jobs:
             export HOME="$RUNNER_TEMP/home-$name"
             mkdir -p "$HOME/.forge/preferences"
             printf 'UI_SELECTOR_MODE=Classic\nUI_LANGUAGE=en-US\n' > "$HOME/.forge/preferences/forge.preferences"
-            timeout 900 xvfb-run -a -s "-screen 0 1920x1400x24" java $OPENS -Duser.home="$HOME" -Xmx4g \
+            timeout 1000 xvfb-run -a -s "-screen 0 1920x1400x24" java $OPENS -Duser.home="$HOME" -Xmx4g \
               -cp "$RUNNER_TEMP/classes:target/classes:$(cat "$RUNNER_TEMP/cp")" UiSmokeTest "$RUNNER_TEMP/shots/$name" "$@" > "$RUNNER_TEMP/$name.log" 2>&1 || code=1
             echo "=== $name"; grep -E "^STEP|SMOKE|Exception|Error|^	at |Timeout" "$RUNNER_TEMP/$name.log" | head -80; tail -15 "$RUNNER_TEMP/$name.log"
             cp "$RUNNER_TEMP/$name.log" "$RUNNER_TEMP/shots/" 
@@ -62,6 +62,6 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/shots" || exit 0
           for f in */*.png; do
-            convert "$f" -resize 900x900 -quality 45 /tmp/p.jpg
+            convert "$f" -resize 760x760 -quality 40 /tmp/p.jpg
             base64 -w4000 /tmp/p.jpg | sed "s|^|PICTURE $f |"
           done
