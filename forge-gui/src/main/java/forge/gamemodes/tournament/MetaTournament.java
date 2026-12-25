@@ -135,7 +135,7 @@ public final class MetaTournament {
         final List<String> names = new ArrayList<>();
         names.add(GamePlayerUtil.getGuiPlayer().getName());
         while (names.size() < playersFor(rounds)) {
-            names.add(NameGenerator.getRandomName("Any", "Generic", names));
+            names.add(NameGenerator.getRandomName("Any", "Generic", new ArrayList<>(names))); //it adds the name to the list it is given
         }
         t.swiss = new Tournament(event, t.settings(Structure.SWISS, rounds), names, 1);
         current = t;

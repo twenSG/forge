@@ -26,6 +26,9 @@ public class MetaTournamentTest extends AITest {
     /** Plays a tournament to its end, and saves and loads it before each match. */
     private static Outcome play(final int rounds, final int cut, final boolean win) {
         MetaTournament t = MetaTournament.start("Test", "Modern", rounds, cut, 3, deck());
+        final List<String> players = t.toLines().stream().filter(l -> l.startsWith("player=")).toList();
+        assertEquals(players.size(), MetaTournament.playersFor(rounds));
+        assertEquals(players.stream().distinct().count(), players.size());
         for (int match = 1; match < 20; match++) {
             final String before = t.getStandingsText() + t.getRoundName() + t.getOpponentName();
             t = MetaTournament.load(splitLines(t.toLines()));
