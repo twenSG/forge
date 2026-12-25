@@ -31,8 +31,8 @@ jobs:
       - name: Build
         run: |
           mvn -B -ntp -q install -pl .,forge-core,forge-game,forge-ai,forge-gui,forge-gui-mobile -DskipTests
+          mvn -B -ntp -q compile dependency:build-classpath -pl forge-gui-mobile-dev -Dmdep.outputFile="$RUNNER_TEMP/cp"
           cd forge-gui-mobile-dev
-          mvn -B -ntp -q compile dependency:build-classpath -Dmdep.outputFile="$RUNNER_TEMP/cp"
           mkdir "$RUNNER_TEMP/classes"
           javac -d "$RUNNER_TEMP/classes" -cp "target/classes:$(cat "$RUNNER_TEMP/cp")" ../.github/UiSmokeTest.java
           curl -fsSL -o ../forge-gui/res/lists/meta-decks.zip "https://github.com/${{ github.repository }}/raw/refs/heads/meta-decks/meta-decks.zip"
