@@ -71,14 +71,75 @@ jobs:
             -Dandroid.sdk.path="$ANDROID_SDK_ROOT" -Dandroid.buildToolsVersion=35.0.0
           mkdir "$RUNNER_TEMP/upload"
           cd forge-gui-android/target
-          ls -la . classes/assets
-          cp *-signed-aligned.apk assets.zip cardsfolder.zip assets.manifest.gz classes/assets/version.txt classes/assets/build.txt "$RUNNER_TEMP/upload/"
-          cp *-signed-aligned.apk "$RUNNER_TEMP/upload/forge-thor.apk" # the same address in each version
+          cp assets.zip cardsfolder.zip assets.manifest.gz classes/assets/version.txt classes/assets/build.txt "$RUNNER_TEMP/upload/"
+          # the name that the update check in the app looks for, and one that is the same in each version
+          cp *-aligned-debugSigned.apk "$RUNNER_TEMP/upload/forge-android-$(cat classes/assets/version.txt)-signed-aligned.apk"
+          cp *-aligned-debugSigned.apk "$RUNNER_TEMP/upload/forge-thor.apk"
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: ${{ runner.temp }}/upload
+          retention-days: 5
+
+  # Starts the app on Android 13 with the screen of the Thor and a controller, and plays a little
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v7
+        with:
+          name: android
+          path: app
+      - name: Allow the fast emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -q && sudo apt-get install -yq imagemagick
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          ram-size: 6144M
+          disk-size: 8G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash .github/android/test.sh app shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-screens
+          path: shots
+      - name: Pictures in the log
+        if: always()
+        run: |
+          cd shots || exit 0
+          for f in *.png; do
+            convert "$f" -resize 900x900 -quality 45 /tmp/p.jpg
+            base64 -w4000 /tmp/p.jpg | sed "s|^|PICTURE android/$f |"
+          done
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: android
+          path: app
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release view android > /dev/null 2>&1 || gh release create android --title "Forge for the AYN Thor" --target "$GITHUB_SHA" --notes \
             "On the device: download **forge-thor.apk** and open it. The other files are data, which the app gets by itself."
-          gh release upload android "$RUNNER_TEMP"/upload/* --clobber
+          for old in $(gh release view android --json assets -q '.assets[].name' | grep -- '-signed-aligned.apk$'); do
+            [ -e "app/$old" ] || gh release delete-asset android "$old" --yes
+          done
+          gh release upload android app/* --clobber

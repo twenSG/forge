@@ -1,0 +1,49 @@
+#!/bin/bash
+# Starts the app on an emulator and uses it with a virtual controller. usage: test.sh <folder with the app> <folder for pictures>
+app=$1; shots=$2; here=$(dirname "$0")
+package=forge.app.thor
+home=/sdcard/Android/obb/$package/Forge
+mkdir -p "$shots"
+number=0
+picture() { number=$((number + 1)); adb exec-out screencap -p > "$shots/$(printf %02d $number)-$1.png"; echo "STEP $1"; }
+fail() { picture failed; echo "ANDROID TEST FAILED: $1"; adb logcat -d > "$shots/logcat.txt"; grep -E "AndroidRuntime|System.err|FATAL|Forge" "$shots/logcat.txt" | tail -80; exit 1; }
+alive() { adb shell pidof $package > /dev/null || fail "the app is gone $1"; }
+
+adb root; sleep 3; adb wait-for-device
+adb shell wm size 1080x1920; adb shell wm density 400
+adb shell settings put system accelerometer_rotation 0
+adb install -g "$app/forge-thor.apk" || fail install
+adb shell appops set $package MANAGE_EXTERNAL_STORAGE allow
+
+# the data, as if the app had got it from the release
+mkdir data && unzip -q "$app/assets.zip" -d data && cp "$app/version.txt" data/
+adb shell mkdir -p $home
+adb push data/. $home/ > /dev/null || fail data
+owner=$(adb shell stat -c %u /data/data/$package | tr -d '\r')
+adb shell chown -R "$owner" /data/media/0/Android/obb/$package
+adb shell "ls -la $home | head; cat $home/version.txt"
+adb shell dumpsys package $package | grep versionName
+
+# the controller must be there before the app starts, as on the Thor
+mkfifo pad
+(adb shell uinput - < pad > uinput.log 2>&1) &
+exec 3> pad
+python3 "$here/gamepad.py" 1 >&3
+pad() { python3 "$here/gamepad.py" "$@" | tail -n +2 >&3; sleep "$wait"; }
+sleep 2; cat uinput.log; adb shell dumpsys input | grep -A3 "Thor Test" | head -5
+
+adb logcat -c
+adb shell am start -W -n $package/forge.app.Launcher
+sleep 20; picture start; alive "at the start"
+for i in $(seq 30); do sleep 10; alive "while it loads"; [ $((i % 6)) = 0 ] && picture "loading-$i"; done
+picture loaded
+wait=2
+pad DOWN; picture cursor
+pad DOWN DOWN; picture cursor-moved
+pad A; picture pressed; alive "after a button"
+pad SELECT; picture help
+pad X; picture help-closed
+alive "at the end"
+adb logcat -d > "$shots/logcat.txt"
+grep -E "FATAL EXCEPTION|NullPointerException|ClassNotFound|NoSuchMethod|NoClassDef" "$shots/logcat.txt" | head -20
+echo "ANDROID TEST PASSED"

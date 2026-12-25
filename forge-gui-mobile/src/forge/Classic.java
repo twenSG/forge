@@ -1,6 +1,7 @@
 package forge;
 
 import forge.gui.error.BugReporter;
+import forge.input.ControllerSupport;
 import forge.toolbox.FContainer;
 import forge.toolbox.FOverlay;
 
@@ -40,6 +41,7 @@ public class Classic {
                     }
                 }
             }
+            ControllerSupport.draw(Forge.getGraphics());
             //update here
             if (Forge.needsUpdate) {
                 if (Forge.getAssets().manager().update(16))

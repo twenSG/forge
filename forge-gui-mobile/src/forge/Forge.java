@@ -40,6 +40,7 @@ import forge.gui.GuiBase;
 import forge.gui.download.CdnUuidCache;
 import forge.gui.error.BugReporter;
 import forge.gui.util.SOptionPane;
+import forge.input.ControllerSupport;
 import forge.interfaces.IDeviceAdapter;
 import forge.localinstance.properties.ForgeConstants;
 import forge.localinstance.properties.ForgePreferences;
@@ -1491,6 +1492,7 @@ public class Forge implements ApplicationListener {
         @Override
         public boolean touchDown(int x, int y, int pointer, int button) {
             lastInputWasController = false;
+            ControllerSupport.hideCursor();
             if (transitionScreen != null) {
                 boolean isFDialog = FOverlay.getTopOverlay() != null && FOverlay.getTopOverlay() instanceof FDialog;
                 if (!isFDialog)
@@ -1713,6 +1715,9 @@ public class Forge implements ApplicationListener {
                     if (!SoundSystem.instance.hasWindowFocus()) {
                         return false;
                     }
+                    if (ControllerSupport.buttonDown(controller, buttonIndex)) {
+                        return true;
+                    }
                     hasGamepad = true;
                     lastInputWasController = true;
                     translateButtons(controller, buttonIndex, true);
@@ -1724,6 +1729,9 @@ public class Forge implements ApplicationListener {
                     if (!SoundSystem.instance.hasWindowFocus()) {
                         return false;
                     }
+                    if (ControllerSupport.buttonUp(controller, buttonIndex)) {
+                        return true;
+                    }
                     hasGamepad = true;
                     translateButtons(controller, buttonIndex, false);
                     return super.buttonUp(controller, buttonIndex);
@@ -1734,6 +1742,9 @@ public class Forge implements ApplicationListener {
                     //System.out.println(controller.getName()+"["+controller.getUniqueId()+"]: axis: "+axisIndex+" - "+value);
                     if (!SoundSystem.instance.hasWindowFocus()) {
                         return false;
+                    }
+                    if (ControllerSupport.axisMoved(controller, axisIndex, value)) {
+                        return true;
                     }
                     hasGamepad = true;
                     // Axis deadzone filters joystick drift from counting
