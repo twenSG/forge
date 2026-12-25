@@ -1,0 +1,46 @@
+name: Retry iOS build without a Mac
+
+# GitHub cancels a job after 15 minutes if it has no free Mac. This waits next to each
+# "Build iOS IPA" and starts it again until it gets one. A build that ran is never repeated.
+
+on:
+  workflow_run:
+    workflows: [Build iOS IPA]
+    types: [requested]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Number of the build to watch'
+        required: true
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    if: github.repository_owner != 'Card-Forge' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.run_attempt == 1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Wait for a Mac
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: repos/${{ github.repository }}/actions/runs/${{ inputs.run_id || github.event.workflow_run.id }}
+        run: |
+          for i in $(seq 1 165); do
+            read -r status runner <<< "$(gh api "$RUN/jobs" -q '.jobs[0] | "\(.status) \(.runner_id // 0)"' || true)"
+            echo "$(date -u +%T) ${status:-unknown} runner=${runner:-0}"
+            if [ "${runner:-0}" != 0 ]; then echo "It has a Mac"; exit 0; fi
+            if [ "$status" = completed ]; then
+              if gh api "$RUN/jobs" -q '.jobs[0].check_run_url' | xargs -I{} gh api {}/annotations -q '.[].message' | grep -q "not acquired by Runner"; then
+                echo "No Mac was free, starting again"
+                gh api -X POST "$RUN/rerun" || true
+              else
+                echo "It was stopped by hand"; exit 0
+              fi
+            fi
+            sleep 120
+          done
+          echo "::error::No Mac was free for more than 5 hours"
+          exit 1
