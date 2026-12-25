@@ -30,8 +30,7 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1
       - name: Build
         run: |
-          mvn -B -ntp -q install -pl .,forge-core,forge-game,forge-ai,forge-gui,forge-gui-mobile -DskipTests
-          mvn -B -ntp -q compile dependency:build-classpath -pl forge-gui-mobile-dev -Dmdep.outputFile="$RUNNER_TEMP/cp"
+          mvn -B -ntp -q compile dependency:build-classpath -pl forge-gui-mobile-dev -am -Dmdep.outputFile="$RUNNER_TEMP/cp"
           cd forge-gui-mobile-dev
           mkdir "$RUNNER_TEMP/classes"
           javac -d "$RUNNER_TEMP/classes" -cp "target/classes:$(cat "$RUNNER_TEMP/cp")" ../.github/UiSmokeTest.java
