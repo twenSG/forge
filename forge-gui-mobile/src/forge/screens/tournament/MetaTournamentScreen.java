@@ -154,7 +154,7 @@ public class MetaTournamentScreen extends LaunchScreen {
     }
 
     private void chooseDeck(final String event, final String format, final int rounds, final int cut, final int games) {
-        FDeckChooser.promptForDeck(Forge.getLocalizer().getMessage("lblSelectYourDeck"), GameType.Constructed, false, deck -> {
+        FDeckChooser.promptForDeck(Forge.getLocalizer().getMessage("lblSelectYourDeck"), GameType.Gauntlet, false, deck -> { //the chooser for Constructed is only filled by the lobby
             if (deck == null) {
                 return;
             }

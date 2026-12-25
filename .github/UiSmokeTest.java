@@ -1,0 +1,213 @@
+import java.io.File;
+import java.nio.file.Files;
+import java.util.List;
+import java.util.concurrent.FutureTask;
+import java.util.function.BooleanSupplier;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.PixmapIO;
+
+import forge.Forge;
+import forge.deck.Deck;
+import forge.deck.DeckType;
+import forge.deck.FDeckChooser;
+import forge.game.GameType;
+import forge.gamemodes.tournament.MetaTournament;
+import forge.localinstance.properties.ForgeConstants;
+import forge.model.FModel;
+import forge.screens.home.HomeScreen;
+import forge.screens.home.NewGameMenu.NewGameScreen;
+import forge.screens.match.MatchController;
+import forge.screens.match.MatchScreen;
+import forge.screens.match.winlose.ViewWinLose;
+import forge.screens.tournament.MetaTournamentScreen;
+import forge.screens.tournament.MetaTrophyScreen;
+import forge.toolbox.FButton;
+import forge.toolbox.FChoiceList;
+import forge.toolbox.FContainer;
+import forge.toolbox.FDisplayObject;
+import forge.toolbox.FOverlay;
+
+/** Goes through the tournament mode and the meta decks in the real app, takes pictures, and ends with an error if a step fails. */
+public class UiSmokeTest {
+    private static int shot;
+    private static File dir;
+
+    public static void main(final String[] args) throws Exception {
+        dir = new File(args[0]);
+        dir.mkdirs();
+        final Thread t = new Thread(() -> {
+            int code = 0;
+            try {
+                run();
+                System.out.println("SMOKE TEST PASSED");
+            } catch (Throwable e) {
+                System.out.println("SMOKE TEST FAILED");
+                e.printStackTrace();
+                try { picture("failed"); } catch (Throwable ignored) { }
+                code = 1;
+            }
+            Runtime.getRuntime().halt(code);
+        }, "Game smoke test");
+        t.setDaemon(true);
+        t.start();
+        forge.app.Main.main(java.util.Arrays.copyOfRange(args, 1, args.length));
+    }
+
+    private interface Step { Object run() throws Exception; }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T ui(final Step step) throws Exception {
+        final FutureTask<Object> task = new FutureTask<>(step::run);
+        Gdx.app.postRunnable(task);
+        return (T) task.get();
+    }
+
+    private static void waitFor(final String what, final int seconds, final BooleanSupplier condition) throws Exception {
+        final long end = System.currentTimeMillis() + seconds * 1000L;
+        while (System.currentTimeMillis() < end) {
+            try {
+                if (Gdx.app != null && condition.getAsBoolean()) {
+                    Thread.sleep(1200); //let animations end
+                    System.out.println("STEP " + what);
+                    return;
+                }
+            } catch (RuntimeException e) {
+                //the UI thread is changing it
+            }
+            Thread.sleep(200);
+        }
+        throw new AssertionError("Timeout: " + what + ", screen " + Forge.getCurrentScreen() + ", overlay " + FOverlay.getTopOverlay());
+    }
+
+    private static void picture(final String name) throws Exception {
+        final FileHandle file = new FileHandle(new File(dir, String.format("%02d-%s.png", ++shot, name)));
+        ui(() -> {
+            final Pixmap p = Pixmap.createFromFrameBuffer(0, 0, Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
+            PixmapIO.writePNG(file, p, 6, true);
+            p.dispose();
+            return null;
+        });
+    }
+
+    private static <T extends FDisplayObject> T find(final FDisplayObject in, final Class<T> type, final String text) {
+        if (type.isInstance(in) && (text == null || in instanceof FButton b && text.equals(b.getText()))) {
+            return type.cast(in);
+        }
+        if (in instanceof FContainer c) {
+            for (final FDisplayObject child : c.getChildren()) {
+                final T found = find(child, type, text);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static void press(final String text) throws Exception {
+        ui(() -> {
+            final FButton b = find(FOverlay.getTopOverlay(), FButton.class, text);
+            if (b == null || !b.isEnabled()) {
+                throw new AssertionError("No button " + text + " in " + FOverlay.getTopOverlay());
+            }
+            b.trigger();
+            return null;
+        });
+        Thread.sleep(1500);
+    }
+
+    private static void choose(final String what, final int index) throws Exception {
+        waitFor("choice of " + what, 60, () -> FOverlay.getTopOverlay() != null && find(FOverlay.getTopOverlay(), FChoiceList.class, null) != null);
+        ui(() -> {
+            find(FOverlay.getTopOverlay(), FChoiceList.class, null).setSelectedIndex(index);
+            return null;
+        });
+        picture("choose-" + what);
+        press("OK");
+    }
+
+    private static void start() throws Exception {
+        ui(() -> {
+            final java.lang.reflect.Method m = MetaTournamentScreen.class.getDeclaredMethod("startMatch");
+            m.setAccessible(true);
+            m.invoke(Forge.getCurrentScreen());
+            return null;
+        });
+    }
+
+    private static void run() throws Exception {
+        waitFor("home screen", 420, () -> Forge.getCurrentScreen() == HomeScreen.instance || Forge.getCurrentScreen() != null && FOverlay.getTopOverlay() != null);
+        while (FOverlay.getTopOverlay() != null) {
+            picture("first-run");
+            press("Not Now");
+        }
+        Files.writeString(new File(ForgeConstants.TOURNAMENT_DIR.userPrefLoc, "meta-trophies.txt").toPath(), String.join("\n",
+                "2026-12-25|CHAMPION|Weekly|Modern|3-0|My Deck", "2026-12-25|UNDEFEATED|Weekly|Modern|3-0|My Deck",
+                "2026-12-24|FINALIST|Regional Championship|Standard|4-1|A deck with a very long name to see if it fits",
+                "2026-12-23|SEMIFINALIST|Grand Open|Pauper|7-1|Elves", "2026-12-22|TOP_CUT|Store Championship|Legacy|3-1|Storm"));
+        ui(() -> {
+            final Deck deck = new Deck("Smoke Test Deck");
+            deck.getMain().add("Mountain", 24);
+            deck.getMain().add("Lightning Bolt", 4);
+            deck.getMain().add("Mountain", 32);
+            FModel.getDecks().getConstructed().add(deck);
+            return null;
+        });
+
+        //the tournament
+        ui(() -> { NewGameScreen.Tournament.open(); return null; });
+        waitFor("tournament screen", 20, () -> Forge.getCurrentScreen() instanceof MetaTournamentScreen);
+        picture("tournament");
+        start();
+        choose("event", 0);
+        choose("format", 2);
+        choose("length", 0);
+        waitFor("deck chooser", 60, () -> FOverlay.getTopOverlay() != null);
+        picture("choose-deck");
+        press("OK");
+        waitFor("tournament", 30, () -> MetaTournament.get() != null);
+        for (int round = 1; round <= 3; round++) {
+            waitFor("round " + round, 60, () -> Forge.getCurrentScreen() instanceof MetaTournamentScreen && FOverlay.getTopOverlay() == null);
+            picture("round-" + round);
+            start();
+            waitFor("match", 120, () -> Forge.getCurrentScreen() instanceof MatchScreen && MatchController.instance.getGameView() != null
+                    && MatchController.instance.getGameController() != null);
+            Thread.sleep(6000);
+            picture("match-" + round);
+            ui(() -> { MatchController.instance.getGameController().concede(); return null; });
+            waitFor("result", 60, () -> {
+                for (final FOverlay o : FOverlay.getOverlays()) {
+                    if (o instanceof ViewWinLose) { return FOverlay.getTopOverlay() != o; }
+                }
+                return false;
+            });
+            picture("result-" + round);
+            press("OK");
+            picture("win-lose-" + round);
+            press("Back to tournament");
+        }
+        waitFor("end", 60, () -> Forge.getCurrentScreen() instanceof MetaTournamentScreen && MetaTournament.get() == null);
+        picture("after");
+        ui(() -> { Forge.openScreen(new MetaTrophyScreen()); return null; });
+        Thread.sleep(1500);
+        picture("trophies");
+
+        //the meta decks
+        final FDeckChooser chooser = ui(() -> new FDeckChooser(GameType.DeckManager, false, null));
+        ui(() -> { Forge.openScreen(chooser); return null; });
+        Thread.sleep(1500);
+        ui(() -> { chooser.getDecksComboBox().setSelectedItem(DeckType.META_DECK); return null; });
+        choose("meta-format", 0);
+        choose("meta-event", 0);
+        waitFor("meta decks", 60, () -> FOverlay.getTopOverlay() == null);
+        Thread.sleep(2000);
+        picture("meta-decks");
+        final Deck deck = ui(chooser::getDeck);
+        if (deck == null || deck.getMain().countAll() < 40) {
+            throw new AssertionError("No meta deck: " + deck);
+        }
+    }
+}
