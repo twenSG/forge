@@ -27,6 +27,10 @@ public class MetaTournamentTest extends AITest {
     private static Outcome play(final int rounds, final int cut, final boolean win) {
         MetaTournament t = MetaTournament.start("Test", "Modern", rounds, cut, 3, deck());
         for (int match = 1; match < 20; match++) {
+            final String before = t.getStandingsText() + t.getRoundName() + t.getOpponentName();
+            t = MetaTournament.load(splitLines(t.toLines()));
+            assertEquals(t.getStandingsText() + t.getRoundName() + t.getOpponentName(), before);
+            //a loaded deck names its type, so the text settles after the first time
             final List<String> saved = splitLines(t.toLines());
             t = MetaTournament.load(saved);
             assertEquals(splitLines(t.toLines()), saved);
