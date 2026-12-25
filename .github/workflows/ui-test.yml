@@ -62,6 +62,6 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/shots" || exit 0
           for f in */*.png; do
-            convert "$f" -resize 900x900 -quality 60 /tmp/p.jpg
-            echo "PICTURE $f $(base64 -w0 /tmp/p.jpg)"
+            convert "$f" -resize 900x900 -quality 45 /tmp/p.jpg
+            base64 -w4000 /tmp/p.jpg | sed "s|^|PICTURE $f |"
           done

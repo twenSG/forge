@@ -185,6 +185,9 @@ public class UiSmokeTest {
                     && MatchController.instance.getGameController() != null);
             Thread.sleep(6000);
             picture("match-" + round);
+            while (ui(() -> FOverlay.getTopOverlay() != null)) {
+                press("OK"); //cards that the AI cannot play well
+            }
             ui(() -> { MatchController.instance.getGameController().concede(); return null; });
             waitFor("result", 60, () -> {
                 for (final FOverlay o : FOverlay.getOverlays()) {
