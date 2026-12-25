@@ -145,12 +145,13 @@ public class UiSmokeTest {
     }
 
     private static void run() throws Exception {
-        waitFor("home screen", 420, () -> Forge.getCurrentScreen() instanceof HomeScreen);
+        waitFor("home screen", 420, () -> Forge.getCurrentScreen() instanceof HomeScreen || FOverlay.getTopOverlay() != null);
         Thread.sleep(3000);
         while (FOverlay.getTopOverlay() != null) {
             picture("first-run");
             press("Not Now");
         }
+        new File(ForgeConstants.TOURNAMENT_DIR.userPrefLoc).mkdirs();
         Files.writeString(new File(ForgeConstants.TOURNAMENT_DIR.userPrefLoc, "meta-trophies.txt").toPath(), String.join("\n",
                 "2026-12-25|CHAMPION|Weekly|Modern|3-0|My Deck", "2026-12-25|UNDEFEATED|Weekly|Modern|3-0|My Deck",
                 "2026-12-24|FINALIST|Regional Championship|Standard|4-1|A deck with a very long name to see if it fits",
