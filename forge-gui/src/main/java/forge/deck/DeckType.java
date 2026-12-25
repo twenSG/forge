@@ -42,6 +42,7 @@ public enum DeckType {
     NET_ARCHIVE_VINTAGE_DECK("lblNetArchiveVintageDecks"),
     NET_ARCHIVE_BLOCK_DECK("lblNetArchiveBlockDecks"),
     NET_ARCHIVE_COMMANDER_DECK("lblNetArchiveCommanderDecks"),
+    META_DECK("lblMetaDecks"),
     NET_EVENT_DECK("lblNetEventDecks"),
     PROVIDED_DECK_URL("lblProvideDeckUrl");
 

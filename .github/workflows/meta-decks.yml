@@ -1,0 +1,51 @@
+name: Update meta decks
+
+# Every day: packs the last 6 months of MTGO tournament decks and puts the file on the
+# meta-decks branch, where the app's "Update meta decks" gets it. No app build needed.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 18 * * *'
+  push:
+    branches: [master]
+    paths:
+      - forge-gui/tools/metaDecks.py
+      - .github/workflows/meta-decks.yml
+
+permissions:
+  contents: write
+
+concurrency: meta-decks
+
+jobs:
+  update:
+    if: github.repository_owner != 'Card-Forge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: forge-gui/tools/metaDecks.py
+          sparse-checkout-cone-mode: false
+
+      - name: Pack the decks
+        run: |
+          git clone -q --depth 1 https://github.com/modometa/modometa-mtgo-data "$RUNNER_TEMP/data"
+          python3 forge-gui/tools/metaDecks.py "$RUNNER_TEMP/data" "$RUNNER_TEMP/meta-decks.zip"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/out" && cd "$RUNNER_TEMP/out"
+          cp ../meta-decks.zip .
+          printf '%s\n' "Decks for the app, made by the \"Update meta decks\" workflow." "" \
+            "Source: https://github.com/modometa/modometa-mtgo-data" "" > README.md
+          cat "$RUNNER_TEMP/data/LICENSE.md" >> README.md
+          git init -q -b meta-decks
+          git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -qm "Meta decks $(date -u +%F)"
+          # one commit only: the branch would grow by 4 MB a day otherwise
+          git push -q --force "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}.git" meta-decks

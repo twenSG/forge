@@ -108,3 +108,4 @@ forge-gui-ios/robovm.properties
 # iOS pipeline work dirs and JvmDowngrader cache
 /tmp/
 /.jvmdg/
+/forge-gui/res/lists/meta-decks.zip

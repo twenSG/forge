@@ -21,9 +21,16 @@ on:
           - macos-15-intel
           - xcode-27
         default: 'macos-15-intel'
+      latest_cards:
+        description: 'Add the newest cards and fixes of the original Forge project'
+        type: boolean
+        default: true
+  schedule:
+    - cron: '37 18 * * 5' # weekly, so that an app with the newest cards is ready
 
 jobs:
   build:
+    if: github.event_name != 'schedule' || github.repository_owner != 'Card-Forge'
     runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 300
     name: RoboVM iOS build (unsigned IPA)
@@ -31,6 +38,28 @@ jobs:
       APP_ID: ${{ github.event.inputs.bundle_id || 'forge.cardforge.ios' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the merge below needs the history
+          filter: blob:none
+
+      # Only for this build: nothing is pushed, so the repository stays as it is
+      - name: Add the newest cards of the original project
+        if: github.event_name == 'schedule' || inputs.latest_cards
+        run: |
+          git config user.name build && git config user.email build@localhost
+          git fetch -q --filter=blob:none https://github.com/Card-Forge/forge master
+          if ! git merge -q --no-edit FETCH_HEAD; then
+            echo "::error title=Conflict with the original project::These files changed on both sides. Build again without the newest cards, or have the conflict solved."
+            git diff --name-only --diff-filter=U
+            exit 1
+          fi
+          git log -1 --format='newest change of the original: %h %cs %s' FETCH_HEAD
+
+      - name: Add the meta decks
+        run: |
+          curl -fsSL --retry 3 -o forge-gui/res/lists/meta-decks.zip \
+            "https://github.com/${{ github.repository }}/raw/refs/heads/meta-decks/meta-decks.zip"
+          unzip -p forge-gui/res/lists/meta-decks.zip index.txt | head -1
 
       # On an Intel Mac, which cannot run Xcode 27, the pipeline records the 27.1 SDK in the app instead
       - name: Select Xcode 27.1 or later

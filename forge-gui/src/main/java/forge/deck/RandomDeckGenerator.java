@@ -19,7 +19,8 @@ public class RandomDeckGenerator extends DeckProxy implements Comparable<RandomD
     private enum RandomDeckType {
         Generated,
         User,
-        Favorite
+        Favorite,
+        Meta
     }
 
     public static List<DeckProxy> getRandomDecks(final IHasGameType lstDecks0, final boolean isAi0) {
@@ -28,8 +29,35 @@ public class RandomDeckGenerator extends DeckProxy implements Comparable<RandomD
         decks.add(new RandomDeckGenerator("Random Generated Deck", RandomDeckType.Generated, lstDecks0, isAi0));
         decks.add(new RandomDeckGenerator("Random User Deck", RandomDeckType.User, lstDecks0, isAi0));
         decks.add(new RandomDeckGenerator("Random Favorite Deck", RandomDeckType.Favorite, lstDecks0, isAi0));
+        addMetaDecks(decks, lstDecks0, isAi0);
 
         return decks;
+    }
+
+    private static void addMetaDecks(final List<DeckProxy> decks, final IHasGameType lstDecks0, final boolean isAi0) {
+        final boolean commander;
+        switch (lstDecks0.getGameType()) {
+            case Constructed:
+            case Gauntlet:
+                commander = false;
+                break;
+            case Commander:
+            case DuelCommander:
+                commander = true;
+                break;
+            default:
+                return;
+        }
+        final MetaDeckPack pack = MetaDeckPack.get();
+        if (pack == null) {
+            return;
+        }
+        final GameFormat format = lstDecks0.getFormat();
+        for (final String name : pack.getFormats(commander)) {
+            if (commander || format == null || format.getName().equals(name)) {
+                decks.add(new RandomDeckGenerator("Random Meta Deck - " + name, RandomDeckType.Meta, lstDecks0, isAi0, name));
+            }
+        }
     }
 
     public static Deck getRandomUserDeck(final IHasGameType lstDecks0, final boolean isAi0) {
@@ -41,9 +69,15 @@ public class RandomDeckGenerator extends DeckProxy implements Comparable<RandomD
     private final RandomDeckType type;
     private final IHasGameType lstDecks;
     private final boolean isAi;
+    private final String metaFormat;
 
     private RandomDeckGenerator(final String name0, final RandomDeckType type0, final IHasGameType lstDecks0, final boolean isAi0) {
+        this(name0, type0, lstDecks0, isAi0, null);
+    }
+
+    private RandomDeckGenerator(final String name0, final RandomDeckType type0, final IHasGameType lstDecks0, final boolean isAi0, final String metaFormat0) {
         super();
+        metaFormat = metaFormat0;
         name = name0;
         type = type0;
         lstDecks = lstDecks0;
@@ -62,7 +96,8 @@ public class RandomDeckGenerator extends DeckProxy implements Comparable<RandomD
 
     @Override
     public int compareTo(final RandomDeckGenerator d) {
-        return Integer.compare(type.ordinal(), d.type.ordinal());
+        final int order = Integer.compare(type.ordinal(), d.type.ordinal());
+        return order != 0 || metaFormat == null || d.metaFormat == null ? order : metaFormat.compareTo(d.metaFormat);
     }
 
     /** Null when none of the player's decks can be picked. {@link #getNoDeckMessage} says why. */
@@ -70,6 +105,11 @@ public class RandomDeckGenerator extends DeckProxy implements Comparable<RandomD
     public Deck getDeck() {
         if (type == RandomDeckType.Generated) {
             return getGeneratedDeck();
+        }
+        if (type == RandomDeckType.Meta) {
+            final MetaDeckPack pack = MetaDeckPack.get();
+            final Deck deck = pack == null ? null : pack.getRandomDeck(metaFormat, isAi);
+            return deck == null ? getGeneratedDeck() : deck;
         }
         final Iterable<DeckProxy> decks = getDecksToPickFrom();
         if (Iterables.isEmpty(decks)) {
@@ -85,7 +125,7 @@ public class RandomDeckGenerator extends DeckProxy implements Comparable<RandomD
 
     /** Why there is no deck to pick, or null when there is one. */
     public String getNoDeckMessage() {
-        if (type == RandomDeckType.Generated || isSchemeOrPlanar() || !Iterables.isEmpty(getDecksToPickFrom())) {
+        if (type == RandomDeckType.Generated || type == RandomDeckType.Meta || isSchemeOrPlanar() || !Iterables.isEmpty(getDecksToPickFrom())) {
             return null;
         }
         final GameFormat format = lstDecks.getFormat();

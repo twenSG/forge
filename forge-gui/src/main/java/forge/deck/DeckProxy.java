@@ -785,6 +785,15 @@ public class DeckProxy implements InventoryItem {
         return decks;
     }
 
+    public static List<DeckProxy> getMetaDecks(final NetDeckMeta category) {
+        final List<DeckProxy> decks = new ArrayList<>();
+        if (category != null) {
+            addDecksRecursivelly(category.isCommander() ? "Commander" : "Constructed",
+                    category.isCommander() ? GameType.Commander : GameType.Constructed, decks, "", category, null);
+        }
+        return decks;
+    }
+
     public static CardEdition getDefaultLandSet(Deck deck) {
         List<CardEdition> availableEditions = new ArrayList<>();
 

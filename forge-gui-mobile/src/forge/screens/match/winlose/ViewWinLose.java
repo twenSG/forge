@@ -15,6 +15,7 @@ import forge.game.GameLogEntry;
 import forge.game.GameLogEntryType;
 import forge.game.GameType;
 import forge.game.GameView;
+import forge.gamemodes.tournament.MetaTournament;
 import forge.gamemodes.tutorial.HowToPlay;
 import forge.gui.FThreads;
 import forge.gui.interfaces.IWinLoseView;
@@ -128,6 +129,11 @@ public class ViewWinLose extends FOverlay implements IWinLoseView<FButton> {
         case CommanderGauntlet:
         case DeckManager:
             control = new GauntletWinLose(this, game0);
+            break;
+        case Constructed:
+            if (!replay && MetaTournament.isRound(game0)) {
+                control = new MetaTournamentWinLose(this, game0);
+            }
             break;
         default: // will catch it after switch
             break;

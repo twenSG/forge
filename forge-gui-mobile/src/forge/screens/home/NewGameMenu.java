@@ -17,6 +17,7 @@ import forge.screens.limited.NewSealedScreen;
 import forge.screens.planarconquest.NewConquestScreen;
 import forge.screens.quest.NewQuestScreen;
 import forge.screens.rogue.RogueLaunchScreen;
+import forge.screens.tournament.MetaTournamentScreen;
 
 public class NewGameMenu extends FPopupMenu {
 
@@ -29,6 +30,7 @@ public class NewGameMenu extends FPopupMenu {
         PlanarConquest(Forge.getLocalizer().getMessageorUseDefault("lblPlanarConquest", "Planar Conquest"), FSkinImage.MENU_GALAXY, NewConquestScreen.class),
         RogueCommander(Forge.getLocalizer().getMessageorUseDefault("lblRogueCommander", "Rogue Commander"), FSkinImage.QUEST_MAP, RogueLaunchScreen.class),
         Gauntlet(Forge.getLocalizer().getMessageorUseDefault("lblGauntlet", "Gauntlet"), FSkinImage.MENU_GAUNTLET, NewGauntletScreen.class),
+        Tournament(Forge.getLocalizer().getMessageorUseDefault("lblTourneyMode", "Tournament"), FSkinImage.QUEST_COINSTACK, MetaTournamentScreen.class),
         Adventure(Forge.getLocalizer().getMessageorUseDefault("lblAdventureMode", "Adventure Mode"), FSkinImage.MENU_ADVLOGO, AdventureScreen.class);
 
         private final FMenuItem item;
