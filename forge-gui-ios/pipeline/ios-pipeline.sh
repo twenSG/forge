@@ -417,6 +417,21 @@ build_oslog() { # <device|sim>  -> (over)writes $OSLOG_LIB with that flavor
     echo "built libForgeOSLog.a ($target):$(lipo -info "$OSLOG_LIB" | sed 's/.*://')"
 }
 
+# Record the installed SDK in the app binary. iOS picks the window size from it: only apps
+# built with the 27.1 SDK or later fill the iPhone Duo displays, older ones get black bars.
+stamp_sdk() { # <binary> <device|sim>
+    local platform=2 sdkname=iphoneos v
+    if [ "$2" = "sim" ]; then platform=7; sdkname=iphonesimulator; fi
+    v="$(xcrun --sdk "$sdkname" --show-sdk-version)"
+    vtool -set-build-version "$platform" 14.0 "$v" -replace -output "$1.tmp" "$1"
+    mv -f "$1.tmp" "$1"
+    chmod +x "$1"
+    echo "recorded SDK $v in $(basename "$1")"
+    if [ "$(printf '%s\n' 27.1 "$v" | sort -V | head -1)" != "27.1" ]; then
+        echo "WARN: SDK $v is older than 27.1 - the app will have black bars on iPhone Duo (use Xcode 27.1+)"
+    fi
+}
+
 prep_build() {
     if [ "${SKIP_CACHE_CLEAR:-0}" != "1" ]; then
         rm -rf ~/.robovm/cache
@@ -471,9 +486,7 @@ assemble_arm64_sim_app() {
         || { echo "AppCompiler install failed:"; tail -8 "$TMP/appcompiler-sim.log"; exit 1; }
 
     # 3. re-stamp the main binary as iOS-simulator (AppCompiler writes device LC_VERSION_MIN_IPHONEOS)
-    local SDKV; SDKV="$(xcrun --sdk iphonesimulator --show-sdk-version)"
-    vtool -set-build-version 7 14.0 26.0 -replace -output "$APP/$APP_EXEC.sim" "$APP/$APP_EXEC"
-    mv -f "$APP/$APP_EXEC.sim" "$APP/$APP_EXEC"
+    stamp_sdk "$APP/$APP_EXEC" sim
 
     # 4. swap device framework slices -> simulator slices
     local GDX="$CLONE/com/badlogicgames/gdx"
@@ -550,8 +563,7 @@ device() {
         -Dmaven.repo.local="$CLONE" -DskipTests 2>&1 | tail -8) || true
     APP="$ROOT/forge-gui-ios/target/robovm.tmp/$APP_EXEC.app"
     [ -f "$APP/$APP_EXEC" ] || { echo "DEVICE BINARY MISSING - build failed"; exit 1; }
-    # iOS 27 UIScene-lifecycle workaround: stamp SDK 26.0 (see assemble_arm64_sim_app)
-    vtool -set-build-version 2 14.0 26.0 -replace -output "$APP/$APP_EXEC.tmp" "$APP/$APP_EXEC" && mv -f "$APP/$APP_EXEC.tmp" "$APP/$APP_EXEC"
+    stamp_sdk "$APP/$APP_EXEC" device
 
     echo "=== sign ==="
     cp "$PROFILE" "$APP/embedded.mobileprovision"
@@ -612,6 +624,12 @@ ipa() {
         -Drobovm.iosSkipSigning=true 2>&1 | tail -12)
     IPA=$(ls "$ROOT"/forge-gui-ios/target/robovm/*.ipa 2>/dev/null | head -1)
     [ -n "$IPA" ] || { echo "IPA MISSING - build failed"; exit 1; }
+    local UNPACKED; UNPACKED="$(mktemp -d)"
+    unzip -q "$IPA" -d "$UNPACKED"
+    stamp_sdk "$(ls -d "$UNPACKED"/Payload/*.app | head -1)/$APP_EXEC" device
+    rm -f "$IPA"
+    (cd "$UNPACKED" && zip -qry "$IPA" .)
+    rm -rf "$UNPACKED"
     echo "UNSIGNED IPA: $IPA"
 }
 

@@ -39,6 +39,10 @@ public interface IDeviceAdapter {
     default void setMouseConfined(boolean confined) {
     }
 
+    /** Keep to one orientation while screens built for it are in use (iOS only, where the display can change its shape). */
+    default void setOrientationLock(boolean locked, boolean portrait) {
+    }
+
     /** The font families installed on the device, each with its font file. Empty where none can be offered. */
     default Map<String, String> getSystemFonts() {
         return Collections.emptyMap();

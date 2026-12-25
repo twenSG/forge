@@ -43,7 +43,22 @@ public class ScreenUtil implements Disposable {
         isInitialized = true;
     }
 
+    /** The display of an iPhone Duo changes its size while the app is running. */
+    private void fitToScreen() {
+        if (width == Forge.getScreenWidth() && height == Forge.getScreenHeight()) return;
+        width = Forge.getScreenWidth();
+        height = Forge.getScreenHeight();
+        bufferSize = width * height * 4;
+        pixels = BufferUtils.newByteBuffer(bufferSize);
+        if (!isInitialized) return;
+        screenshotTexture.dispose();
+        screenshotTexture = new Texture(width, height, Pixmap.Format.RGB565);
+        screenTextureRegion.setRegion(screenshotTexture); // same region object, transitions hold on to it
+        screenTextureRegion.flip(false, true);
+    }
+
     public TextureRegion takeScreenshot() {
+        fitToScreen();
         if (!isInitialized) {
             initScreenshotBuffer();
         }
@@ -71,6 +86,7 @@ public class ScreenUtil implements Disposable {
     }
 
     public Pixmap getThumbnailPreview() {
+        fitToScreen();
         Pixmap pixmap = new Pixmap(THUMB_WIDTH, THUMB_HEIGHT, Pixmap.Format.RGBA8888);
         pixels.clear();
         // Read full framebuffer into a ByteBuffer

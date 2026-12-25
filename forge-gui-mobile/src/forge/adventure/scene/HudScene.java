@@ -11,6 +11,7 @@ import forge.adventure.stage.GameStage;
 import forge.adventure.stage.IAfterMatch;
 import forge.adventure.stage.MapStage;
 import forge.adventure.util.KeyBinding;
+import forge.gui.GuiBase;
 
 /**
  * Hud base scene
@@ -58,6 +59,15 @@ public abstract class HudScene extends Scene implements InputProcessor, IAfterMa
     @Override
     public void dispose() {
         stage.dispose();
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        if (!GuiBase.isIOS())
+            return;
+        stage.getViewport().update(width, height, false); //the camera follows the player
+        hud.ui.fitToUICanvas();
+        hud.getViewport().update(width, height, true);
     }
 
     @Override

@@ -116,6 +116,9 @@ public class Forge implements ApplicationListener {
     public static boolean hdbuttons = false;
     public static boolean hdstart = false;
     public static boolean isPortraitMode = false;
+    //Adventure scenes are built once, for the orientation at that time (iOS: the display can change its shape while running)
+    private static Boolean adventurePortrait;
+    private static boolean orientationLocked = false;
     public static boolean gameInProgress = false;
     public static boolean disposeTextures = false;
     public static boolean isMobileAdventureMode = false;
@@ -417,6 +420,7 @@ public class Forge implements ApplicationListener {
         GuiBase.setAdventureCacheDirectory(null);
         CardDb.setExclusionsSuspended(false);
         clearScreenStack();
+        unlockOrientation();
         openHomeScreen(-1, null); //default for startup
         isMobileAdventureMode = false;
         MusicPlaylist.invalidateMusicPlaylist();
@@ -444,7 +448,26 @@ public class Forge implements ApplicationListener {
         loadAdventureResources(true);
         WorldSave.backupOnVersionChange();
     }
+    private static void lockAdventureOrientation() {
+        if (!GuiBase.isIOS())
+            return;
+        if (adventurePortrait == null)
+            adventurePortrait = isPortraitMode;
+        isPortraitMode = adventurePortrait;
+        orientationLocked = true;
+        getDeviceAdapter().setOrientationLock(true, isPortraitMode);
+    }
+
+    private static void unlockOrientation() {
+        if (!orientationLocked)
+            return;
+        orientationLocked = false;
+        isPortraitMode = screenHeight > screenWidth;
+        getDeviceAdapter().setOrientationLock(false, isPortraitMode);
+    }
+
     private static void loadAdventureResources(boolean startScene) {
+        lockAdventureOrientation();
         try {
             Config.instance().loadResources();
             SpellSmithScene.instance().loadEditions();
@@ -1068,9 +1091,34 @@ public class Forge implements ApplicationListener {
         }));
     }
 
+    /** iOS: an iPhone Duo opens and closes, and other devices rotate, while the app is running. */
+    private static void updateScreenSize(int width, int height) {
+        if (width <= 0 || height <= 0 || (width == screenWidth && height == screenHeight))
+            return;
+        screenWidth = width;
+        screenHeight = height;
+        if (!orientationLocked)
+            isPortraitMode = height > width;
+        extrawide = "default";
+        setHeightModifier(0.0f);
+        adjustHeightModifier(width, height);
+        if (camera != null) {
+            camera.viewportWidth = width;
+            camera.viewportHeight = height;
+            camera.position.set(width / 2f, height / 2f, 0);
+            camera.update();
+        }
+        if (transitionScreen != null)
+            transitionScreen.setSize(width, height);
+        if (closingScreen != null)
+            closingScreen.setSize(width, height);
+    }
+
     @Override
     public void resize(int width, int height) {
         try {
+            if (GuiBase.isIOS())
+                updateScreenSize(width, height);
             if (currentScreen != null) {
                 currentScreen.setSize(width, height);
             } else if (splashScreen != null) {
@@ -1206,6 +1254,8 @@ public class Forge implements ApplicationListener {
         currentScene = newScene;
 
         currentScene.enter();
+        if (GuiBase.isIOS())
+            currentScene.resize(screenWidth, screenHeight); //the display may have changed since this scene was last shown
         if (currentScene instanceof DuelScene duel && !duel.isGeneratingDecks())
             Forge.clearTransitionScreen(true);
         return true;

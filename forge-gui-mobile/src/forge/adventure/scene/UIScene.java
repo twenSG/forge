@@ -21,6 +21,7 @@ import forge.Forge;
 import forge.FrameRate;
 import forge.adventure.stage.GameHUD;
 import forge.adventure.util.*;
+import forge.gui.GuiBase;
 
 import java.time.LocalTime;
 
@@ -786,6 +787,8 @@ public class UIScene extends Scene {
 
     @Override
     public void resize(int width, int height) {
+        if (GuiBase.isIOS())
+            ui.fitToUICanvas();
         stage.getViewport().update(width, height, true);
     }
 }

@@ -35,6 +35,7 @@ public abstract class FScreen extends FContainer {
     }
 
     private final Header header;
+    private boolean laidOutAsBackdrop; //the children are placed for landscape, whatever the size of this screen says
 
     protected FScreen(String headerCaption) {
         this(headerCaption == null ? null : new DefaultHeader(headerCaption));
@@ -129,10 +130,18 @@ public abstract class FScreen extends FContainer {
             //adjust size if in landscape mode and has a backdrop
             FScreen backdrop = getLandscapeBackdropScreen();
             if (backdrop != null) {
+                if (GuiBase.isIOS()) {
+                    backdrop.setSize(width, height); //it is drawn at its own size, which is from before the display changed
+                }
                 width = backdrop.doLandscapeLayout(width, height);
+                backdrop.laidOutAsBackdrop = true;
             }
         }
         if (getWidth() == width && getHeight() == height) {
+            if (laidOutAsBackdrop && !Forge.isLandscapeMode()) {
+                laidOutAsBackdrop = false;
+                revalidate();
+            }
             if (header != null) {
                 header.onScreenActivate(); //let header handle when screen activated
             }

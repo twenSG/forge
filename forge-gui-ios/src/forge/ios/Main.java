@@ -14,7 +14,10 @@ import org.robovm.apple.foundation.NSTimeZone;
 import org.robovm.apple.foundation.NSBundle;
 import org.robovm.apple.foundation.NSProcessInfo;
 import org.robovm.apple.uikit.UIApplication;
+import org.robovm.apple.uikit.UIApplicationLaunchOptions;
 import org.robovm.apple.uikit.UIPasteboard;
+import org.robovm.apple.uikit.UIWindowScene;
+import org.robovm.objc.ObjCClass;
 import java.io.File;
 
 import com.badlogic.gdx.ApplicationListener;
@@ -93,6 +96,23 @@ public class Main extends IOSApplication.Delegate {
 
     private static int createAppCounter = 0;
 
+    private ForgeIOSApplication iosApp;
+
+    // The game needs a window, and with the scene life cycle there is none until the scene connects
+    @Override
+    public boolean didFinishLaunching(UIApplication application, UIApplicationLaunchOptions launchOptions) {
+        application.addStrongRef(this); // as libGDX does: keeps this delegate from being collected
+        return true;
+    }
+
+    void connectScene(UIWindowScene scene) {
+        ForgeIOSApplication.setScene(scene);
+        if (iosApp == null) {
+            super.didFinishLaunching(UIApplication.getSharedApplication(), null); // starts libGDX, it ignores the options
+            iosApp.installContainer();
+        }
+    }
+
     @Override
     protected IOSApplication createApplication() {
         synchronized (initLock) {
@@ -157,7 +177,7 @@ public class Main extends IOSApplication.Delegate {
             }
 
             final ApplicationListener app = Forge.getApp(null, new IOSClipboard(), new IOSAdapter(), assetsDir, false, isTablet, 0);
-            IOSApplication iosApp = new IOSApplication(app, config);
+            iosApp = new ForgeIOSApplication(app, config);
 
             // Re-apply System.out/err redirection - IOSApplication replaces them with FoundationLogPrintStream
             // which doesn't appear in Console.app on iOS 26+
@@ -278,6 +298,7 @@ public class Main extends IOSApplication.Delegate {
             }
 
             final NSAutoreleasePool pool = new NSAutoreleasePool();
+            ObjCClass.getByType(ForgeSceneDelegate.class); // register it before UIKit looks it up by name
             log("Calling UIApplication.main()");
             UIApplication.main(args, null, Main.class);
             log("UIApplication.main() returned");
@@ -352,6 +373,11 @@ public class Main extends IOSApplication.Delegate {
         @Override
         public void setLandscapeMode(final boolean landscapeMode) {
             // TODO implement this
+        }
+
+        @Override
+        public void setOrientationLock(final boolean locked, final boolean portrait) {
+            ForgeIOSApplication.setLockedPortrait(locked ? Boolean.valueOf(portrait) : null);
         }
 
         @Override

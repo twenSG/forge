@@ -82,6 +82,8 @@
     <!-- os_log wrapper for iOS 26+ logging -->
     <pattern>forge.ios.ForgeOSLog</pattern>
     <pattern>forge.ios.OSLogPrintStream</pattern>
+    <!-- created by UIKit from its name in Info.plist.xml -->
+    <pattern>forge.ios.ForgeSceneDelegate</pattern>
     <!-- reflectively accessed by MemProbe for on-device RSS/heap measurement -->
     <pattern>org.robovm.rt.GC</pattern>
     <!-- ==== MobiVM modern-Java pipeline (tmp/jvmdg) ====
