@@ -109,7 +109,7 @@ public class Main extends IOSApplication.Delegate {
         ForgeIOSApplication.setScene(scene);
         if (iosApp == null) {
             super.didFinishLaunching(UIApplication.getSharedApplication(), null); // starts libGDX, it ignores the options
-            iosApp.installContainer();
+            iosApp.showGame();
         }
     }
 

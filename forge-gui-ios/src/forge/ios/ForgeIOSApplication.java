@@ -2,6 +2,7 @@ package forge.ios;
 
 import org.robovm.apple.coregraphics.CGRect;
 import org.robovm.apple.foundation.Foundation;
+import org.robovm.apple.glkit.GLKViewController;
 import org.robovm.apple.uikit.UIDevice;
 import org.robovm.apple.uikit.UIEdgeInsets;
 import org.robovm.apple.uikit.UIScreen;
@@ -48,8 +49,20 @@ final class ForgeIOSApplication extends IOSApplication {
     /** iOS can drop the scene of a suspended app and connect a new one: the running game then moves to it. */
     static void setScene(UIWindowScene newScene) {
         scene = newScene;
-        if (window != null) {
-            attachWindow();
+        if (window == null) {
+            window = new UIWindow(scene);
+            container = new ForgeViewController();
+            window.setRootViewController(container);
+        } else {
+            window.setWindowScene(scene);
+        }
+        window.makeKeyAndVisible();
+        window.layoutIfNeeded(); // the safe area is known after this
+    }
+
+    static void resumeDrawing() {
+        if (container != null) {
+            container.resumeDrawing();
         }
     }
 
@@ -60,17 +73,10 @@ final class ForgeIOSApplication extends IOSApplication {
         }
     }
 
-    private static void attachWindow() {
-        window.setWindowScene(scene);
-        window.setFrame(scene.getCoordinateSpace().getBounds());
-        window.makeKeyAndVisible();
-    }
-
     /** Puts the game view inside a black view that keeps it clear of the camera, the status area and the corners. */
-    void installContainer() {
-        container = new ForgeViewController(getUIViewController(), scale);
-        window.setRootViewController(container);
-        container.attachGame();
+    void showGame() {
+        getUIWindow().setRootViewController(null);
+        container.attachGame((GLKViewController) getUIViewController(), scale);
     }
 
     static PlayArea computePlayArea() {
@@ -83,12 +89,13 @@ final class ForgeIOSApplication extends IOSApplication {
                 PlayArea.isFoldable(isPhone, screen.getWidth(), screen.getHeight()), lockedPortrait);
     }
 
-    // the first hook after libGDX has made its window, and before it measures it
+    // The first hook after libGDX has made its own window, which belongs to no scene. It stays hidden: a game view that
+    // appears in one visible window and then moves to another one is left with its drawing loop stopped.
     @Override
     protected IOSInput createInput() {
         scale = UIScreen.getMainScreen().getNativeScale();
-        window = getUIWindow();
-        attachWindow();
+        getUIWindow().setHidden(true);
+        window.makeKeyAndVisible();
         return super.createInput();
     }
 

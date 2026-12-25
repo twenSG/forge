@@ -42,6 +42,7 @@ public class ForgeSceneDelegate extends UIWindowSceneDelegateAdapter {
     @Override
     public void sceneDidBecomeActive(UIScene scene) {
         main().didBecomeActive(UIApplication.getSharedApplication());
+        ForgeIOSApplication.resumeDrawing();
     }
 
     @Override

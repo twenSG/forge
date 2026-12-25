@@ -1,6 +1,7 @@
 package forge.ios;
 
 import org.robovm.apple.coregraphics.CGRect;
+import org.robovm.apple.glkit.GLKViewController;
 import org.robovm.apple.uikit.UIColor;
 import org.robovm.apple.uikit.UIInterfaceOrientation;
 import org.robovm.apple.uikit.UIInterfaceOrientationMask;
@@ -8,21 +9,37 @@ import org.robovm.apple.uikit.UIViewController;
 
 /** Root view controller: a black background with the game view on the {@link PlayArea}. */
 final class ForgeViewController extends UIViewController {
-    private final UIViewController game;
-    private final double scale;
+    private GLKViewController game; // null until libGDX has started
+    private double scale;
 
-    ForgeViewController(UIViewController game, double scale) {
-        this.game = game;
-        this.scale = scale;
+    @Override
+    public void viewDidLoad() {
+        super.viewDidLoad();
+        getView().setBackgroundColor(UIColor.black());
     }
 
-    void attachGame() {
-        getView().setBackgroundColor(UIColor.black());
+    void attachGame(GLKViewController game, double scale) {
+        this.game = game;
+        this.scale = scale;
         addChildViewController(game);
         getView().addSubview(game.getView());
         game.didMoveToParentViewController(this);
         getView().setNeedsLayout();
         getView().layoutIfNeeded();
+        resumeDrawing();
+    }
+
+    /** Harmless while the loop runs, and libGDX stops it again if it draws on request only. */
+    void resumeDrawing() {
+        if (game != null) {
+            game.setPaused(false);
+        }
+    }
+
+    @Override
+    public void viewDidAppear(boolean animated) {
+        super.viewDidAppear(animated);
+        resumeDrawing();
     }
 
     void orientationLockChanged() {
@@ -35,8 +52,8 @@ final class ForgeViewController extends UIViewController {
     @Override
     public void viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews();
-        if (game.getParentViewController() == null) {
-            return; // not attached yet
+        if (game == null) {
+            return;
         }
         PlayArea area = ForgeIOSApplication.computePlayArea();
         game.getView().setContentScaleFactor(scale);
@@ -54,7 +71,7 @@ final class ForgeViewController extends UIViewController {
     public UIInterfaceOrientationMask getSupportedInterfaceOrientations() {
         Boolean portrait = ForgeIOSApplication.getLockedPortrait();
         if (portrait == null) {
-            return game.getSupportedInterfaceOrientations();
+            return game == null ? super.getSupportedInterfaceOrientations() : game.getSupportedInterfaceOrientations();
         }
         long mask = portrait
                 ? 1L << UIInterfaceOrientation.Portrait.value()
