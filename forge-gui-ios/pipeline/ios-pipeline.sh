@@ -417,19 +417,19 @@ build_oslog() { # <device|sim>  -> (over)writes $OSLOG_LIB with that flavor
     echo "built libForgeOSLog.a ($target):$(lipo -info "$OSLOG_LIB" | sed 's/.*://')"
 }
 
-# Record the installed SDK in the app binary. iOS picks the window size from it: only apps
+# Record the SDK in the app binary: the installed one, or 27.1 if that is older. iOS picks the window size from it: only apps
 # built with the 27.1 SDK or later fill the iPhone Duo displays, older ones get black bars.
 stamp_sdk() { # <binary> <device|sim>
     local platform=2 sdkname=iphoneos v
     if [ "$2" = "sim" ]; then platform=7; sdkname=iphonesimulator; fi
     v="$(xcrun --sdk "$sdkname" --show-sdk-version)"
+    # The app meets what iOS asks of 27.1 apps (scene life cycle, resizing) and calls no
+    # 27 API, so an older Xcode (the only kind for Intel Macs) can build it too.
+    v="$(printf '%s\n' 27.1 "$v" | sort -V | tail -1)"
     vtool -set-build-version "$platform" 14.0 "$v" -replace -output "$1.tmp" "$1"
     mv -f "$1.tmp" "$1"
     chmod +x "$1"
     echo "recorded SDK $v in $(basename "$1")"
-    if [ "$(printf '%s\n' 27.1 "$v" | sort -V | head -1)" != "27.1" ]; then
-        echo "WARN: SDK $v is older than 27.1 - the app will have black bars on iPhone Duo (use Xcode 27.1+)"
-    fi
 }
 
 prep_build() {

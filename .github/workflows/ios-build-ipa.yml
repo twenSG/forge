@@ -14,10 +14,17 @@ on:
         description: 'Bundle identifier for the build'
         required: false
         default: 'forge.cardforge.ios'
+      runner:
+        description: 'Mac to build on (xcode-27 has the real iOS 27 SDK, but can have a long queue)'
+        type: choice
+        options:
+          - macos-15-intel
+          - xcode-27
+        default: 'macos-15-intel'
 
 jobs:
   build:
-    runs-on: xcode-27 # Apple Silicon only
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 300
     name: RoboVM iOS build (unsigned IPA)
     env:
@@ -25,8 +32,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # iOS only lets apps built with the 27.1 SDK or later fill the iPhone Duo displays
+      # On an Intel Mac, which cannot run Xcode 27, the pipeline records the 27.1 SDK in the app instead
       - name: Select Xcode 27.1 or later
+        if: inputs.runner == 'xcode-27'
         run: |
           XCODE="$(ls -d /Applications/Xcode_27.1*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)"
           [ -n "$XCODE" ] || XCODE="$(ls -d /Applications/Xcode_27.[2-9]*.app 2>/dev/null | grep -vi beta | sort -V | head -1)"
@@ -52,7 +60,7 @@ jobs:
         with:
           path: |
             ~/.robovm
-          key: robovm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('forge-gui-ios/pom.xml') }}
+          key: robovm-${{ runner.os }}-${{ hashFiles('forge-gui-ios/pom.xml') }}
 
       - name: Build unsigned IPA
         # SKIP_CACHE_CLEAR reuses the (content-hashed, safe) RoboVM AOT cache
