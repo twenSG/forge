@@ -43,7 +43,12 @@ public class UiSmokeTest {
         final Thread t = new Thread(() -> {
             int code = 0;
             try {
-                run();
+                if (Boolean.getBoolean("restart")) {
+                    shot = 90;
+                    restart();
+                } else {
+                    run();
+                }
                 System.out.println("SMOKE TEST PASSED");
             } catch (Throwable e) {
                 System.out.println("SMOKE TEST FAILED");
@@ -307,19 +312,128 @@ public class UiSmokeTest {
         waitFor("no tournament", 30, () -> MetaTournament.get() == null);
         picture("dropped");
 
-        //the meta decks
+        //a custom event
+        start();
+        choose("event", 4);
+        choose("rounds", 1);
+        choose("cut", 2);
+        choose("format", 0);
+        choose("length", 0);
+        waitFor("deck chooser", 60, () -> FOverlay.getTopOverlay() != null);
+        press("OK");
+        if (MetaTournament.get() == null) {
+            press("Yes"); //the deck is not legal in Standard
+        }
+        waitFor("custom event", 30, () -> MetaTournament.get() != null && FOverlay.getTopOverlay() == null);
+        picture("custom");
+
+        //the update of the meta decks, and all formats
         final FDeckChooser chooser = ui(() -> new FDeckChooser(GameType.DeckManager, false, null));
         ui(() -> { Forge.openScreen(chooser); return null; });
         Thread.sleep(1500);
         ui(() -> { chooser.getDecksComboBox().setSelectedItem(DeckType.META_DECK); return null; });
+        choose("meta-update", 7);
+        waitFor("download window", 60, () -> isEnabled("Start"));
+        picture("download");
+        press("Start");
+        waitFor("downloaded", 180, () -> isEnabled("OK"));
+        picture("downloaded");
+        press("OK");
+        if (!new File(ForgeConstants.CACHE_DIR, "meta-decks.zip").exists()) {
+            throw new AssertionError("Not downloaded");
+        }
+        for (int format = 0; format < 7; format++) {
+            if (format > 0) {
+                ui(() -> { chooser.getDecksComboBox().setSelectedItem(DeckType.CONSTRUCTED_DECK); return null; });
+                ui(() -> { chooser.getDecksComboBox().setSelectedItem(DeckType.META_DECK); return null; });
+            }
+            choose("meta-format", format);
+            choose("meta-event", 0);
+            waitFor("meta decks", 60, () -> FOverlay.getTopOverlay() == null);
+            Thread.sleep(1500);
+            picture("meta-decks");
+            final Deck deck = ui(chooser::getDeck);
+            if (deck == null || deck.getMain().countAll() < 40) {
+                throw new AssertionError("No meta deck: " + deck);
+            }
+            System.out.println("DECK " + deck.getName());
+        }
+        //cancel
+        ui(() -> { chooser.getDecksComboBox().setSelectedItem(DeckType.CONSTRUCTED_DECK); return null; });
+        ui(() -> { chooser.getDecksComboBox().setSelectedItem(DeckType.META_DECK); return null; });
+        waitFor("formats", 30, () -> isEnabled("Cancel"));
+        press("Cancel");
+        waitFor("canceled", 30, () -> FOverlay.getTopOverlay() == null);
+
+        //random meta decks, as an opponent in a gauntlet
+        final FDeckChooser gauntlet = ui(() -> new FDeckChooser(GameType.Gauntlet, true, null));
+        ui(() -> { Forge.openScreen(gauntlet); return null; });
+        Thread.sleep(1500);
+        ui(() -> { gauntlet.setSelectedDeckType(DeckType.RANDOM_DECK); return null; });
+        for (final String format : new String[] {"Standard", "Pioneer", "Modern", "Pauper", "Legacy", "Vintage"}) {
+            ui(() -> {
+                if (!gauntlet.getLstDecks().setSelectedString("Random Meta Deck - " + format)) {
+                    throw new AssertionError("No random deck for " + format);
+                }
+                return null;
+            });
+            final Deck deck = gauntlet.getDeck();
+            System.out.println("DECK " + format + ": " + deck.getName());
+            if (!deck.getName().matches("\\d\\d .+ \\(.+\\)")) {
+                throw new AssertionError("Not a meta deck: " + deck.getName());
+            }
+        }
+        picture("random");
+
+        //a match with meta decks, which the app must remember after a restart
+        ui(() -> { NewGameScreen.Constructed.open(); return null; });
+        Thread.sleep(3000);
+        final FDeckChooser lobby = lobbyChooser();
+        ui(() -> { Forge.openScreen(lobby); return null; });
+        Thread.sleep(1500);
+        ui(() -> { lobby.getDecksComboBox().setSelectedItem(DeckType.META_DECK); return null; });
         choose("meta-format", 0);
         choose("meta-event", 0);
-        waitFor("meta decks", 60, () -> FOverlay.getTopOverlay() == null);
+        waitFor("lobby decks", 60, () -> FOverlay.getTopOverlay() == null);
         Thread.sleep(2000);
-        picture("meta-decks");
-        final Deck deck = ui(chooser::getDeck);
-        if (deck == null || deck.getMain().countAll() < 40) {
-            throw new AssertionError("No meta deck: " + deck);
+        picture("lobby-decks");
+        ui(() -> { Forge.back(); return null; });
+        Thread.sleep(1500);
+        picture("lobby");
+        ui(() -> { FModel.getPreferences().save(); return null; });
+    }
+
+    private static boolean isEnabled(final String button) {
+        final FButton b = FOverlay.getTopOverlay() == null ? null : find(FOverlay.getTopOverlay(), FButton.class, button);
+        return b != null && b.isEnabled();
+    }
+
+    private static FDeckChooser lobbyChooser() throws Exception {
+        final java.lang.reflect.Field panels = forge.screens.constructed.LobbyScreen.class.getDeclaredField("playerPanels");
+        panels.setAccessible(true);
+        final List<?> list = (List<?>) panels.get(Forge.getCurrentScreen());
+        return ((forge.screens.constructed.PlayerPanel) list.get(1)).getDeckChooser();
+    }
+
+    /** The second start, with what the first one saved. */
+    private static void restart() throws Exception {
+        waitFor("home screen", 420, () -> Forge.getCurrentScreen() instanceof HomeScreen || Forge.getCurrentScreen() instanceof forge.screens.LaunchScreen);
+        Thread.sleep(3000);
+        while (FOverlay.getTopOverlay() != null) {
+            press("Not Now");
         }
+        ui(() -> { NewGameScreen.Tournament.open(); return null; });
+        Thread.sleep(2000);
+        picture("restart-tournament");
+        if (MetaTournament.get() == null) {
+            throw new AssertionError("The tournament was lost");
+        }
+        ui(() -> { NewGameScreen.Constructed.open(); return null; });
+        Thread.sleep(3000);
+        picture("restart-lobby");
+        final FDeckChooser lobby = lobbyChooser();
+        ui(() -> { Forge.openScreen(lobby); return null; });
+        Thread.sleep(2000);
+        picture("restart-decks");
     }
 }
