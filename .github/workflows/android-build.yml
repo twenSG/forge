@@ -1,0 +1,84 @@
+name: Build Android app
+
+# Builds the Android app (made for the AYN Thor) and puts it in the release "android" of this fork.
+# The app on the device finds the new build by itself. No Mac needed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      latest_cards:
+        description: 'Add the newest cards and fixes of the original Forge project'
+        type: boolean
+        default: true
+  schedule:
+    - cron: '23 19 * * 5' # weekly
+
+permissions:
+  contents: write
+
+concurrency: android-release
+
+jobs:
+  build:
+    if: github.repository_owner != 'Card-Forge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      # Only for this build: nothing is pushed, so the repository stays as it is
+      - name: Add the newest cards of the original project
+        if: github.event_name == 'schedule' || inputs.latest_cards
+        run: |
+          git config user.name build && git config user.email build@localhost
+          git fetch -q --filter=blob:none https://github.com/Card-Forge/forge master
+          if ! git merge -q --no-edit FETCH_HEAD; then
+            echo "::error title=Conflict with the original project::These files changed on both sides. Build again without the newest cards, or have the conflict solved."
+            git diff --name-only --diff-filter=U
+            exit 1
+          fi
+
+      - name: Add the meta decks
+        run: |
+          curl -fsSL --retry 3 -o forge-gui/res/lists/meta-decks.zip \
+            "https://github.com/${{ github.repository }}/raw/refs/heads/meta-decks/meta-decks.zip"
+
+      - name: Make it the app of this fork
+        run: python3 .github/android/prepare.py "${{ github.repository }}"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Install Maven 3.8.1 and the Android tools
+        run: |
+          curl -fsSL https://archive.apache.org/dist/maven/maven-3/3.8.1/binaries/apache-maven-3.8.1-bin.tar.gz | tar xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/apache-maven-3.8.1/bin" >> "$GITHUB_PATH"
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;35.0.0" "platform-tools" "platforms;android-35" > /dev/null
+
+      - name: Build
+        env:
+          _JAVA_OPTIONS: -Xmx4g
+        run: |
+          mvn -B -ntp -q install -Dmaven.test.skip=true -pl forge-gui-android -am
+          mkdir -p forge-gui-desktop/target
+          mvn -B -ntp install -P android-release-build -Dmaven.test.skip=true -pl forge-gui-android -am \
+            -Dandroid.sdk.path="$ANDROID_SDK_ROOT" -Dandroid.buildToolsVersion=35.0.0
+          mkdir "$RUNNER_TEMP/upload"
+          cd forge-gui-android/target
+          ls -la . classes/assets
+          cp *-signed-aligned.apk assets.zip cardsfolder.zip assets.manifest.gz classes/assets/version.txt classes/assets/build.txt "$RUNNER_TEMP/upload/"
+          cp *-signed-aligned.apk "$RUNNER_TEMP/upload/forge-thor.apk" # the same address in each version
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android > /dev/null 2>&1 || gh release create android --title "Forge for the AYN Thor" --target "$GITHUB_SHA" --notes \
+            "On the device: download **forge-thor.apk** and open it. The other files are data, which the app gets by itself."
+          gh release upload android "$RUNNER_TEMP"/upload/* --clobber
