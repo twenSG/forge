@@ -256,7 +256,12 @@ public final class MetaTournament {
         for (final Standing s : view.standings()) {
             place++;
             sb.append(place).append(". ").append(s.entrant() == HUMAN ? "> " : "").append(view.entrants().get(s.entrant()).name())
-                    .append("  ").append(s.wins()).append("-").append(s.losses()).append("  (").append(s.omw()).append("%)\n");
+                    .append("  ").append(s.wins()).append("-").append(s.losses()).append("  (").append(s.omw()).append("%)");
+            final Deck met = decks.get(s.entrant());
+            if (met != null) {
+                sb.append("  ").append(MetaDeckPack.getArchetype(met));
+            }
+            sb.append("\n");
             if (place == cut) {
                 sb.append("----------\n");
             }

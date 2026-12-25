@@ -279,9 +279,14 @@ public class UiSmokeTest {
                 });
                 final boolean last = game == 2;
                 waitFor("won", 60, () -> hasResult(last));
-                Thread.sleep(1500);
+                Thread.sleep(2500);
                 picture("larger-result-" + round + "-" + game);
-                press(last ? "OK" : "Next Game");
+                while (!(FOverlay.getTopOverlay() instanceof ViewWinLose)) {
+                    press("OK"); //an achievement, or the news of the tournament
+                }
+                if (!last) {
+                    press("Next Game");
+                }
             }
             press("Back to tournament");
         }

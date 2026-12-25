@@ -32,7 +32,9 @@ jobs:
       - name: Pack the decks
         run: |
           git clone -q --depth 1 https://github.com/modometa/modometa-mtgo-data "$RUNNER_TEMP/data"
-          python3 forge-gui/tools/metaDecks.py "$RUNNER_TEMP/data" "$RUNNER_TEMP/meta-decks.zip"
+          # the names of the decks; the pack is still made without them
+          git clone -q --depth 1 https://github.com/Badaro/MTGOFormatData "$RUNNER_TEMP/names" || mkdir -p "$RUNNER_TEMP/names"
+          python3 forge-gui/tools/metaDecks.py "$RUNNER_TEMP/data" "$RUNNER_TEMP/meta-decks.zip" "$RUNNER_TEMP/names"
 
       - name: Publish
         env:
@@ -43,6 +45,8 @@ jobs:
           printf '%s\n' "Decks for the app, made by the \"Update meta decks\" workflow." "" \
             "Source: https://github.com/modometa/modometa-mtgo-data" "" > README.md
           cat "$RUNNER_TEMP/data/LICENSE.md" >> README.md
+          printf '%s\n' "" "Deck names: https://github.com/Badaro/MTGOFormatData" "" >> README.md
+          cat "$RUNNER_TEMP/names/LICENSE" >> README.md || true
           git init -q -b meta-decks
           git add .
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \

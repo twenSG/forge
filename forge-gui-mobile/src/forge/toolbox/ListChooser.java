@@ -92,7 +92,7 @@ public class ListChooser<T> extends FContainer {
         hasHeadings = list.stream().anyMatch(ListHeading.class::isInstance);
         lstChoices = add(new ChoiceList(list, minChoices, maxChoices));
         display = display0;
-        callback = callback0 == null ? result -> { } : callback0; //GuiChoose.reveal has none
+        callback = callback0;
         if (hasHeadings) {
             lstChoices.setListItemRenderer(new HeadingRenderer(lstChoices.getListItemRenderer()));
         }

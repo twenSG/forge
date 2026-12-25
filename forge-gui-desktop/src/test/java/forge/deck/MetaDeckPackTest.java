@@ -23,11 +23,11 @@ public class MetaDeckPackTest extends AITest {
             + "Modern|2026-12|one|2026-12-24|Modern League|1\n"
             + "Duel Commander|2026-12|duel|2026-12-23|Duel Commander League|1\n";
     private static final String MODERN = "=two\n"
-            + "[metadata]\nName=01 Alice 1st Place\n[Main]\n56 Mountain\n4 Wear // Tear\n[sideboard]\n2 Detect Intrusion\n"
-            + "[metadata]\nName=02 Bob 2nd Place\n[Main]\n60 Card That Is Not In Forge\n"
+            + "[metadata]\nName=01 Izzet Prowess (1st Place)\n[Main]\n56 Mountain\n4 Wear // Tear\n[sideboard]\n2 Detect Intrusion\n"
+            + "[metadata]\nName=02 Tron (2nd Place)\n[Main]\n60 Card That Is Not In Forge\n"
             + "=one\n"
-            + "[metadata]\nName=01 Carol 5-0\n[Main]\n60 Island\n";
-    private static final String DUEL = "=duel\n[metadata]\nName=01 Dave 5-0\n[Main]\n99 Forest\n[commander]\n1 Llanowar Elves\n";
+            + "[metadata]\nName=01 Goblins (5-0)\n[Main]\n60 Island\n";
+    private static final String DUEL = "=duel\n[metadata]\nName=01 Llanowar Elves (5-0)\n[Main]\n99 Forest\n[commander]\n1 Llanowar Elves\n";
 
     private static File zip(final String... namesAndTexts) throws IOException {
         final File file = File.createTempFile("meta", ".zip");
@@ -53,10 +53,12 @@ public class MetaDeckPackTest extends AITest {
         assertEquals(events.get(0).toString(), "2026-12-25 Modern Challenge 32 (2 decks)");
         final List<Deck> decks = pack.getDecks(events.get(0)); //Bob's deck has an unknown card
         assertEquals(decks.size(), 1);
-        assertEquals(decks.get(0).getName(), "01 Alice 1st Place");
+        assertEquals(decks.get(0).getName(), "01 Izzet Prowess (1st Place)");
+        assertEquals(MetaDeckPack.getArchetype(decks.get(0)), "Izzet Prowess");
+        assertEquals(pack.getRecentEvents("Modern").size(), events.size()); //few decks: all of them
         assertEquals(decks.get(0).getMain().countAll(), 60);
         assertEquals(decks.get(0).get(DeckSection.Sideboard).countAll(), 2);
-        assertEquals(pack.getDecks(events.get(1)).get(0).getName(), "01 Carol 5-0");
+        assertEquals(pack.getDecks(events.get(1)).get(0).getName(), "01 Goblins (5-0)");
 
         final Deck duel = pack.getDecks(pack.getEvents("Duel Commander").get(0)).get(0);
         assertEquals(duel.getMain().countAll(), 99);

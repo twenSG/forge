@@ -18,9 +18,15 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -36,6 +42,8 @@ public final class MetaDeckPack {
     public static final String DUEL_COMMANDER = "Duel Commander";
     private static final String[] FORMATS = {"Standard", "Pioneer", "Modern", "Pauper", "Legacy", "Vintage"};
     private static final int RANDOM_CANDIDATES = 12;
+    /** Random decks come from the last days before the pack was made, or from all of it if a format has too few there. */
+    private static final int RECENT_DAYS = 30, RECENT_DECKS = 100;
 
     /** One tournament. */
     public static final class Event {
@@ -204,6 +212,32 @@ public final class MetaDeckPack {
         return result;
     }
 
+    /** The tournaments of the last days. */
+    List<Event> getRecentEvents(final String format) {
+        final List<Event> all = getEvents(format);
+        final String oldest;
+        try {
+            final SimpleDateFormat format0 = new SimpleDateFormat("yyyy-MM-dd");
+            oldest = format0.format(new Date(format0.parse(updated).getTime() - TimeUnit.DAYS.toMillis(RECENT_DAYS)));
+        } catch (ParseException e) {
+            return all;
+        }
+        final List<Event> recent = new ArrayList<>();
+        int total = 0;
+        for (final Event event : all) {
+            if (event.date.compareTo(oldest) >= 0) {
+                recent.add(event);
+                total += event.deckCount;
+            }
+        }
+        return total < RECENT_DECKS ? all : recent;
+    }
+
+    /** "Izzet Prowess" for a deck with the name "01 Izzet Prowess (5-0)". */
+    public static String getArchetype(final Deck deck) {
+        return deck.getName().replaceFirst("^\\d+ ", "").replaceFirst(" \\([^(]*\\)$", "");
+    }
+
     private interface DeckHandler {
         void accept(String eventId, List<String> lines);
     }
@@ -253,11 +287,11 @@ public final class MetaDeckPack {
     }
 
     /**
-     * A random deck of the format, or null if there is none.
+     * A random recent deck of the format, or null if there is none.
      * @param forAi prefer a deck without cards that the AI cannot play
      */
     public Deck getRandomDeck(final String format, final boolean forAi) {
-        final List<Event> choices = getEvents(format);
+        final List<Event> choices = getRecentEvents(format);
         int total = 0;
         for (final Event event : choices) {
             total += event.deckCount;
@@ -275,10 +309,17 @@ public final class MetaDeckPack {
                 break;
             }
         }
+        final Set<String> ids = new HashSet<>();
+        for (final Event event : choices) {
+            ids.add(event.id);
+        }
         //an even sample of its decks, and only those are turned into decks
         final List<List<String>> sample = new ArrayList<>();
         final int[] seen = {0};
         readDecks(picked.getEntryName(), null, (id, lines) -> {
+            if (!ids.contains(id)) {
+                return;
+            }
             seen[0]++;
             if (sample.size() < RANDOM_CANDIDATES) {
                 sample.add(lines);

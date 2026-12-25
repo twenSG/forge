@@ -44,7 +44,8 @@ public class MetaTournamentScreen extends LaunchScreen {
         btnStandings.setCommand(e -> {
             final MetaTournament tournament = MetaTournament.get();
             if (tournament != null) {
-                GuiChoose.reveal(tournament.getEvent(), Arrays.asList(tournament.getStandingsText().split("\n")));
+                //not GuiChoose.reveal: it has no callback, and closing the list needs one
+                GuiChoose.getChoices(tournament.getEvent(), -1, -1, Arrays.asList(tournament.getStandingsText().split("\n")), result -> { });
             }
         });
         btnTrophies.setCommand(e -> Forge.openScreen(new MetaTrophyScreen()));
