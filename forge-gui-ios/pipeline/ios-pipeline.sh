@@ -24,8 +24,6 @@
 #   SIGN_ID       codesign identity        (required for: device)
 #   PROFILE       provisioning profile     (required for: device)
 #   TEAM_ID       Apple team id            (required for: device)
-#   SIM_ASSEMBLE=1       Intel: assemble and start the simulator app here, not in the maven
-#                        plugin, which picks its own simulator and waits until the app ends
 #   SKIP_CACHE_CLEAR=1   reuse the RoboVM AOT cache (safe: content-hashed)
 #
 # Working artifacts (downloaded jars, transformed output, cloned repo) live
@@ -514,7 +512,7 @@ sim() {
     trap 'mv -f "$OSLOG_LIB.committed" "$OSLOG_LIB" 2>/dev/null || true' EXIT
     build_oslog sim
     echo "=== robovm ipad-sim build ($SIM_ARCH) ==="
-    if [ "$SIM_ARCH" = "arm64-simulator" ] || [ -n "$SIM_ASSEMBLE" ]; then
+    if [ "$SIM_ARCH" = "arm64-simulator" ]; then
         # The mojo blocks in its own app launch after the AOT link (and picks its own
         # simulator). All we need from it is config.xml, written once the link is done:
         # stop it there and let assemble_arm64_sim_app rebundle with the AppCompiler
@@ -544,7 +542,7 @@ sim() {
     mv -f "$OSLOG_LIB.committed" "$OSLOG_LIB"; trap - EXIT
 
     APP="$ROOT/forge-gui-ios/target/robovm.tmp/$APP_EXEC.app"
-    if [ "$SIM_ARCH" = "arm64-simulator" ] || [ -n "$SIM_ASSEMBLE" ]; then
+    if [ "$SIM_ARCH" = "arm64-simulator" ]; then
         assemble_arm64_sim_app
     fi
     [ -f "$APP/$APP_EXEC" ] || { echo "APP BINARY MISSING - build failed"; exit 1; }

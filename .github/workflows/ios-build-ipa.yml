@@ -21,14 +21,9 @@ on:
           - macos-15-intel
           - xcode-27
         default: 'macos-15-intel'
-      only_launch_test:
-        description: 'Run only the launch test, do not build the IPA'
-        type: boolean
-        default: false
 
 jobs:
   build:
-    if: ${{ !inputs.only_launch_test }}
     runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 300
     name: RoboVM iOS build (unsigned IPA)
@@ -89,50 +84,3 @@ jobs:
             tmp/jvmdg/work/gui-ios-bridge-report.txt
             tmp/jvmdg/work/audit-report.txt
           if-no-files-found: ignore
-
-  # Starts the app in a simulator and takes pictures, to see that it gets past the loading screen
-  launch-test:
-    runs-on: macos-15-intel
-    timeout-minutes: 180
-    name: Launch test (simulator)
-    env:
-      APP_ID: ${{ github.event.inputs.bundle_id || 'forge.cardforge.ios' }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Setup java
-        uses: actions/setup-java@v6
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-          cache: 'maven'
-
-      - name: Build and start in the simulator
-        run: |
-          SIM_UDID="$(xcrun simctl list devices available | grep -E 'iPhone 1[6-9]' | grep -oE '[0-9A-F-]{36}' | head -1)"
-          echo "SIM_UDID=$SIM_UDID" >> "$GITHUB_ENV"
-          export SIM_UDID SIM_ASSEMBLE=1
-          mvn -B -ntp -q install -pl .,forge-core,forge-game,forge-gui,forge-gui-mobile,forge-ai -DskipTests
-          bash forge-gui-ios/pipeline/ios-pipeline.sh classpath
-          bash forge-gui-ios/pipeline/ios-pipeline.sh sim
-
-      - name: Take pictures while it loads
-        run: |
-          mkdir -p shots
-          for t in 1 2 3 4 5 6 7 8; do
-            sleep 60
-            xcrun simctl io "$SIM_UDID" screenshot "shots/$t.png"
-          done
-          xcrun simctl spawn "$SIM_UDID" log show --last 12m --style compact --predicate 'process == "forge.ios.Main"' > shots/log.txt || true
-          cp ~/Library/Logs/DiagnosticReports/*forge* shots/ 2>/dev/null || true
-
-      - name: Upload pictures
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: launch-test
-          path: |
-            shots/
-            forge-gui-ios/target/ipad-sim.log
-            forge-gui-ios/target/robovm.tmp/appcompiler-sim.log
-          if-no-files-found: warn
