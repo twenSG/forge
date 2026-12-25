@@ -245,9 +245,12 @@ public class UiSmokeTest {
         for (int round = 1; round <= 6; round++) {
             waitFor("larger event, round " + round, 60, () -> Forge.getCurrentScreen() instanceof MetaTournamentScreen && FOverlay.getTopOverlay() == null);
             ui(() -> { //read the saved file again
-                final java.lang.reflect.Field f = MetaTournament.class.getDeclaredField("current");
-                f.setAccessible(true);
-                f.set(null, null);
+                final java.lang.reflect.Field current = MetaTournament.class.getDeclaredField("current");
+                current.setAccessible(true);
+                current.set(null, null);
+                final java.lang.reflect.Field loaded = MetaTournament.class.getDeclaredField("loaded");
+                loaded.setAccessible(true);
+                loaded.set(null, false);
                 Forge.getCurrentScreen().onActivate();
                 return null;
             });
