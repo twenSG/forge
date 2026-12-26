@@ -1,4 +1,4 @@
 minutes=8
-seed=1
+seed=2
 jobs=[1,2]
 play=Rival Hardest on Legacy Modern Pauper

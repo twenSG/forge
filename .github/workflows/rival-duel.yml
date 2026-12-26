@@ -39,7 +39,7 @@ jobs:
           git clone -q --depth 1 https://github.com/modometa/modometa-mtgo-data "$RUNNER_TEMP/data"
           git clone -q --depth 1 https://github.com/Badaro/MTGOFormatData "$RUNNER_TEMP/names"
           python3 forge-gui/tools/metaDecks.py "$RUNNER_TEMP/data" forge-gui/res/lists/meta-decks.zip "$RUNNER_TEMP/names"
-          tar czf "$RUNNER_TEMP/app.tgz" classes libs forge-gui/res --exclude=forge-gui/res/adventure --exclude=forge-gui/res/skins --exclude=forge-gui/res/sound --exclude=forge-gui/res/music
+          tar czf "$RUNNER_TEMP/app.tgz" --exclude=forge-gui/res/adventure --exclude=forge-gui/res/sound --exclude=forge-gui/res/music classes libs forge-gui/res
       - uses: actions/upload-artifact@v7
         with:
           name: app
