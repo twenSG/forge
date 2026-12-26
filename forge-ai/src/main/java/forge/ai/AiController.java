@@ -1121,7 +1121,7 @@ public class AiController {
 
         // convoking would tap a creature the AI means to attack or block with, so it keeps it for combat
         final CardCollection convoked = new CardCollection(sa.getTappedForConvoke());
-        if (!convoked.isEmpty() && game.getPhaseHandler().isPlayerTurn(player)
+        if (!convoked.isEmpty() && game.getPhaseHandler().isPlayerTurn(player) && !forge.ai.rival.Rival.isWorthConvoke(player, sa, convoked)
                 && game.getPhaseHandler().getPhase().isBefore(PhaseType.COMBAT_DECLARE_ATTACKERS)
                 && (convoked.anyMatch(c -> getPredictedCombat().isAttacking(c))
                 || ComputerUtil.protectRecursion(sa, () -> ComputerUtilCard.getLikelyBlockers(player, null), CardCollection.EMPTY).anyMatch(convoked::contains))) {
@@ -2624,6 +2624,7 @@ public class AiController {
                     || (flatMc && FlatMonteCarloPicker.isOtherZonePlay(spellAbility)
                     && !FlatMonteCarloPicker.sparesMana(player, spellAbility)));
         });
+        saList.removeIf(sa -> forge.ai.rival.Rival.waitsForCombat(player, sa));
         //removed skipped SA
         skipped = saList.stream().filter(SpellAbility::isSkip).collect(Collectors.toList());
         if (!skipped.isEmpty())

@@ -1,5 +1,5 @@
-minutes=12
-seed=80
-jobs=[1,2,3]
-opts=-Dlearn=true,-Dfail=true
-play=Rival Hardest on Legacy Modern Pauper Standard Pioneer Vintage
+minutes=20
+seed=90
+jobs=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]
+opts=-Dneed=Hogaak,-Drival.parts=h -Dneed=Kaito,-Drival.parts=k -Dneed=Hogaak,-Dlook=on,-Drival.parts=ctdpga -Dneed=Hogaak,-Dlook=on,-Drival.parts=ctdpgakh -Dneed=Kaito,-Dlook=on,-Drival.parts=ctdpga -Dneed=Kaito,-Dlook=on,-Drival.parts=ctdpgakh
+play=Rival Hardest off Legacy

@@ -99,6 +99,8 @@ public class RivalDuel {
             final String format = formats.get(random.nextInt(formats.size()));
             final Deck a = MetaDeckPack.get().getRandomDeck(format, true), b = MetaDeckPack.get().getRandomDeck(format, true);
             if (a == null || b == null || Boolean.getBoolean("answers") && (answers(a) < 8 || answers(b) < 8)) { continue; }
+            final String need = System.getProperty("need");
+            if (need != null && a.getMain().toFlatList().stream().noneMatch(c -> c.getName().contains(need))) { continue; }
             if (Boolean.getBoolean("tempo") && (!tempo(a) || answers(b) < 6)) { continue; }
             final long games = random.nextLong();
             final StringBuilder text = new StringBuilder();

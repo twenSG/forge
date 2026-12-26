@@ -14,7 +14,10 @@ import forge.game.ability.ApiType;
 import forge.game.card.Card;
 import forge.game.card.CardCollection;
 import forge.game.card.CardCollectionView;
+import forge.game.card.CardLists;
+import forge.game.combat.CombatUtil;
 import forge.game.cost.CostPartMana;
+import forge.game.keyword.Keyword;
 import forge.game.phase.PhaseHandler;
 import forge.game.phase.PhaseType;
 import forge.game.player.Player;
@@ -42,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpga");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakh");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -292,6 +295,68 @@ public final class Rival {
             default:
                 return false;
         }
+    }
+
+    /** A much bigger creature is worth more than the attack of the small ones that pay for it (Hogaak, Arisen Necropolis). */
+    public static boolean isWorthConvoke(final Player ai, final SpellAbility sa, final CardCollectionView creatures) {
+        return PARTS.contains("h") && plays(ai) && guard(() -> {
+            final Card c = sa.getHostCard();
+            if (!sa.isSpell() || c == null || !c.isCreature() || isInDanger(ai) && ai.getCreaturesInPlay().size() <= creatures.size()) {
+                return false;
+            }
+            int power = 0;
+            for (final Card small : creatures) {
+                power += Math.max(0, small.getNetCombatDamage());
+            }
+            return c.getNetPower() >= 4 && c.getNetPower() >= 2 * power;
+        }, false);
+    }
+
+    /**
+     * An ability of a planeswalker that gives more after the opponent lost life this turn waits for the second main phase
+     * (Kaito, Bane of Nightmares: attack, then draw), and so does what would use it up before.
+     */
+    public static boolean waitsForCombat(final Player ai, final SpellAbility sa) {
+        return PARTS.contains("k") && sa.isPwAbility() && plays(ai) && guard(() -> {
+            if (!ai.getGame().getPhaseHandler().is(PhaseType.MAIN1, ai) || !needsLostLife(sa) && (sa.usesTargeting() || !hasAbilityForLostLife(sa.getHostCard()))) {
+                return false;
+            }
+            int blockers = 0;
+            for (final Player opponent : ai.getOpponents()) {
+                if (opponent.getLifeLostThisTurn() > 0) {
+                    return false;
+                }
+                blockers += CardLists.count(opponent.getCreaturesInPlay(), c -> CombatUtil.canBlock(c));
+            }
+            int attackers = 0;
+            for (final Card c : ai.getCreaturesInPlay()) {
+                if (c.getNetCombatDamage() > 0 && CombatUtil.canAttack(c)) {
+                    attackers += c.hasKeyword(Keyword.FLYING) || c.hasKeyword(Keyword.MENACE) ? 2 : 1;
+                }
+            }
+            //the ability alone waits for any attack, all others only for one that probably gets through
+            return needsLostLife(sa) ? attackers > 0 : attackers > blockers;
+        }, false);
+    }
+
+    private static boolean hasAbilityForLostLife(final Card c) {
+        for (final SpellAbility sa : c.getSpellAbilities()) {
+            if (sa.isPwAbility() && needsLostLife(sa)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean needsLostLife(final SpellAbility sa) {
+        for (SpellAbility part = sa; part != null; part = part.getSubAbility()) {
+            for (final String value : part.getMapParams().values()) {
+                if (value.contains("LostLifeThisTurn") || value.contains("LifeOppsLostThisTurn")) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
