@@ -1,5 +1,5 @@
 minutes=15
-seed=500
+seed=600
 jobs=[1,2,3,4]
 opts=-Dlearn=true,-Dfail=true -Dlearn=true
 play=Rival Hardest on Legacy Modern Pauper Standard Pioneer Vintage
