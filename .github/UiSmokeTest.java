@@ -99,6 +99,9 @@ public class UiSmokeTest {
     }
 
     private static void picture(final String name) throws Exception {
+        if (!name.equals("failed") && String.valueOf(Forge.getCurrentScreen()).contains("Bug")) {
+            throw new AssertionError("The app reports a crash");
+        }
         final FileHandle file = new FileHandle(new File(dir, String.format("%02d-%s.png", ++shot, name)));
         ui(() -> {
             final Pixmap p = Pixmap.createFromFrameBuffer(0, 0, Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());

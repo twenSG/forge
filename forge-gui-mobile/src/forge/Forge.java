@@ -208,6 +208,8 @@ public class Forge implements ApplicationListener {
         inputProcessor = new MainInputProcessor();
 
         Gdx.input.setInputProcessor(inputProcessor);
+        if (GuiBase.isAndroid() && !getDeviceAdapter().getGamepads().isEmpty())
+            enableControllerListener(); //see ControllerSupport
         /*
          Set CatchBackKey here and exit the app when you hit the
          back button while the textures,fonts,etc are still loading,
@@ -1877,6 +1879,7 @@ public class Forge implements ApplicationListener {
                 }
             };
         }
+        Controllers.removeListener(controllerListener); //not twice
         Controllers.addListener(controllerListener);
         if (Controllers.getCurrent() != null)
             System.out.println("Gamepad: " + Controllers.getCurrent().getName());

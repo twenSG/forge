@@ -13,13 +13,14 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 
+import org.tinylog.Logger;
+
 import forge.DualScreen;
 import forge.Forge;
 import forge.Graphics;
 import forge.assets.FSkinFont;
 import forge.gamemodes.match.YieldController;
 import forge.gui.GuiBase;
-import forge.gui.error.BugReporter;
 import forge.menu.FMenuBar;
 import forge.menu.FMenuTab;
 import forge.screens.FScreen;
@@ -313,8 +314,8 @@ public final class ControllerSupport {
                     break;
             }
             sinceRefresh = REFRESH; //look again after this
-        } catch (Exception e) {
-            BugReporter.reportException(e);
+        } catch (RuntimeException e) {
+            Logger.error(e, "Controller"); //not worth a crash report in the middle of a match
         }
     }
 
@@ -385,7 +386,7 @@ public final class ControllerSupport {
     private static boolean closeMenus() {
         final FMenuBar bar = getMenuBar();
         if (getTopOverlay() == null && isMenuOpen(bar)) {
-            for (final FDisplayObject child : bar.getChildren()) {
+            for (final FDisplayObject child : getChildren(bar)) {
                 if (child instanceof FMenuTab tab && !(tab.getDropDown() instanceof VStack)) {
                     tab.hideDropDown();
                 }
@@ -393,7 +394,7 @@ public final class ControllerSupport {
             return true;
         }
         //a list that is open under a box
-        for (final FDisplayObject child : getContainer().getChildren()) {
+        for (final FDisplayObject child : getChildren(getContainer())) {
             if (child instanceof forge.menu.FDropDown dropDown && dropDown.isVisible() && !(dropDown instanceof VStack)) {
                 dropDown.hide();
                 return true;
@@ -415,7 +416,7 @@ public final class ControllerSupport {
         }
         final FMenuBar bar = getMenuBar();
         if (bar != null) {
-            for (final FDisplayObject child : bar.getChildren()) {
+            for (final FDisplayObject child : getChildren(bar)) {
                 if (child instanceof FMenuTab tab && !(tab.getDropDown() instanceof VReveal)) {
                     tab.showDropDown();
                     focus = null;
@@ -597,8 +598,24 @@ public final class ControllerSupport {
         return targets;
     }
 
+    /** A copy, because the game changes the zones while the player moves the cursor. */
+    private static List<FDisplayObject> getChildren(final FContainer in) {
+        final List<FDisplayObject> children = new ArrayList<>();
+        try {
+            for (int i = 0; i < in.getChildCount(); i++) {
+                final FDisplayObject child = in.getChildAt(i);
+                if (child != null) {
+                    children.add(child);
+                }
+            }
+        } catch (IndexOutOfBoundsException e) {
+            //one was just removed
+        }
+        return children;
+    }
+
     private static void collect(final FContainer in, final MatchScreen match, final FMenuBar openBar, final List<Target> targets) {
-        for (final FDisplayObject o : in.getChildren()) {
+        for (final FDisplayObject o : getChildren(in)) {
             if (!o.isVisible() || !o.isEnabled() || o.screenPos.width <= 0 || o.screenPos.height <= 0) {
                 continue;
             }
@@ -785,6 +802,15 @@ public final class ControllerSupport {
         if (!isActive()) {
             return;
         }
+        try {
+            advance();
+        } catch (RuntimeException e) { //the match changes on another thread; look again in the next frame
+            Logger.error(e, "Controller");
+            sinceRefresh = 0;
+        }
+    }
+
+    private static void advance() {
         final float dt = Math.min(Gdx.graphics.getDeltaTime(), 0.1f);
         final boolean busy = held != null || endTurnTime >= 0 || scrollX != 0 || scrollY != 0;
         if (held != null) {
