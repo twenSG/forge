@@ -578,7 +578,7 @@ public class UiSmokeTest {
     /** Some turns, with the controller alone. */
     private static void play(final String name) throws Exception {
         for (int i = 0; i < 26; i++) {
-            if (!ui(UiSmokeTest::isPlaying)) {
+            if (!UiSmokeTest.<Boolean>ui(UiSmokeTest::isPlaying)) {
                 return;
             }
             if (ui(() -> FOverlay.getTopOverlay() != null)) {
