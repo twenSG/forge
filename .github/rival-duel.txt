@@ -1,5 +1,5 @@
-minutes=10
-seed=3
-jobs=[1,2]
-opts=-Dlearn=true -Dfail=true
+minutes=25
+seed=10
+jobs=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]
+opts=-Drival.from=42
 play=Rival Hardest on Legacy Modern Pauper
