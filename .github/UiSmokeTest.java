@@ -171,10 +171,9 @@ public class UiSmokeTest {
         throw new AssertionError("Timeout: " + what + ", screen " + Forge.getCurrentScreen() + ", overlay " + FOverlay.getTopOverlay());
     }
 
-    private static void started() { FModelLoaded = 1; }
 
     private static void picture(final String name) throws Exception {
-        started();
+        FModelLoaded = 1;
         if (!name.equals("failed") && String.valueOf(Forge.getCurrentScreen()).contains("Bug")) {
             throw new AssertionError("The app reports a crash");
         }

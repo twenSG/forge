@@ -134,6 +134,12 @@ public class RivalDuel {
                     int i = 0;
                     for (final StackTraceElement at : e.getCause().getStackTrace()) { if (i++ < 14) { System.out.println("ERROR   " + at); } }
                 }
+                if (side == 0) {
+                    for (final forge.game.player.Player p : game.getRegisteredPlayers()) {
+                        System.out.println("LOG PLAN " + format + " " + MetaDeckPack.getArchetype(p.getName().equals("A") ? a : b) + " = "
+                                + forge.ai.simulation.DeckPlan.forSetting("auto", p).archetype + (forge.ai.rival.Rival.isTempo(p) ? " tempo" : ""));
+                    }
+                }
                 if (result.equals("win")) { win++; } else if (result.equals("loss")) { loss++; } else { none++; }
                 text.append(' ').append(result).append(' ').append((System.currentTimeMillis() - start) / 1000).append('s');
             }

@@ -1,5 +1,5 @@
-minutes=40
-seed=200
-jobs=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]
-opts=-Dtempo=true,-Dlook=on,-Drival.parts=ctdpga -Dtempo=true,-Dlook=on,-Drival.parts=ctdpgakhyolwbm -Dtempo=true,-Dlook=on,-Drival.parts=ctdpgam -Dtempo=true,-Dlook=on,-Drival.parts=ctdpgaw -Dtempo=true,-Dlook=on,-Drival.parts=ctdpgab -Dlook=on,-Drival.parts=ctdpgakhyolwbm
-play=Rival Hardest on Legacy
+minutes=20
+seed=300
+jobs=[1,2,3,4,5,6,7,8,9,10,11,12]
+opts=-Dlearn=true,-Dfail=true -Dlearn=true -Dlearn=true
+play=Rival Hardest on Legacy Modern Pauper Standard Pioneer Vintage
