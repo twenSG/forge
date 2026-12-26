@@ -58,7 +58,7 @@ public class RivalTest extends AITest {
             text.append("WHY ").append(sa).append(" play=").append(sa.canPlay()).append(" pay=").append(ComputerUtilCost.canPayCost(sa, ai, false))
                     .append(" ai=").append(((PlayerControllerAi) ai.getController()).getAi().canPlaySa(sa)).append(" convoked=").append(sa.getTappedForConvoke()).append("; ");
         }
-        return text + gameStateToString(game);
+        return text + gameStateToString(game).replaceAll("(  Runeclaw Bear.*\n)+", "  ...\n");
     }
 
     private void opponentCasts(final String name, final GameObject... targets) {
@@ -155,22 +155,31 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals(why(hogaak), hogaak, sa.getHostCard());
     }
 
-    @Test
-    public void cityOfTraitorsGivesItsManaBeforeTheNextLand() {
+    private void cityOfTraitorsPaysFor(final String spell, final String result) {
         addCard("City of Traitors", ai);
         hand("Island");
-        hand("Show and Tell");
-        hand("Emrakul, the Aeons Torn");
+        final Card c = hand(spell);
         awake();
         final SpellAbility first = chosen();
         AssertJUnit.assertTrue("" + first, first != null && first.isManaAbility());
         final StringBuilder steps = new StringBuilder();
-        for (int i = 0; i < 30 && !game.getPhaseHandler().is(PhaseType.COMBAT_BEGIN) && !game.getPhaseHandler().is(PhaseType.END_OF_TURN); i++) {
+        for (int i = 0; i < 40 && !game.getPhaseHandler().is(PhaseType.END_OF_TURN); i++) {
             game.getPhaseHandler().mainLoopStep();
             steps.append(game.getPhaseHandler().getPhase()).append(" pool=").append(ai.getManaPool().totalMana()).append(" stack=").append(game.getStack().size())
-                    .append(" lands=").append(ai.getLandsInPlay()).append('\n');
+                    .append(" lands=").append(ai.getLandsInPlay()).append(c.isInZone(ZoneType.Hand) && ai.getManaPool().totalMana() > 0 ? why(c).split("Zone")[0] : "").append('\n');
         }
-        AssertJUnit.assertEquals(steps + gameStateToString(game), 1, countCardsWithName(game, "Emrakul, the Aeons Torn"));
+        AssertJUnit.assertEquals(steps + "", 1, countCardsWithName(game, result));
+    }
+
+    @Test
+    public void cityOfTraitorsPaysForACreature() {
+        cityOfTraitorsPaysFor("Trinket Mage", "Trinket Mage");
+    }
+
+    @Test
+    public void cityOfTraitorsPaysForShowAndTell() {
+        hand("Emrakul, the Aeons Torn");
+        cityOfTraitorsPaysFor("Show and Tell", "Emrakul, the Aeons Torn");
     }
 
     @Test

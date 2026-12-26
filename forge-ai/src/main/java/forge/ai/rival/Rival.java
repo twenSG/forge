@@ -388,6 +388,14 @@ public final class Rival {
         }, false);
     }
 
+    /** Creatures that attacked cannot pay for it any more. */
+    public static boolean castsBeforeAttack(final Player ai, final SpellAbility sa) {
+        return PARTS.contains("h") && sa.isSpell() && plays(ai) && guard(() -> {
+            final Card c = sa.getHostCard();
+            return c.isCreature() && c.hasKeyword(Keyword.CONVOKE) && c.getNetPower() >= 4;
+        }, false);
+    }
+
     /**
      * An ability of a planeswalker that gives more after the opponent lost life this turn waits for the second main phase
      * (Kaito, Bane of Nightmares: attack, then draw), and so does what would use it up before.

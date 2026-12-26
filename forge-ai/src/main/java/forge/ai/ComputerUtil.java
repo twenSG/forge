@@ -1390,6 +1390,9 @@ public class ComputerUtil {
     }
 
     public static boolean castPermanentInMain1(final Player ai, final SpellAbility sa) {
+        if (forge.ai.rival.Rival.castsBeforeAttack(ai, sa)) {
+            return true;
+        }
         final Card card = sa.getHostCard();
         final CardState cardState = card.isFaceDown() ? card.getState(CardStateName.Original) : card.getCurrentState();
 
