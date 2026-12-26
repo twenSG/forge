@@ -2,30 +2,27 @@ name: Rival against another AI
 
 # AI against AI on Linux, many games at once, to measure if a change makes Rival stronger.
 
+# It starts when .github/rival-duel.txt changes on the branch "rival". The file says what to play.
+
 on:
-  workflow_dispatch:
-    inputs:
-      minutes:
-        default: '30'
-      profiles:
-        default: 'Rival Hardest'
-      lookahead:
-        default: 'on'
-      formats:
-        default: 'Legacy Modern Pauper'
-      jobs:
-        description: 'JSON list of numbers, 3 games run at once in each'
-        default: '[1,2,3,4,5,6,7,8]'
-      seed:
-        default: '1'
+  push:
+    branches: [rival]
+    paths: ['.github/rival-duel.txt']
 
 jobs:
   build:
     if: github.repository_owner != 'Card-Forge'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      jobs: ${{ steps.what.outputs.jobs }}
+      minutes: ${{ steps.what.outputs.minutes }}
+      seed: ${{ steps.what.outputs.seed }}
+      play: ${{ steps.what.outputs.play }}
     steps:
       - uses: actions/checkout@v7
+      - id: what
+        run: grep = .github/rival-duel.txt | tee -a "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -55,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: ${{ fromJSON(inputs.jobs) }}
+        n: ${{ fromJSON(needs.build.outputs.jobs) }}
     steps:
       - uses: actions/setup-java@v6
         with:
@@ -70,8 +67,8 @@ jobs:
           OPENS="--add-opens java.desktop/java.beans=ALL-UNNAMED --add-opens java.desktop/javax.swing.border=ALL-UNNAMED --add-opens java.desktop/javax.swing.event=ALL-UNNAMED --add-opens java.desktop/sun.swing=ALL-UNNAMED --add-opens java.desktop/java.awt.image=ALL-UNNAMED --add-opens java.desktop/java.awt.color=ALL-UNNAMED --add-opens java.desktop/sun.awt.image=ALL-UNNAMED --add-opens java.desktop/javax.swing=ALL-UNNAMED --add-opens java.desktop/java.awt=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/java.text=ALL-UNNAMED --add-opens java.desktop/java.awt.font=ALL-UNNAMED --add-opens java.base/java.math=ALL-UNNAMED --add-opens java.base/java.util.concurrent=ALL-UNNAMED --add-opens java.base/java.net=ALL-UNNAMED"
           for i in 1 2 3; do
             mkdir -p "$RUNNER_TEMP/home$i"
-            timeout $(( (${{ inputs.minutes }} + 12) * 60 )) xvfb-run -a java $OPENS -Duser.home="$RUNNER_TEMP/home$i" -Xmx3500m -Dio.netty.tryReflectionSetAccessible=true \
-              -cp "../classes:../libs/*" RivalDuel $(( ${{ inputs.seed }} * 10000 + ${{ matrix.n }} * 10 + i )) ${{ inputs.minutes }} ${{ inputs.profiles }} ${{ inputs.lookahead }} ${{ inputs.formats }} > "$RUNNER_TEMP/$i.log" 2>&1 &
+            timeout $(( (${{ needs.build.outputs.minutes }} + 12) * 60 )) xvfb-run -a java $OPENS -Duser.home="$RUNNER_TEMP/home$i" -Xmx3500m -Dio.netty.tryReflectionSetAccessible=true \
+              -cp "../classes:../libs/*" RivalDuel $(( ${{ needs.build.outputs.seed }} * 10000 + ${{ matrix.n }} * 10 + i )) ${{ needs.build.outputs.minutes }} ${{ needs.build.outputs.play }} > "$RUNNER_TEMP/$i.log" 2>&1 &
           done
           wait
           for i in 1 2 3; do
