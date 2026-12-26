@@ -34,6 +34,16 @@ public class RivalDuel {
         return n;
     }
 
+    private static boolean tempo(final Deck deck) {
+        int counters = 0, cheap = 0;
+        for (final Map.Entry<forge.item.PaperCard, Integer> e : deck.getMain()) {
+            final forge.card.CardRules r = e.getKey().getRules();
+            if (r.getOracleText().contains("ounter target")) { counters += e.getValue(); }
+            if (r.getType().isCreature() && r.getManaCost().getCMC() <= 2) { cheap += e.getValue(); }
+        }
+        return counters >= 3 && (cheap >= 7 || counters >= 6);
+    }
+
     /** Damaged files must not stop anything. */
     private static void checkLessons(final File file) throws Exception {
         final Random random = new Random(5);
@@ -65,7 +75,7 @@ public class RivalDuel {
         final long seed = Long.parseLong(args[0]);
         final long end = System.currentTimeMillis() + Long.parseLong(args[1]) * 60000;
         final String[] profiles = {args[2], args[3]};
-        final boolean lookAhead = args[4].equals("on");
+        final boolean lookAhead = System.getProperty("look", args[4]).equals("on");
         final List<String> formats = Arrays.asList(args).subList(5, args.length);
         GuiBase.setInterface(new GuiDesktop());
         FModel.initialize(null, null);
@@ -89,6 +99,7 @@ public class RivalDuel {
             final String format = formats.get(random.nextInt(formats.size()));
             final Deck a = MetaDeckPack.get().getRandomDeck(format, true), b = MetaDeckPack.get().getRandomDeck(format, true);
             if (a == null || b == null || Boolean.getBoolean("answers") && (answers(a) < 8 || answers(b) < 8)) { continue; }
+            if (Boolean.getBoolean("tempo") && (!tempo(a) || answers(b) < 6)) { continue; }
             final long games = random.nextLong();
             final StringBuilder text = new StringBuilder();
             for (int side = 0; side < 2; side++) {
@@ -118,7 +129,8 @@ public class RivalDuel {
                     run.cancel(true);
                 } catch (ExecutionException e) {
                     System.out.println("ERROR " + e.getCause());
-                    e.getCause().printStackTrace(System.out);
+                    int i = 0;
+                    for (final StackTraceElement at : e.getCause().getStackTrace()) { if (i++ < 14) { System.out.println("ERROR   " + at); } }
                 }
                 if (result.equals("win")) { win++; } else if (result.equals("loss")) { loss++; } else { none++; }
                 text.append(' ').append(result).append(' ').append((System.currentTimeMillis() - start) / 1000).append('s');

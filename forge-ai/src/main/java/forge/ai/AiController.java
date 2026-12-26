@@ -2780,6 +2780,10 @@ public class AiController {
             chosenSa = chooseSpellAbilityToPlayFromList(planarRolls, true);
         }
 
+        if (chosenSa == null && !mustRespond) {
+            chosenSa = forge.ai.rival.Rival.dig(player, saList, sa -> !isFailedCast(sa) && ComputerUtilCost.canPayCost(sa, player, false));
+        }
+
         if (topOwnedByAI && !mustRespond && chosenSa != ComputerUtilAbility.getFirstCopySASpell(saList)) {
             return null; // not planning to copy the spell and not marked as something the AI would respond to
         }
@@ -3272,7 +3276,7 @@ public class AiController {
     /** What the deck is for, worked out once from the whole list and kept for the game; see {@link DeckPlan}. */
     public DeckPlan deckPlan(final Player p) {
         if (flatMcDeckPlan == null) {
-            flatMcDeckPlan = DeckPlan.forSetting(getProperty(AiProps.FLAT_MC_DECK_PLAN), p);
+            flatMcDeckPlan = DeckPlan.forSetting(forge.ai.rival.Rival.deckPlan(p, getProperty(AiProps.FLAT_MC_DECK_PLAN)), p);
             if (flatMcDeckPlan.archetype != DeckPlan.Archetype.MIDRANGE || !flatMcDeckPlan.combos.isEmpty()) {
                 FlatMonteCarloStats.notePlan(flatMcDeckPlan.toString());
             }

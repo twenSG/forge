@@ -135,7 +135,7 @@ public final class RivalLearning {
         return side(rival) - side(player);
     }
 
-    private static int side(final Player p) {
+    static int side(final Player p) {
         int result = 8 * Math.max(0, Math.min(40, p.getLife())) + VALUE_IN_HAND * p.getCardsIn(ZoneType.Hand).size();
         for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
             if (c.isCreature()) {

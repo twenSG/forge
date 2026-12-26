@@ -1,15 +1,22 @@
 package forge.ai.rival;
 
+import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import forge.LobbyPlayer;
 import forge.ai.ComputerUtilCard;
+import forge.ai.ComputerUtilMana;
 import forge.ai.LobbyPlayerAi;
 import forge.ai.simulation.AntiCombo;
+import forge.ai.simulation.DeckPlan;
 import forge.game.ability.ApiType;
 import forge.game.card.Card;
 import forge.game.card.CardCollection;
 import forge.game.card.CardCollectionView;
+import forge.game.cost.CostPartMana;
+import forge.game.phase.PhaseHandler;
+import forge.game.phase.PhaseType;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 import forge.game.spellability.SpellAbilityStackInstance;
@@ -29,13 +36,13 @@ public final class Rival {
     public static final String PROFILE = "Rival";
 
     /** Of 100. Spells above it get countered. */
-    private static final int COUNTER_FROM = Integer.getInteger("rival.from", 42);
+    private static final int COUNTER_FROM = Integer.getInteger("rival.from", 10);
     private static final int COUNTER_FROM_FOR_A_CARD = COUNTER_FROM + 8; //Force of Will: costs two cards
     private static final int COUNTER_FROM_SOFT = COUNTER_FROM - 8; //Daze, Spell Pierce: worse with every turn
     private static final int AVERAGE = 50;
-    private static final int TARGET = Integer.getInteger("rival.target", 3);
+    private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdp");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpga");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -221,6 +228,118 @@ public final class Rival {
             RivalLog.discard(ai, best, new CardCollection(choices));
         }
         return best;
+    }
+
+    /**
+     * The original AI found nothing to do in its main phase: a card that looks for others may find an answer or a land. The
+     * mana for a counterspell stays, unless the AI is about to lose.
+     */
+    public static SpellAbility dig(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        return PARTS.contains("g") && plays(ai) && !ai.getGame().isSimulationCopy() ? guard(() -> digs(ai, choices, canCast), null) : null;
+    }
+
+    private static SpellAbility digs(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        final PhaseHandler phase = ai.getGame().getPhaseHandler();
+        if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai)
+                || ai.getCardsIn(ZoneType.Library).size() < 10) {
+            return null;
+        }
+        final boolean danger = isInDanger(ai);
+        final int mana = ComputerUtilMana.getAvailableManaEstimate(ai, true);
+        int kept = 0; //for the cheapest counterspell
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            final SpellAbility sa = c.getFirstSpellAbility();
+            if (!danger && sa != null && sa.getApi() == ApiType.Counter && c.getCMC() <= mana) {
+                kept = kept == 0 ? c.getCMC() : Math.min(kept, c.getCMC());
+            }
+        }
+        SpellAbility best = null;
+        for (final SpellAbility sa : choices) {
+            final Card c = sa.getHostCard();
+            if (!sa.isSpell() || c == null || !c.isInZone(ZoneType.Hand) || c.isPermanent() || !looksForCards(sa) || c.getCMC() > 3
+                    || c.getCMC() + kept > mana || sa.usesTargeting() || sa.getPayCosts() == null || !sa.getPayCosts().hasOnlySpecificCostType(CostPartMana.class)
+                    || sa.costHasManaX() || best != null && best.getHostCard().getCMC() <= c.getCMC()) {
+                continue;
+            }
+            sa.setActivatingPlayer(ai);
+            if (sa.canPlay() && canCast.test(sa)) {
+                best = sa;
+            }
+        }
+        if (best != null) {
+            RivalLog.dig(best.getHostCard(), danger);
+        }
+        return best;
+    }
+
+    private static boolean looksForCards(final SpellAbility sa) {
+        if (sa.getApi() == null) {
+            return false;
+        }
+        switch (sa.getApi()) {
+            case Draw:
+            case Dig:
+            case DigUntil:
+            case Scry:
+            case Surveil:
+            case RearrangeTopOfLibrary:
+                for (SpellAbility part = sa; part != null; part = part.getSubAbility()) {
+                    if (part.usesTargeting() || part.getApi() == ApiType.LoseLife || part.getApi() == ApiType.Discard) {
+                        return false;
+                    }
+                }
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /**
+     * Whether the own deck wins with cheap creatures that it protects with counterspells (Izzet Delver). The original AI takes
+     * every deck with counterspells for a control deck, which protects its life and plays a long game.
+     */
+    public static boolean isTempo(final Player ai) {
+        return PARTS.contains("a") && plays(ai) && guard(() -> hasTempoDeck(ai), false);
+    }
+
+    private static boolean hasTempoDeck(final Player ai) {
+        int spells = 0, mana = 0, counters = 0, cheap = 0;
+        for (final Card c : ai.getAllCards()) {
+            if (c.isLand() || c.isToken() || c.isImmutable()) {
+                continue;
+            }
+            spells++;
+            mana += Math.min(6, c.getCMC());
+            if (c.isCreature() && c.getCMC() <= 2) {
+                cheap++;
+            }
+            for (final SpellAbility sa : c.getSpellAbilities()) {
+                if (sa.isSpell() && sa.getApi() == ApiType.Counter) {
+                    counters++;
+                    break;
+                }
+            }
+        }
+        return counters >= 3 && cheap >= 7 && mana <= 2.6 * spells;
+    }
+
+    /** The setting for {@link DeckPlan}. */
+    public static String deckPlan(final Player ai, final String setting) {
+        return "auto".equals(setting) && isTempo(ai) && DeckPlan.forSetting(setting, ai).archetype == DeckPlan.Archetype.CONTROL ? "aggro" : setting;
+    }
+
+    /** The creatures of an opponent win in about two attacks, or its side is much better. */
+    private static boolean isInDanger(final Player ai) {
+        for (final Player opponent : ai.getOpponents()) {
+            int power = 0;
+            for (final Card c : opponent.getCreaturesInPlay()) {
+                power += Math.max(0, c.getNetCombatDamage());
+            }
+            if (power > 0 && 2 * power >= ai.getLife() || RivalLearning.side(opponent) - RivalLearning.side(ai) > 250) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** For the position at the end of a look ahead: the important cards that the opponents have in play. */

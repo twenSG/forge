@@ -1872,7 +1872,7 @@ public final class FlatMonteCarloPicker {
         final int reactivePercent = reactive * 100 / spells;
         final boolean creatureLight = creatures * 100 / spells <= 40;
         if (counters >= 3 || reactivePercent >= 30 && (creatureLight || !refined)) {
-            return CONTROL_HOLD_FACTOR;
+            return forge.ai.rival.Rival.isTempo(player) ? 1.0 : CONTROL_HOLD_FACTOR;
         }
         return reactivePercent <= 5 ? AGGRO_HOLD_FACTOR : 1.0;
     }

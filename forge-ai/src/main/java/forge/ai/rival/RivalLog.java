@@ -23,6 +23,12 @@ public final class RivalLog {
         }
     }
 
+    static void dig(final Card c, final boolean danger) {
+        if (out != null) {
+            out.accept("DIG     " + c.getName() + (danger ? " in danger" : ""));
+        }
+    }
+
     static void learned(final Iterable<String> cards) {
         if (out != null) {
             out.accept("LEARNED " + cards);

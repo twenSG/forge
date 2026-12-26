@@ -1,5 +1,5 @@
-minutes=16
-seed=50
+minutes=26
+seed=60
 jobs=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]
-opts=-Danswers=true,-Drival.parts=ct,-Drival.from=10,-Drival.target=6 -Danswers=true,-Drival.parts=ct,-Drival.from=20,-Drival.target=6 -Danswers=true,-Drival.parts=ct,-Drival.from=30,-Drival.target=6 -Danswers=true,-Drival.parts=ctd,-Drival.from=10,-Drival.target=10 -Danswers=true,-Drival.parts=ct,-Drival.from=10,-Drival.target=6,-Drival.nostart=true -Danswers=true,-Drival.parts=d
+opts=-Dtempo=true,-Dlook=off,-Drival.parts=ctdg -Dtempo=true,-Dlook=on,-Drival.parts=ctdga -Dtempo=true,-Dlook=on,-Drival.parts=ctdg -Dtempo=true,-Dlook=off,-Drival.parts=g -Dtempo=true,-Dlook=on,-Drival.parts=ctdga -Dtempo=true,-Dlook=on,-Drival.parts=ctdg
 play=Rival Hardest off Legacy Modern Pauper
