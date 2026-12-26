@@ -360,7 +360,7 @@ public final class Rival {
 
     /** City of Traitors gives its mana before the next land takes it away. The mana ability, or null. */
     public static SpellAbility tapFirst(final Player ai) {
-        return PARTS.contains("l") && plays(ai) ? guard(() -> FadingLand.tapFirst(ai), null) : null;
+        return PARTS.contains("l") && plays(ai) ? guard(() -> FadingLand.next(ai), null) : null;
     }
 
     /** Whether the land stays in the hand so that City of Traitors stays in play. */

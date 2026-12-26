@@ -1,6 +1,11 @@
 package forge.ai.rival;
 
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
+
 import forge.ai.ComputerUtilAbility;
+import forge.ai.ComputerUtilCost;
 import forge.ai.ComputerUtilMana;
 import forge.card.MagicColor;
 import forge.card.mana.ManaCostShard;
@@ -23,6 +28,9 @@ import forge.game.zone.ZoneType;
  * the City casts something now: then the City is tapped first, and the land comes after that.
  */
 final class FadingLand {
+    /** What each AI floats mana for. */
+    private static final Map<Player, Card> PLANS = Collections.synchronizedMap(new WeakHashMap<>());
+
     private FadingLand() {
     }
 
@@ -39,10 +47,22 @@ final class FadingLand {
         return !(city.isTapped() && mana(land) >= mana(city));
     }
 
-    /** The first step: the mana ability of the City, or null. */
-    static SpellAbility tapFirst(final Player ai) {
+    /** The first step, the mana ability of the City, or the last one, the spell. Null if there is no plan. */
+    static SpellAbility next(final Player ai) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
-        if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai) || floating(ai) > 0) {
+        if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai)) {
+            return null;
+        }
+        if (floating(ai) > 0) {
+            final Card planned = PLANS.get(ai);
+            final SpellAbility spell = planned == null || !planned.isInZone(ZoneType.Hand) ? null : planned.getFirstSpellAbility();
+            if (spell != null) {
+                spell.setActivatingPlayer(ai);
+                if (spell.canPlay() && ComputerUtilCost.canPayCost(spell, ai, false)) {
+                    PLANS.remove(ai);
+                    return spell;
+                }
+            }
             return null;
         }
         final Card city = city(ai);
@@ -60,20 +80,33 @@ final class FadingLand {
             }
             for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
                 //worth it for a real spell that needs exactly this
-                if (c.isLand() || c.getCMC() < 3 || c.getCMC() <= now || c.getCMC() > now + mana(land) || Rival.importance(ai, c) < 35 || !hasColors(ai, c, land, city)
-                        || c.getFirstSpellAbility() == null || c.getFirstSpellAbility().getApi() == ApiType.Counter) {
+                if (c.isLand() || c.getCMC() < 3 || c.getCMC() <= now || c.getCMC() > now + mana(land) || !isWorthIt(ai, c) || !hasColors(ai, c, land, city)) {
                     continue;
                 }
                 for (final SpellAbility sa : city.getManaAbilities()) {
                     sa.setActivatingPlayer(ai);
                     if (sa.canPlay()) {
                         RivalLog.land(city, land, c);
+                        PLANS.put(ai, c);
                         return sa;
                     }
                 }
             }
         }
         return null;
+    }
+
+    /** A permanent, or Show and Tell with something big to show. */
+    private static boolean isWorthIt(final Player ai, final Card c) {
+        final SpellAbility sa = c.getFirstSpellAbility();
+        if (sa == null || !sa.isSpell() || sa.usesTargeting() || sa.costHasManaX()) {
+            return false;
+        }
+        if (c.isPermanent()) {
+            return !c.isAura() && !c.isEquipment();
+        }
+        return sa.getApi() == ApiType.ChangeZone && sa.getParamOrDefault("Origin", "").contains("Hand") && sa.getParamOrDefault("Destination", "").contains("Battlefield")
+                && ai.getCardsIn(ZoneType.Hand).anyMatch(big -> big.isPermanent() && big.getCMC() >= 6);
     }
 
     private static Card city(final Player ai) {
