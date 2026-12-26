@@ -1,5 +1,5 @@
-minutes=14
-seed=20
+minutes=16
+seed=30
 jobs=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]
-opts=-Danswers=true,-Drival.parts=c,-Drival.from=42 -Danswers=true,-Drival.parts=c,-Drival.from=34 -Danswers=true,-Drival.parts=c,-Drival.from=50 -Danswers=true,-Drival.parts=t -Danswers=true,-Drival.parts=t,-Drival.target=1 -Danswers=true,-Drival.parts=d
+opts=-Danswers=true,-Drival.parts=c,-Drival.from=10 -Danswers=true,-Drival.parts=c,-Drival.from=20 -Dlearn=true,-Draw=true,-Drival.count=100000,-Drival.parts=x -Danswers=true,-Drival.parts=ct,-Drival.from=26,-Drival.target=2 -Danswers=true,-Drival.parts=t,-Drival.target=6 -Dlearn=true,-Draw=true,-Drival.count=100000,-Drival.parts=x
 play=Rival Hardest off Legacy Modern Pauper

@@ -127,7 +127,9 @@ public class RivalDuel {
             System.out.println("SUM " + win + " " + loss + " " + none);
         }
         System.out.println("COUNTS " + counts);
-        if (learn) { System.out.println("LESSONS " + Lessons.describe(40)); }
+        if (Boolean.getBoolean("raw")) {
+            for (final String line : java.nio.file.Files.readAllLines(lessons.toPath())) { System.out.println("RAW " + line); }
+        } else if (learn) { System.out.println("LESSONS " + Lessons.describe(40)); }
         System.out.println("TOTAL " + win + " " + loss + " " + none);
         System.out.flush();
         Runtime.getRuntime().halt(0);

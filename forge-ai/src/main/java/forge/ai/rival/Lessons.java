@@ -24,7 +24,7 @@ public final class Lessons {
     private static final String HEADER = "rival 1";
     private static final int MOST = 15, LEAST = -8; //of the 100 of the importance
     private static final int MAX_CARDS = 3000;
-    private static final int MAX_COUNT = 60; //then the older half is forgotten
+    private static final int MAX_COUNT = Integer.getInteger("rival.count", 60); //then the older half is forgotten
 
     private static final class Card {
         int resolved, hurt; //how often it was played, and the sum of what that cost Rival, in hundredths

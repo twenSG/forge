@@ -76,6 +76,6 @@ jobs:
           done
           wait
           for i in 1 2 3; do
-            grep -E "^(PAIR|LOG|LESSONS|COUNTS|TOTAL|ERROR)" "$RUNNER_TEMP/$i.log" || tail -60 "$RUNNER_TEMP/$i.log"
+            grep -E "^(PAIR|LOG|RAW|LESSONS|COUNTS|TOTAL|ERROR)" "$RUNNER_TEMP/$i.log" || tail -60 "$RUNNER_TEMP/$i.log"
             grep "^SUM" "$RUNNER_TEMP/$i.log" | tail -1
           done
