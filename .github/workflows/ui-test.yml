@@ -5,6 +5,10 @@ name: Test the app screens
 
 on:
   workflow_dispatch:
+    inputs:
+      shapes:
+        description: 'Only these: open closed thor'
+        default: 'open closed thor'
   push:
     branches: [master]
     paths:
@@ -18,7 +22,7 @@ jobs:
   screens:
     if: github.repository_owner != 'Card-Forge'
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -34,25 +38,27 @@ jobs:
           cd forge-gui-mobile-dev
           mkdir "$RUNNER_TEMP/classes"
           javac -d "$RUNNER_TEMP/classes" -cp "target/classes:$(cat "$RUNNER_TEMP/cp")" ../.github/UiSmokeTest.java
-          curl -fsSL -o ../forge-gui/res/lists/meta-decks.zip "https://github.com/${{ github.repository }}/raw/refs/heads/meta-decks/meta-decks.zip"
+          curl -fsSL --retry 5 --retry-all-errors -o ../forge-gui/res/lists/meta-decks.zip "https://github.com/${{ github.repository }}/raw/refs/heads/meta-decks/meta-decks.zip"
       - name: Play
         working-directory: forge-gui-mobile-dev
         run: |
           OPENS=$(python3 -c "import re;print(re.search('<mandatory.java.args>(.*?)</',open('pom.xml').read())[1])")
           code=0
-          for shape in "open width=1734 height=1270" "closed width=764 height=1288"; do
+          for shape in "open width=1734 height=1270" "closed width=764 height=1288" "thor width=1920 height=1080"; do
             set -- $shape
             name=$1; shift
+            case " ${{ inputs.shapes || 'open closed thor' }} " in *" $name "*) ;; *) continue;; esac
             export HOME="$RUNNER_TEMP/home-$name"
             mkdir -p "$HOME/.forge/preferences"
             printf 'UI_SELECTOR_MODE=Classic\nUI_LANGUAGE=en-US\n' > "$HOME/.forge/preferences/forge.preferences"
             for restart in false true; do
-              timeout 1200 xvfb-run -a -s "-screen 0 1920x1400x24" java $OPENS -Drestart=$restart -Duser.home="$HOME" -Xmx4g \
+              if [ $name = thor ] && [ $restart = true ]; then continue; fi
+              timeout 1200 xvfb-run -a -s "-screen 0 1920x1400x24" java $OPENS -Drestart=$restart -Dthor=$([ $name = thor ] && echo true) -Duser.home="$HOME" -Xmx4g \
                 -cp "$RUNNER_TEMP/classes:target/classes:$(cat "$RUNNER_TEMP/cp")" UiSmokeTest "$RUNNER_TEMP/shots/$name" "$@" >> "$RUNNER_TEMP/$name.log" 2>&1 || code=1
               # the app shows an error window for these and goes on
               ! grep -E "NullPointerException|ClassCastException|IndexOutOfBounds" "$RUNNER_TEMP/$name.log" || code=1
             done
-            echo "=== $name"; grep -E "^STEP|^DECK|SMOKE|Exception|^	at |^java.lang" "$RUNNER_TEMP/$name.log" | head -250
+            echo "=== $name"; grep -E "^STEP|^DECK|^BUTTONS|^OVERLAY|SMOKE|Exception|^	at |^java.lang" "$RUNNER_TEMP/$name.log" | head -250
             cp "$RUNNER_TEMP/$name.log" "$RUNNER_TEMP/shots/" 
           done
           exit $code

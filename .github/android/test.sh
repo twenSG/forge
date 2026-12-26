@@ -6,8 +6,16 @@ home=/sdcard/Android/obb/$package/Forge
 mkdir -p "$shots"
 number=0
 picture() { number=$((number + 1)); adb exec-out screencap -p > "$shots/$(printf %02d $number)-$1.png"; echo "STEP $1"; }
-fail() { picture failed; echo "ANDROID TEST FAILED: $1"; adb logcat -d > "$shots/logcat.txt"; grep -E "AndroidRuntime|System.err|FATAL|Forge" "$shots/logcat.txt" | tail -80; exit 1; }
-alive() { adb shell pidof $package > /dev/null || fail "the app is gone $1"; }
+fail() { picture failed; echo "ANDROID TEST FAILED: $1"; adb logcat -d > "$shots/logcat.txt"; grep -E " $(adb shell pidof $package | tr -d '\r' | cut -d' ' -f1) " "$shots/logcat.txt" | cut -c1-230 | tail -60; exit 1; }
+# a crash of the drawing thread leaves a black screen, and Android can start the app again: look in the log, not only for the process
+alive() {
+  adb logcat -d > "$shots/logcat.txt"
+  if grep -q "Process: $package" "$shots/logcat.txt"; then
+    grep -A45 "FATAL EXCEPTION" "$shots/logcat.txt" | grep AndroidRuntime | cut -c1-230 | head -120
+    fail "crash $1"
+  fi
+  adb shell pidof $package > /dev/null || fail "the app is gone $1"
+}
 
 adb root; sleep 3; adb wait-for-device
 adb shell wm size 1080x1920; adb shell wm density 400
@@ -45,5 +53,6 @@ pad SELECT; picture help
 pad X; picture help-closed
 alive "at the end"
 adb logcat -d > "$shots/logcat.txt"
-grep -E "FATAL EXCEPTION|NullPointerException|ClassNotFound|NoSuchMethod|NoClassDef" "$shots/logcat.txt" | head -20
+# not the same picture everywhere
+[ "$(md5sum "$shots"/*.png | cut -d' ' -f1 | sort -u | wc -l)" -ge 4 ] || fail "nothing happens on the screen"
 echo "ANDROID TEST PASSED"

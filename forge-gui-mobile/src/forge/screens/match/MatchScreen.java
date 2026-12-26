@@ -37,6 +37,7 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.math.Rectangle;
 import com.google.common.collect.Maps;
 
+import forge.DualScreen;
 import forge.Forge;
 import forge.Forge.KeyInputAdapter;
 import forge.Graphics;
@@ -462,6 +463,9 @@ public class MatchScreen extends FScreen {
         }
         scroller.setBounds(0, startY, scrollerWidth, height - VPrompt.HEIGHT - startY);
         bottomPlayerPrompt.setBounds(0, height - VPrompt.HEIGHT, width, VPrompt.HEIGHT);
+        if (DualScreen.isActive(this)) {
+            DualScreen.layout(getHeader(), scroller, bottomPlayerPrompt, unifiedPhase);
+        }
         coachTop = startY;
         if (tutorialOverlay != null) { tutorialOverlay.setBounds(0, 0, width, height); }
         layoutCoach();
@@ -708,6 +712,9 @@ public class MatchScreen extends FScreen {
 
     @Override
     public Rectangle getDropDownBoundary() {
+        if (DualScreen.isActive(this)) {
+            return DualScreen.getDropDownBoundary();
+        }
         if (topPlayerPrompt == null) {
             return new Rectangle(0, 0, getWidth(), getHeight() - VPrompt.HEIGHT); //prevent covering prompt
         }
@@ -1436,6 +1443,10 @@ public class MatchScreen extends FScreen {
         @Override
         public void drawBackground(Graphics g) {
             super.drawBackground(g);
+            if (DualScreen.isActive(MatchScreen.this)) {
+                DualScreen.drawBackground(g, currentBG);
+                return;
+            }
             if (!FModel.getPreferences().getPrefBoolean(FPref.UI_MATCH_IMAGE_VISIBLE)) {
                 if (!Forge.isMobileAdventureMode && !hasActivePlane()) {
                     return;
@@ -1603,6 +1614,10 @@ public class MatchScreen extends FScreen {
         }
 
         protected ScrollBounds layoutAndGetScrollBounds(float visibleWidth, float visibleHeight) {
+            if (DualScreen.isActive(MatchScreen.this)) {
+                DualScreen.layoutPanels(playerPanelsList, getHeader().getHeight());
+                return new ScrollBounds(visibleWidth, visibleHeight);
+            }
             float totalHeight = visibleHeight + extraHeight;
             int playerCount = playerPanelsList.size(); //not playerPanels, which still holds players who left
             float avatarHeight = VAvatar.HEIGHT;

@@ -17,6 +17,8 @@ public class Classic {
     void render(FContainer screen) {
         if (screen == null) // shouldn't be null
             return;
+        if (DualScreen.render(screen)) // a match on two screens
+            return;
         try {
             Forge.getGraphics().setProjectionMatrix(Forge.camera.combined);
             Forge.getGraphics().begin(Forge.getScreenWidth(), Forge.getScreenHeight());
@@ -41,6 +43,7 @@ public class Classic {
                     }
                 }
             }
+            ControllerSupport.update();
             ControllerSupport.draw(Forge.getGraphics());
             //update here
             if (Forge.needsUpdate) {

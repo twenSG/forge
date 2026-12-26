@@ -17,6 +17,7 @@ import forge.game.Game;
 import forge.game.GameType;
 import forge.game.player.Player;
 import forge.gamemodes.tournament.MetaTournament;
+import forge.input.ControllerSupport;
 import forge.localinstance.properties.ForgeConstants;
 import forge.model.FModel;
 import forge.screens.home.HomeScreen;
@@ -43,7 +44,9 @@ public class UiSmokeTest {
         final Thread t = new Thread(() -> {
             int code = 0;
             try {
-                if (Boolean.getBoolean("restart")) {
+                if (Boolean.getBoolean("thor")) {
+                    thor();
+                } else if (Boolean.getBoolean("restart")) {
                     shot = 90;
                     restart();
                 } else {
@@ -435,5 +438,168 @@ public class UiSmokeTest {
         ui(() -> { Forge.openScreen(lobby); return null; });
         Thread.sleep(2000);
         picture("restart-decks");
+    }
+
+    //---- the AYN Thor: a controller and a second screen
+
+    private static void pad(final ControllerSupport.Button... buttons) throws Exception {
+        for (final ControllerSupport.Button button : buttons) {
+            ui(() -> { ControllerSupport.run(button, true); return null; });
+            Thread.sleep(80);
+            ui(() -> { ControllerSupport.run(button, false); return null; });
+            Thread.sleep(500);
+        }
+    }
+
+    private static com.badlogic.gdx.graphics.glutils.FrameBuffer second;
+
+    private static void picture2(final String name) throws Exception {
+        picture(name + "-1");
+        final FileHandle file = new FileHandle(new File(dir, String.format("%02d-%s-2.png", ++shot, name)));
+        ui(() -> {
+            second.begin();
+            final Pixmap p = Pixmap.createFromFrameBuffer(0, 0, second.getWidth(), second.getHeight());
+            second.end();
+            PixmapIO.writePNG(file, p, 6, true);
+            p.dispose();
+            return null;
+        });
+    }
+
+    private static String button() throws Exception {
+        return ui(() -> MatchController.getView().getActivePrompt().getBtnOk().getText() + "/" + MatchController.getView().getActivePrompt().getBtnCancel().getText());
+    }
+
+    private static void thor() throws Exception {
+        waitFor("home screen", 420, () -> Forge.getCurrentScreen() instanceof HomeScreen || Forge.getCurrentScreen() instanceof forge.screens.LaunchScreen
+                || FOverlay.getTopOverlay() != null);
+        Thread.sleep(3000);
+        while (ui(() -> FOverlay.getTopOverlay() != null)) {
+            press("Not Now");
+        }
+        ui(() -> {
+            final Deck deck = new Deck("Thor Deck");
+            deck.getMain().add("Mountain", 24);
+            deck.getMain().add("Goblin Guide", 4);
+            deck.getMain().add("Monastery Swiftspear", 4);
+            deck.getMain().add("Lightning Bolt", 4);
+            deck.getMain().add("Raging Goblin", 24);
+            FModel.getDecks().getConstructed().add(deck);
+            return null;
+        });
+        pad(ControllerSupport.Button.DOWN);
+        picture("pad-home");
+        pad(ControllerSupport.Button.DOWN, ControllerSupport.Button.DOWN, ControllerSupport.Button.RIGHT, ControllerSupport.Button.DOWN);
+        picture("pad-moved");
+        ui(() -> { NewGameScreen.Tournament.open(); return null; });
+        Thread.sleep(2000);
+        pad(ControllerSupport.Button.X); //start
+        waitFor("event", 30, () -> FOverlay.getTopOverlay() != null);
+        pad(ControllerSupport.Button.DOWN, ControllerSupport.Button.UP, ControllerSupport.Button.A);
+        picture("pad-event");
+        pad(ControllerSupport.Button.X);
+        waitFor("format", 30, () -> FOverlay.getTopOverlay() != null);
+        pad(ControllerSupport.Button.DOWN, ControllerSupport.Button.DOWN, ControllerSupport.Button.A);
+        picture("pad-format");
+        pad(ControllerSupport.Button.X);
+        Thread.sleep(1500);
+        pad(ControllerSupport.Button.X); //length
+        waitFor("deck chooser", 60, () -> FOverlay.getTopOverlay() != null);
+        pad(ControllerSupport.Button.DOWN);
+        picture("pad-deck");
+        pad(ControllerSupport.Button.X);
+        waitFor("tournament", 30, () -> MetaTournament.get() != null && FOverlay.getTopOverlay() == null);
+        pad(ControllerSupport.Button.X);
+        waitFor("match", 120, UiSmokeTest::isPlaying);
+        Thread.sleep(6000);
+        while (ui(() -> FOverlay.getTopOverlay() != null)) {
+            picture("pad-overlay");
+            pad(ControllerSupport.Button.X);
+            Thread.sleep(1000);
+        }
+        pad(ControllerSupport.Button.DOWN);
+        picture("pad-mulligan");
+        System.out.println("BUTTONS " + button());
+        pad(ControllerSupport.Button.X); //keep
+        Thread.sleep(4000);
+        play("one");
+        pad(ControllerSupport.Button.SELECT);
+        picture("pad-help");
+        pad(ControllerSupport.Button.B);
+        pad(ControllerSupport.Button.START);
+        picture("pad-menu");
+        pad(ControllerSupport.Button.B);
+        pad(ControllerSupport.Button.Y);
+        Thread.sleep(1000);
+        picture("pad-zoom");
+        pad(ControllerSupport.Button.B);
+        pad(ControllerSupport.Button.R1);
+        picture("pad-zone");
+        pad(ControllerSupport.Button.R1, ControllerSupport.Button.L1);
+        picture("pad-side");
+
+        //the second screen
+        ui(() -> {
+            second = new com.badlogic.gdx.graphics.glutils.FrameBuffer(Pixmap.Format.RGBA8888, 1240, 1080, true);
+            forge.DualScreen.setDisplay(new forge.DualScreen.Display() {
+                @Override public int getWidth() { return 1240; }
+                @Override public int getHeight() { return 1080; }
+                @Override public boolean begin() { second.begin(); return true; }
+                @Override public void end() { second.end(); }
+            });
+            return null;
+        });
+        Thread.sleep(2000);
+        picture2("dual");
+        play("two");
+        picture2("dual-later");
+        pad(ControllerSupport.Button.L1);
+        picture2("dual-side");
+        pad(ControllerSupport.Button.Y);
+        Thread.sleep(1000);
+        picture2("dual-zoom");
+        pad(ControllerSupport.Button.B);
+        pad(ControllerSupport.Button.SELECT);
+        picture2("dual-help");
+        pad(ControllerSupport.Button.RIGHT, ControllerSupport.Button.A);
+        Thread.sleep(1500);
+        picture2("dual-swapped");
+        ui(() -> { MatchController.instance.getGameController().concede(); return null; });
+        waitFor("result", 60, () -> hasResult(true));
+        Thread.sleep(1500);
+        picture2("dual-result");
+        pad(ControllerSupport.Button.X);
+        picture2("dual-result-closed");
+        press("Back to tournament");
+        Thread.sleep(2000);
+        picture2("dual-over");
+    }
+
+    /** Some turns, with the controller alone. */
+    private static void play(final String name) throws Exception {
+        for (int i = 0; i < 26; i++) {
+            if (!ui(UiSmokeTest::isPlaying)) {
+                return;
+            }
+            if (ui(() -> FOverlay.getTopOverlay() != null)) {
+                System.out.println("OVERLAY " + ui(() -> FOverlay.getTopOverlay().toString()));
+                if (i % 5 == 0) { picture(name + "-overlay"); }
+                pad(ControllerSupport.Button.X);
+                continue;
+            }
+            final String buttons = button();
+            System.out.println("BUTTONS " + buttons);
+            if (i % 3 == 0) {
+                pad(ControllerSupport.Button.A);
+            } else if (i % 3 == 1) {
+                pad(ControllerSupport.Button.LEFT, ControllerSupport.Button.A);
+            } else {
+                pad(ControllerSupport.Button.X);
+            }
+            Thread.sleep(700);
+            if (i % 6 == 0) {
+                if (second == null) { picture(name + "-" + i); } else { picture2(name + "-" + i); }
+            }
+        }
     }
 }

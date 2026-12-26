@@ -13,6 +13,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 
+import forge.DualScreen;
 import forge.Forge;
 import forge.Graphics;
 import forge.assets.FSkinFont;
@@ -455,9 +456,19 @@ public final class ControllerSupport {
 
     private static void showHelp() {
         if (getTopOverlay() == null) {
-            FOptionPane.showMessageDialog(Forge.getLocalizer().getMessageorUseDefault("lblControllerHelp",
-                    "D-pad: move\nA: select or play\nB: cancel or back\nX: OK\nY: show the card\nLT: undo\nRT (hold): end turn\nLB: other side\nRB: next zone\nRight stick: scroll\nStart: menu"),
-                    Forge.getLocalizer().getMessageorUseDefault("lblController", "Controller"));
+            final String help = Forge.getLocalizer().getMessageorUseDefault("lblControllerHelp",
+                    "D-pad: move\nA: select or play\nB: cancel or back\nX: OK\nY: show the card\nLT: undo\nRT (hold): end turn\nLB: other side\nRB: next zone\nRight stick: scroll\nStart: menu");
+            final String title = Forge.getLocalizer().getMessageorUseDefault("lblController", "Controller");
+            if (DualScreen.isAvailable()) {
+                FOptionPane.showOptionDialog(help, title, null, com.google.common.collect.ImmutableList.of(Forge.getLocalizer().getMessage("lblOK"),
+                        Forge.getLocalizer().getMessageorUseDefault("lblSwapScreens", "Swap screens")), 0, result -> {
+                            if (result != null && result == 1) {
+                                DualScreen.swap();
+                            }
+                        });
+            } else {
+                FOptionPane.showMessageDialog(help, title);
+            }
         }
     }
 
@@ -562,6 +573,10 @@ public final class ControllerSupport {
         final MatchScreen match = container instanceof MatchScreen m ? m : null;
         final FMenuBar bar = match == null ? null : getMenuBar();
         collect(container, match, isMenuOpen(bar) ? bar : null, targets);
+        if (container instanceof FScreen screen && Forge.isLandscapeMode() && screen.getLandscapeBackdropScreen() != null
+                && screen.getLandscapeBackdropScreen() != screen) {
+            collect(screen.getLandscapeBackdropScreen(), null, null, targets); //the menu at the side
+        }
         return targets;
     }
 
@@ -738,8 +753,8 @@ public final class ControllerSupport {
         return Math.max(0, Math.max(a - (b + bSize), b - (a + aSize)));
     }
 
-    /** Each frame, above everything else. */
-    public static void draw(final Graphics g) {
+    /** Each frame. */
+    public static void update() {
         if (!isActive()) {
             return;
         }
@@ -766,15 +781,8 @@ public final class ControllerSupport {
         if (sinceRefresh >= REFRESH) {
             refresh();
         }
-        if (focus != null) {
-            final Rectangle r = focus.row >= 0 ? focus.area : focus.object.screenPos;
-            final float line = Math.max(2, Utils.scale(2));
-            g.drawRect(line * 2, CURSOR_EDGE, r.x, r.y, r.width, r.height);
-            g.drawRect(line, CURSOR, r.x, r.y, r.width, r.height);
-        }
         if (endTurnTime >= 0) {
             endTurnTime += dt;
-            drawEndTurn(g, Math.min(1, endTurnTime / HOLD));
             if (endTurnTime >= HOLD) {
                 endTurnTime = -1;
                 endTurn();
@@ -783,6 +791,39 @@ public final class ControllerSupport {
         if (busy) {
             Gdx.graphics.requestRendering();
         }
+    }
+
+    /** Above everything else, on each screen of the device. */
+    public static void draw(final Graphics g) {
+        if (!isActive()) {
+            return;
+        }
+        drawPreview(g);
+        if (focus != null) {
+            final Rectangle r = focus.row >= 0 ? focus.area : focus.object.screenPos;
+            final float line = Math.max(2, Utils.scale(2));
+            g.drawRect(line * 2, CURSOR_EDGE, r.x, r.y, r.width, r.height);
+            g.drawRect(line, CURSOR, r.x, r.y, r.width, r.height);
+        }
+        if (endTurnTime >= 0) {
+            drawEndTurn(g, Math.min(1, endTurnTime / HOLD));
+        }
+    }
+
+    /** The card at the cursor, large, on the other side of the screen. */
+    private static void drawPreview(final Graphics g) {
+        if (focus == null || getMatch() == null || getTopOverlay() != null || !(focus.object instanceof FCardPanel panel) || panel.getCard() == null) {
+            return;
+        }
+        final Rectangle screen = DualScreen.getUpper();
+        final boolean dual = DualScreen.isActive(getMatch());
+        final float h = screen.height * 0.6f, w = h / FCardPanel.ASPECT_RATIO;
+        final float margin = Utils.scale(6);
+        final boolean below = focus.y > screen.y + screen.height; //on the other screen of the device
+        final float inset = getMatch().getBottomPlayerPanel().getAvatar().getWidth() * 1.6f; //the counts at the sides stay free
+        final float x = !below && focus.x > screen.width / 2 ? screen.x + inset + margin : screen.x + screen.width - w - inset - margin;
+        final float y = dual ? margin : Math.min(margin + screen.height * 0.08f, screen.height - h);
+        forge.card.CardRenderer.drawCard(g, panel.getCard(), x, y, w, h, forge.card.CardRenderer.CardStackPosition.Top, false, false, true);
     }
 
     private static void drawEndTurn(final Graphics g, final float part) {

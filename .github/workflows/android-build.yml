@@ -43,7 +43,7 @@ jobs:
 
       - name: Add the meta decks
         run: |
-          curl -fsSL --retry 3 -o forge-gui/res/lists/meta-decks.zip \
+          curl -fsSL --retry 5 --retry-all-errors -o forge-gui/res/lists/meta-decks.zip \
             "https://github.com/${{ github.repository }}/raw/refs/heads/meta-decks/meta-decks.zip"
 
       - name: Make it the app of this fork
@@ -57,7 +57,7 @@ jobs:
 
       - name: Install Maven 3.8.1 and the Android tools
         run: |
-          curl -fsSL https://archive.apache.org/dist/maven/maven-3/3.8.1/binaries/apache-maven-3.8.1-bin.tar.gz | tar xz -C "$RUNNER_TEMP"
+          curl -fsSL --retry 5 --retry-all-errors https://archive.apache.org/dist/maven/maven-3/3.8.1/binaries/apache-maven-3.8.1-bin.tar.gz | tar xz -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/apache-maven-3.8.1/bin" >> "$GITHUB_PATH"
           "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;35.0.0" "platform-tools" "platforms;android-35" > /dev/null
 
