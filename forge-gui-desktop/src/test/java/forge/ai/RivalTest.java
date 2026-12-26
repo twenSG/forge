@@ -1,0 +1,201 @@
+package forge.ai;
+
+import java.util.List;
+import java.util.Random;
+
+import org.testng.AssertJUnit;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+
+import forge.ai.rival.Rival;
+import forge.game.Game;
+import forge.game.GameObject;
+import forge.game.card.Card;
+import forge.game.phase.PhaseType;
+import forge.game.player.Player;
+import forge.game.spellability.SpellAbility;
+import forge.game.zone.ZoneType;
+import forge.util.MyRandom;
+
+/** Positions for the AI "Rival" (forge.ai.rival), most of them from games in which it played badly. */
+public class RivalTest extends AITest {
+    private Game game;
+    private Player ai, opponent;
+
+    @BeforeMethod
+    public void start() {
+        initializeModel();
+        MyRandom.setRandom(new Random(3));
+        game = initAndCreateGame();
+        ai = game.getPlayers().get(1);
+        opponent = game.getPlayers().get(0);
+        ((LobbyPlayerAi) ai.getLobbyPlayer()).setAiProfile(Rival.PROFILE);
+        fillLibrary(ai, 20);
+        fillLibrary(opponent, 20);
+        AssertJUnit.assertTrue(Rival.plays(ai));
+    }
+
+    @AfterMethod
+    public void nothingFailed() {
+        AssertJUnit.assertEquals("an error in Rival, see the log", 0, Rival.getFailures());
+    }
+
+    private Card hand(final String name) {
+        return addCardToZone(name, ai, ZoneType.Hand);
+    }
+
+    private SpellAbility chosen() {
+        final List<SpellAbility> plays = ((PlayerControllerAi) ai.getController()).getAi().chooseSpellAbilityToPlay();
+        return plays == null || plays.isEmpty() ? null : plays.get(0);
+    }
+
+    private void opponentCasts(final String name, final GameObject... targets) {
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, opponent);
+        final SpellAbility sa = addCardToZone(name, opponent, ZoneType.Hand).getFirstSpellAbility();
+        sa.setActivatingPlayer(opponent);
+        for (final GameObject target : targets) {
+            sa.getTargets().add(target);
+        }
+        sa.setHostCard(game.getAction().moveToStack(sa.getHostCard(), sa));
+        game.getStack().add(sa);
+    }
+
+    private void awake() {
+        for (final Card c : game.getCardsIn(ZoneType.Battlefield)) {
+            c.setSickness(false);
+        }
+        game.getAction().checkStateEffects(true);
+    }
+
+    @Test
+    public void surgicalExtractionAnswersReanimate() {
+        final Card archon = addCardToZone("Archon of Cruelty", opponent, ZoneType.Graveyard);
+        final Card surgical = hand("Surgical Extraction");
+        opponentCasts("Reanimate", archon);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(surgical, sa.getHostCard());
+        AssertJUnit.assertEquals(archon, sa.getTargets().getFirstTargetedCard());
+    }
+
+    @Test
+    public void surgicalExtractionIsNotForASmallCreature() {
+        final Card bear = addCardToZone("Runeclaw Bear", opponent, ZoneType.Graveyard);
+        hand("Surgical Extraction");
+        opponentCasts("Reanimate", bear);
+        AssertJUnit.assertNull(chosen());
+    }
+
+    @Test
+    public void enduranceIsEvokedAgainstAnimateDead() {
+        final Card archon = addCardToZone("Archon of Cruelty", opponent, ZoneType.Graveyard);
+        final Card endurance = hand("Endurance");
+        hand("Llanowar Elves");
+        opponentCasts("Animate Dead", archon);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(endurance, sa.getHostCard());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        playUntilStackClear(game);
+        AssertJUnit.assertEquals(0, countCardsWithName(game, "Archon of Cruelty"));
+        AssertJUnit.assertEquals(0, countCardsWithName(game, "Archon of Cruelty", ZoneType.Graveyard));
+    }
+
+    @Test
+    public void tormodsCryptAnswersExhume() {
+        addCardToZone("Archon of Cruelty", opponent, ZoneType.Graveyard);
+        final Card crypt = addCard("Tormod's Crypt", ai);
+        opponentCasts("Exhume");
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(crypt, sa.getHostCard());
+        AssertJUnit.assertEquals(opponent, sa.getTargets().getFirstTargetedPlayer());
+    }
+
+    @Test
+    public void kaitoWaitsForTheAttack() {
+        final Card kaito = addCard("Kaito, Bane of Nightmares", ai);
+        kaito.setCounters(forge.game.card.CounterEnumType.LOYALTY, 4);
+        addCard("Baleful Strix", ai);
+        awake();
+        final SpellAbility before = chosen();
+        AssertJUnit.assertTrue("" + before, before == null || !before.getHostCard().equals(kaito));
+        opponent.loseLife(1, true, false, null);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
+        boolean used = false;
+        for (int i = 0; i < 10 && !used; i++) { //the original rule is a matter of chance
+            final SpellAbility after = chosen();
+            used = after != null && after.getHostCard().equals(kaito);
+        }
+        AssertJUnit.assertTrue(used);
+    }
+
+    @Test
+    public void hogaakIsCastWithSmallAttackers() {
+        final Card hogaak = addCardToZone("Hogaak, Arisen Necropolis", ai, ZoneType.Graveyard);
+        for (int i = 0; i < 6; i++) {
+            addCardToZone("Ponder", ai, ZoneType.Graveyard);
+        }
+        addCards("Stitcher's Supplier", 2, ai);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(hogaak, sa.getHostCard());
+    }
+
+    @Test
+    public void cityOfTraitorsGivesItsManaBeforeTheNextLand() {
+        addCard("City of Traitors", ai);
+        hand("Island");
+        hand("Show and Tell");
+        hand("Emrakul, the Aeons Torn");
+        awake();
+        playUntilPhase(game, PhaseType.COMBAT_BEGIN);
+        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Emrakul, the Aeons Torn"));
+    }
+
+    @Test
+    public void cityOfTraitorsStaysWithoutAReason() {
+        addCard("City of Traitors", ai);
+        final Card island = hand("Island");
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa == null || !sa.getHostCard().equals(island));
+    }
+
+    private SpellAbility answerToEnter(final String creature) {
+        addCards("Island", 2, ai);
+        hand("Consign to Memory");
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, opponent);
+        final Card c = addCardToZone(creature, opponent, ZoneType.Hand);
+        game.getAction().moveToPlay(c, null, new java.util.HashMap<>());
+        game.getTriggerHandler().runWaitingTriggers();
+        game.getStack().addAllTriggeredAbilitiesToStack();
+        AssertJUnit.assertFalse(game.getStack().isEmpty());
+        return chosen();
+    }
+
+    @Test
+    public void consignIsForBalustradeSpy() {
+        final SpellAbility sa = answerToEnter("Balustrade Spy");
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Consign to Memory", sa.getHostCard().getName());
+    }
+
+    @Test
+    public void consignIsNotForOneCard() {
+        AssertJUnit.assertNull(answerToEnter("Elvish Visionary"));
+    }
+
+    @Test
+    public void ponderLooksForAnAnswer() {
+        addCards("Island", 1, ai);
+        final Card ponder = hand("Ponder");
+        addCard("Murktide Regent", opponent);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(ponder, sa.getHostCard());
+    }
+}

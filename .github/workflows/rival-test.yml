@@ -1,0 +1,21 @@
+name: Test positions for Rival
+
+on:
+  push:
+    branches: [rival]
+    paths: ['forge-ai/**', 'forge-gui-desktop/src/test/java/forge/ai/RivalTest.java', '.github/workflows/rival-test.yml']
+
+jobs:
+  test:
+    if: github.repository_owner != 'Card-Forge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Test
+        run: xvfb-run -a mvn -B -ntp test -pl forge-gui-desktop -am -Dtest=RivalTest -Dsurefire.failIfNoSpecifiedTests=false

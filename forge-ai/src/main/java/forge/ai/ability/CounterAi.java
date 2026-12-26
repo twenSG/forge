@@ -229,7 +229,7 @@ public class CounterAi extends SpellAbilityAi {
             }
         }
 
-        final Boolean rival = forge.ai.rival.Rival.wantsToCounter(ai, sa, tgtSA);
+        final Boolean rival = forge.ai.rival.Rival.wantsToCounter(ai, sa, tgtSA != null ? tgtSA : sa.getTargets().getFirstTargetedSpell());
         if (rival != null) {
             dontCounter = !rival;
         }

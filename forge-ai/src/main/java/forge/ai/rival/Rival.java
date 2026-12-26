@@ -42,10 +42,11 @@ public final class Rival {
     private static final int COUNTER_FROM = Integer.getInteger("rival.from", 10);
     private static final int COUNTER_FROM_FOR_A_CARD = COUNTER_FROM + 8; //Force of Will: costs two cards
     private static final int COUNTER_FROM_SOFT = COUNTER_FROM - 8; //Daze, Spell Pierce: worse with every turn
+    private static final int ABILITY_FROM = 30;
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakh");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyol");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -77,6 +78,11 @@ public final class Rival {
     static void failed(final Throwable e) {
         failures++;
         Logger.error(e, "Rival failed (" + failures + "), the original AI decides");
+    }
+
+    /** Since the app started. */
+    public static int getFailures() {
+        return failures;
     }
 
     static boolean isOff() {
@@ -166,6 +172,12 @@ public final class Rival {
     private static Boolean counters(final Player ai, final SpellAbility counter, final SpellAbility target) {
         final Card spell = target.getHostCard();
         int value = importance(ai, spell);
+        if (!target.isSpell() && PARTS.contains("o")) {
+            //Consign to Memory waits for a trigger that matters, such as that of Balustrade Spy
+            final boolean result = value >= ABILITY_FROM && isBig(target) || hurts(ai, target);
+            RivalLog.counter(ai, spell, value, ABILITY_FROM, result);
+            return result;
+        }
         if (hurts(ai, target)) {
             value += 15;
         }
@@ -189,6 +201,50 @@ public final class Rival {
         final boolean result = value >= from;
         RivalLog.counter(ai, spell, value, from, result);
         return result;
+    }
+
+    /** An ability that does more than a little value. */
+    private static boolean isBig(final SpellAbility ability) {
+        for (SpellAbility part = ability; part != null; part = part.getSubAbility()) {
+            if (part.getApi() == null) {
+                continue;
+            }
+            switch (part.getApi()) {
+                case ChangeZone:
+                    if (part.getParamOrDefault("Destination", "").contains("Battlefield") || part.getParamOrDefault("Origin", "").contains("Battlefield")) {
+                        return true;
+                    }
+                    break;
+                case Draw:
+                case Token:
+                case DealDamage:
+                case LoseLife:
+                    for (final String param : new String[] {"NumCards", "TokenAmount", "NumDmg", "LifeAmount"}) {
+                        final String amount = part.getParamOrDefault(param, "1");
+                        if (!amount.equals("1") && !amount.equals("2")) {
+                            return true; //also X
+                        }
+                    }
+                    break;
+                case DigUntil:
+                case ChangeZoneAll:
+                case Destroy:
+                case DestroyAll:
+                case DamageAll:
+                case GainControl:
+                case CopySpellAbility:
+                case CopyPermanent:
+                case AddTurn:
+                case WinsGame:
+                case LosesGame:
+                case Discard:
+                case Sacrifice:
+                    return true;
+                default:
+                    break;
+            }
+        }
+        return false;
     }
 
     /** It destroys or steals something good of the AI. */
@@ -295,6 +351,26 @@ public final class Rival {
             default:
                 return false;
         }
+    }
+
+    /** An answer to a big creature that comes back from a graveyard, or null. */
+    public static SpellAbility graveyardAnswer(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        return PARTS.contains("y") && plays(ai) && !ai.getGame().getStack().isEmpty() ? guard(() -> GraveyardAnswer.find(ai, choices, canCast), null) : null;
+    }
+
+    /** City of Traitors gives its mana before the next land takes it away. The mana ability, or null. */
+    public static SpellAbility tapFirst(final Player ai) {
+        return PARTS.contains("l") && plays(ai) ? guard(() -> FadingLand.tapFirst(ai), null) : null;
+    }
+
+    /** Whether the land stays in the hand so that City of Traitors stays in play. */
+    public static boolean keepsLand(final Player ai, final Card land) {
+        return PARTS.contains("l") && plays(ai) && guard(() -> FadingLand.keepsLand(ai, land), false);
+    }
+
+    /** What to leave out of the choices now. */
+    public static boolean waits(final Player ai, final SpellAbility sa) {
+        return waitsForCombat(ai, sa) || PARTS.contains("y") && plays(ai) && guard(() -> GraveyardAnswer.waits(ai, sa), false);
     }
 
     /** A much bigger creature is worth more than the attack of the small ones that pay for it (Hogaak, Arisen Necropolis). */

@@ -1,0 +1,124 @@
+package forge.ai.rival;
+
+import forge.ai.ComputerUtilAbility;
+import forge.ai.ComputerUtilMana;
+import forge.card.MagicColor;
+import forge.card.mana.ManaCostShard;
+import forge.game.ability.ApiType;
+import forge.game.card.Card;
+import forge.game.card.CardCollection;
+import forge.game.card.CardCollectionView;
+import forge.game.card.CardLists;
+import forge.game.card.CardPredicates;
+import forge.game.phase.PhaseHandler;
+import forge.game.phase.PhaseType;
+import forge.game.player.Player;
+import forge.game.spellability.SpellAbility;
+import forge.game.trigger.Trigger;
+import forge.game.trigger.TriggerType;
+import forge.game.zone.ZoneType;
+
+/**
+ * City of Traitors goes away when another land is played. So the other land waits, unless its mana together with that of
+ * the City casts something now: then the City is tapped first, and the land comes after that.
+ */
+final class FadingLand {
+    private FadingLand() {
+    }
+
+    /** Whether not to play the land. */
+    static boolean keepsLand(final Player ai, final Card land) {
+        final Card city = city(ai);
+        if (city == null) {
+            return false;
+        }
+        if (floating(ai) > 0 && city.isTapped()) {
+            return false; //the second step of the plan below
+        }
+        //otherwise only for a land that makes as much
+        return !(city.isTapped() && mana(land) >= mana(city));
+    }
+
+    /** The first step: the mana ability of the City, or null. */
+    static SpellAbility tapFirst(final Player ai) {
+        final PhaseHandler phase = ai.getGame().getPhaseHandler();
+        if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai) || floating(ai) > 0) {
+            return null;
+        }
+        final Card city = city(ai);
+        if (city == null || city.isTapped()) {
+            return null;
+        }
+        final CardCollectionView lands = ComputerUtilAbility.getAvailableLandsToPlay(ai.getGame(), ai);
+        if (lands == null || lands.isEmpty()) {
+            return null;
+        }
+        final int now = ComputerUtilMana.getAvailableManaEstimate(ai, true);
+        for (final Card land : lands) {
+            if (mana(land) == 0 || entersTapped(land)) {
+                continue;
+            }
+            for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+                //worth it for a real spell that needs exactly this
+                if (c.isLand() || c.getCMC() < 3 || c.getCMC() <= now || c.getCMC() > now + mana(land) || Rival.importance(ai, c) < 35 || !hasColors(ai, c, land, city)
+                        || c.getFirstSpellAbility() == null || c.getFirstSpellAbility().getApi() == ApiType.Counter) {
+                    continue;
+                }
+                for (final SpellAbility sa : city.getManaAbilities()) {
+                    sa.setActivatingPlayer(ai);
+                    if (sa.canPlay()) {
+                        RivalLog.land(city, land, c);
+                        return sa;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Card city(final Player ai) {
+        for (final Card c : ai.getLandsInPlay()) {
+            for (final Trigger t : c.getTriggers()) {
+                if (t.getMode() == TriggerType.LandPlayed && t.getParamOrDefault("ValidCard", "").contains("Other")) {
+                    final SpellAbility effect = t.ensureAbility();
+                    if (effect != null && effect.getApi() == ApiType.Sacrifice && !effect.hasParam("SacValid") && !effect.hasParam("Defined")) {
+                        return c;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static int floating(final Player ai) {
+        return ai.getManaPool().totalMana();
+    }
+
+    private static int mana(final Card land) {
+        int most = 0;
+        for (final SpellAbility sa : land.getManaAbilities()) {
+            final String amount = sa.getParamOrDefault("Amount", "1");
+            most = Math.max(most, amount.length() == 1 && Character.isDigit(amount.charAt(0)) ? amount.charAt(0) - '0' : 1);
+        }
+        return most;
+    }
+
+    private static boolean entersTapped(final Card land) {
+        return land.getReplacementEffects().anyMatch(r -> "Card.Self".equals(r.getParam("ValidCard")) && "Battlefield".equals(r.getParam("Destination")));
+    }
+
+    /** Each color of the card comes from the new land or from another one than the City. */
+    private static boolean hasColors(final Player ai, final Card c, final Card land, final Card city) {
+        final CardCollection others = CardLists.filter(ai.getLandsInPlay(), CardPredicates.UNTAPPED);
+        others.remove(city);
+        others.add(land);
+        for (final byte color : MagicColor.WUBRG) {
+            final int needed = c.getManaCost() == null ? 0 : c.getManaCost().getShardCount(ManaCostShard.valueOf(color));
+            final int sources = CardLists.count(others, l -> l.getManaAbilities().stream().anyMatch(sa -> sa.canProduce(MagicColor.toShortString(color))));
+            if (needed > sources) {
+                return false;
+            }
+        }
+        return true;
+    }
+}

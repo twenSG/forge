@@ -2171,7 +2171,15 @@ public class AiController {
             }
         }
 
+        final SpellAbility tapFirst = forge.ai.rival.Rival.tapFirst(player);
+        if (tapFirst != null && !isFailedCast(tapFirst)) {
+            return singleSpellAbilityList(tapFirst);
+        }
+
         CardCollection landsWannaPlay = ComputerUtilAbility.getAvailableLandsToPlay(game, player);
+        if (landsWannaPlay != null) {
+            landsWannaPlay.removeIf(land -> forge.ai.rival.Rival.keepsLand(player, land));
+        }
         if (landsWannaPlay != null && !landsWannaPlay.isEmpty() && flatMonteCarloActive()) {
             // landfall: a landfall permanent the lands in play already pay for is cast first, so the land triggers it.
             // Only a payoff the AI wants to cast goes first: the land is never held for a spell it is needed to cast
@@ -2573,6 +2581,10 @@ public class AiController {
             // that memory, and choosing it again would end the decision (the play is refused) with the other plays never looked at
             saList.removeIf(this::isFailedCast);
         }
+        final SpellAbility yardAnswer = forge.ai.rival.Rival.graveyardAnswer(player, saList, sa -> !isFailedCast(sa) && ComputerUtilCost.canPayCost(sa, player, false));
+        if (yardAnswer != null) {
+            return yardAnswer;
+        }
 
         final SpellAbility hexmage = sureHexmageImpending(saList);
         if (hexmage != null) {
@@ -2624,7 +2636,7 @@ public class AiController {
                     || (flatMc && FlatMonteCarloPicker.isOtherZonePlay(spellAbility)
                     && !FlatMonteCarloPicker.sparesMana(player, spellAbility)));
         });
-        saList.removeIf(sa -> forge.ai.rival.Rival.waitsForCombat(player, sa));
+        saList.removeIf(sa -> forge.ai.rival.Rival.waits(player, sa));
         //removed skipped SA
         skipped = saList.stream().filter(SpellAbility::isSkip).collect(Collectors.toList());
         if (!skipped.isEmpty())

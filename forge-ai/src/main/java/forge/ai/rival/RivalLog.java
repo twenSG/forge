@@ -23,6 +23,18 @@ public final class RivalLog {
         }
     }
 
+    static void answer(final Card answer, final Card threat) {
+        if (out != null && !threat.getGame().isSimulationCopy()) {
+            out.accept("ANSWER  " + answer.getName() + " to " + threat.getName());
+        }
+    }
+
+    static void land(final Card city, final Card land, final Card spell) {
+        if (out != null && !city.getGame().isSimulationCopy()) {
+            out.accept("FLOAT   " + city.getName() + ", then " + land.getName() + " for " + spell.getName());
+        }
+    }
+
     static void dig(final Card c, final boolean danger) {
         if (out != null) {
             out.accept("DIG     " + c.getName() + (danger ? " in danger" : ""));
