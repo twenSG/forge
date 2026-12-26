@@ -179,8 +179,10 @@ public class UiSmokeTest {
 
     /** Such as the cards that the AI cannot play well. The coin closes itself. */
     private static void closeMessages() throws Exception {
-        for (int i = 0; i < 40 && ui(() -> FOverlay.getTopOverlay() != null); i++) {
-            if (ui(() -> FOverlay.getTopOverlay() instanceof forge.screens.match.CoinFlipOverlay)) {
+        for (int i = 0; i < 40; i++) {
+            final boolean open = ui(() -> FOverlay.getTopOverlay() != null), coin = ui(() -> FOverlay.getTopOverlay() instanceof forge.screens.match.CoinFlipOverlay);
+            if (!open) { return; }
+            if (coin) {
                 Thread.sleep(500);
             } else {
                 press("OK");
