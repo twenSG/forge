@@ -1,5 +1,5 @@
-minutes=25
-seed=10
+minutes=14
+seed=20
 jobs=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]
-opts=-Drival.from=42
-play=Rival Hardest on Legacy Modern Pauper
+opts=-Danswers=true,-Drival.parts=c,-Drival.from=42 -Danswers=true,-Drival.parts=c,-Drival.from=34 -Danswers=true,-Drival.parts=c,-Drival.from=50 -Danswers=true,-Drival.parts=t -Danswers=true,-Drival.parts=t,-Drival.target=1 -Danswers=true,-Drival.parts=d
+play=Rival Hardest off Legacy Modern Pauper

@@ -21,6 +21,19 @@ import forge.util.MyRandom;
  * usage: RivalDuel [seed] [minutes] [profile] [other profile] [on|off: look ahead] [format...]
  */
 public class RivalDuel {
+    /** Counterspells and removal. */
+    private static int answers(final Deck deck) {
+        int n = 0;
+        for (final Map.Entry<forge.item.PaperCard, Integer> e : deck.getMain()) {
+            final String text = e.getKey().getRules().getOracleText();
+            if (!e.getKey().getRules().getType().isLand() && (text.contains("ounter target") || text.contains("estroy target") || text.contains("xile target")
+                    || text.contains("damage to any target") || text.contains("damage to target creature") || text.contains("discards that card"))) {
+                n += e.getValue();
+            }
+        }
+        return n;
+    }
+
     /** Damaged files must not stop anything. */
     private static void checkLessons(final File file) throws Exception {
         final Random random = new Random(5);
@@ -75,7 +88,7 @@ public class RivalDuel {
         for (int pair = 0; System.currentTimeMillis() < end; pair++) {
             final String format = formats.get(random.nextInt(formats.size()));
             final Deck a = MetaDeckPack.get().getRandomDeck(format, true), b = MetaDeckPack.get().getRandomDeck(format, true);
-            if (a == null || b == null) { continue; }
+            if (a == null || b == null || Boolean.getBoolean("answers") && (answers(a) < 8 || answers(b) < 8)) { continue; }
             final long games = random.nextLong();
             final StringBuilder text = new StringBuilder();
             for (int side = 0; side < 2; side++) {

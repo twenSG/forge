@@ -33,6 +33,9 @@ public final class Rival {
     private static final int COUNTER_FROM_FOR_A_CARD = COUNTER_FROM + 8; //Force of Will: costs two cards
     private static final int COUNTER_FROM_SOFT = COUNTER_FROM - 8; //Daze, Spell Pierce: worse with every turn
     private static final int AVERAGE = 50;
+    private static final int TARGET = Integer.getInteger("rival.target", 3);
+    /** For tests: counterspells, targets, discard, position. */
+    private static final String PARTS = System.getProperty("rival.parts", "ctdp");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -147,7 +150,7 @@ public final class Rival {
         if (!plays(ai) || target == null || target.getHostCard() == null) {
             return null;
         }
-        return guard(() -> counters(ai, counter, target), null);
+        return PARTS.contains("c") ? guard(() -> counters(ai, counter, target), null) : null;
     }
 
     private static Boolean counters(final Player ai, final SpellAbility counter, final SpellAbility target) {
@@ -196,12 +199,12 @@ public final class Rival {
         if (!plays(ai) || c.getController() == null || !c.getController().isOpponentOf(ai) || c.isLand()) {
             return 0;
         }
-        return guard(() -> 3 * (importance(ai, c) - AVERAGE), 0);
+        return PARTS.contains("t") ? guard(() -> TARGET * (importance(ai, c) - AVERAGE), 0) : 0;
     }
 
     /** The card that the opponent has to discard, or null for the original choice. */
     public static Card discard(final Player ai, final CardCollectionView choices) {
-        return plays(ai) ? guard(() -> discards(ai, choices), null) : null;
+        return plays(ai) && PARTS.contains("d") ? guard(() -> discards(ai, choices), null) : null;
     }
 
     private static Card discards(final Player ai, final CardCollectionView choices) {
@@ -222,7 +225,7 @@ public final class Rival {
 
     /** For the position at the end of a look ahead: the important cards that the opponents have in play. */
     public static int term(final Player ai) {
-        return plays(ai) ? guard(() -> -threat(ai), 0) : 0;
+        return plays(ai) && PARTS.contains("p") ? guard(() -> -threat(ai), 0) : 0;
     }
 
     private static int threat(final Player ai) {
