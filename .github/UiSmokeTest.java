@@ -47,6 +47,7 @@ public class UiSmokeTest {
         final Thread t = new Thread(() -> {
             int code = 0;
             try {
+                System.setProperty("results.turns", "0"); //also matches that are left at once
                 profileStart();
                 saver();
                 if (Boolean.getBoolean("thor")) {
@@ -594,6 +595,7 @@ public class UiSmokeTest {
         picture("restart-rival");
         final java.nio.file.Path results = java.nio.file.Paths.get(forge.localinstance.properties.ForgeConstants.USER_DIR, "results.txt");
         System.out.println("TURN results " + (Files.exists(results) ? Files.readAllLines(results) : "none"));
+        if (!Files.exists(results)) { throw new AssertionError("The matches of the first start have no results"); }
         final List<String> made = new java.util.ArrayList<>(List.of("damaged", "a|b", "2026-12-26|Izzet Delver|Dimir Tempo|W|9", "2026-12-26|Izzet Delver|Dimir Tempo|L|12"));
         for (int i = 0; i < 9; i++) { made.add("2026-12-26|Azorius Control|Deck " + i + "|" + (i % 3 == 0 ? "L" : "W") + "|14"); }
         Files.write(results, made);

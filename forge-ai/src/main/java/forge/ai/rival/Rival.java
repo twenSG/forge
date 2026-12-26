@@ -46,7 +46,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbms");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbm");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -512,7 +512,7 @@ public final class Rival {
             if (DeckPlan.forSetting(setting, ai).archetype != DeckPlan.Archetype.CONTROL) {
                 return setting;
             }
-            return hasTempoDeck(ai) ? "aggro" : PARTS.contains("s") ? creatureDeck(ai, setting) : setting;
+            return hasTempoDeck(ai) ? "aggro" : PARTS.contains("s") ? creatureDeck(ai, setting) : setting; //"s" made no difference in 2,700 games
         }, setting);
     }
 

@@ -25,6 +25,7 @@ import forge.game.Game;
 import forge.game.event.GameEventGameOutcome;
 import forge.game.player.Player;
 import forge.localinstance.properties.ForgeConstants;
+import forge.util.FileUtil;
 
 /**
  * Notes who won each game of a person against one AI, with the decks of both, to see which decks do well against which.
@@ -32,7 +33,7 @@ import forge.localinstance.properties.ForgeConstants;
  */
 public final class MyResults {
     private static final int MOST = 3000;
-    private static final int SHORTEST = 3; //turns; a match that is left at once is no result
+    private static final int SHORTEST = Integer.getInteger("results.turns", 3); //turns; a match that is left at once is no result
 
     /** Games won and lost, with or against one deck. */
     public static final class Score {
@@ -111,22 +112,22 @@ public final class MyResults {
 
     private static synchronized List<String> lines() {
         try {
-            return file().exists() ? new ArrayList<>(Files.readAllLines(file().toPath(), StandardCharsets.UTF_8)) : new ArrayList<>();
-        } catch (final IOException | RuntimeException e) {
+            return file().exists() ? FileUtil.readAllLines(file(), false) : Collections.emptyList();
+        } catch (final RuntimeException e) {
             Logger.error(e, "Could not read the results");
-            return new ArrayList<>();
+            return Collections.emptyList();
         }
     }
 
     private static synchronized void add(final String own, final String other, final boolean won, final int turns) {
-        List<String> all = lines();
-        all.add(new SimpleDateFormat("yyyy-MM-dd").format(new Date()) + "|" + own + "|" + other + "|" + (won ? "W" : "L") + "|" + turns);
-        if (all.size() > MOST) {
-            all = all.subList(all.size() - MOST, all.size());
-        }
         final File temp = new File(file().getPath() + ".new"); //an interrupted save leaves the old file as it was
         try {
-            Files.write(temp.toPath(), all, StandardCharsets.UTF_8);
+            List<String> all = file().exists() ? FileUtil.readAllLines(file(), false) : new ArrayList<>();
+            all.add(new SimpleDateFormat("yyyy-MM-dd").format(new Date()) + "|" + own + "|" + other + "|" + (won ? "W" : "L") + "|" + turns);
+            if (all.size() > MOST) {
+                all = all.subList(all.size() - MOST, all.size());
+            }
+            Files.write(temp.toPath(), (String.join("\n", all) + "\n").getBytes(StandardCharsets.UTF_8));
             Files.move(temp.toPath(), file().toPath(), StandardCopyOption.REPLACE_EXISTING);
         } catch (final IOException | RuntimeException e) {
             Logger.error(e, "Could not save the results");
