@@ -29,6 +29,7 @@ adb shell mkdir -p $home
 adb push data/. $home/ > /dev/null || fail data
 owner=$(adb shell stat -c %u /data/data/$package | tr -d '\r')
 adb shell chown -R "$owner" /data/media/0/Android/obb/$package
+adb shell chmod -R a+rwX /data/media/0/Android/obb/$package
 adb shell "ls -la $home | head; cat $home/version.txt"
 adb shell dumpsys package $package | grep versionName
 

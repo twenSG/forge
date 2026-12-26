@@ -489,19 +489,20 @@ public class UiSmokeTest {
         });
         pad(ControllerSupport.Button.DOWN);
         picture("pad-home");
-        pad(ControllerSupport.Button.DOWN, ControllerSupport.Button.DOWN, ControllerSupport.Button.RIGHT, ControllerSupport.Button.DOWN);
+        pad(ControllerSupport.Button.DOWN, ControllerSupport.Button.DOWN, ControllerSupport.Button.RIGHT, ControllerSupport.Button.UP);
         picture("pad-moved");
         ui(() -> { NewGameScreen.Tournament.open(); return null; });
         Thread.sleep(2000);
         pad(ControllerSupport.Button.X); //start
         waitFor("event", 30, () -> FOverlay.getTopOverlay() != null);
-        pad(ControllerSupport.Button.DOWN, ControllerSupport.Button.UP, ControllerSupport.Button.A);
+        pad(ControllerSupport.Button.DOWN, ControllerSupport.Button.UP);
         picture("pad-event");
-        pad(ControllerSupport.Button.X);
+        pad(ControllerSupport.Button.A);
+        Thread.sleep(1500);
         waitFor("format", 30, () -> FOverlay.getTopOverlay() != null);
-        pad(ControllerSupport.Button.DOWN, ControllerSupport.Button.DOWN, ControllerSupport.Button.A);
+        pad(ControllerSupport.Button.DOWN, ControllerSupport.Button.DOWN);
         picture("pad-format");
-        pad(ControllerSupport.Button.X);
+        pad(ControllerSupport.Button.A);
         Thread.sleep(1500);
         pad(ControllerSupport.Button.X); //length
         waitFor("deck chooser", 60, () -> FOverlay.getTopOverlay() != null);

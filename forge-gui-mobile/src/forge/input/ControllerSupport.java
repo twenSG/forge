@@ -32,6 +32,7 @@ import forge.screens.match.views.VReveal;
 import forge.screens.match.views.VStack;
 import forge.toolbox.FButton;
 import forge.toolbox.FCardPanel;
+import forge.toolbox.FChoiceList;
 import forge.toolbox.FContainer;
 import forge.toolbox.FDisplayObject;
 import forge.toolbox.FLabel;
@@ -268,7 +269,8 @@ public final class ControllerSupport {
                     refresh();
                     if (focus != null && wasActive) {
                         taps++;
-                        tap(focus, focus.row >= 0 && taps > 1 ? 2 : 1); //again on a row of a list: like a double tap
+                        //in a list with one choice this also confirms it; in other lists a second press is like a double tap
+                        tap(focus, isSingleChoice(focus) || focus.row >= 0 && taps > 1 ? 2 : 1);
                     }
                     break;
                 case B:
@@ -540,6 +542,10 @@ public final class ControllerSupport {
         return overlay != null ? overlay : Forge.getCurrentScreen();
     }
 
+    private static boolean isSingleChoice(final Target target) {
+        return target.row >= 0 && target.object instanceof FChoiceList<?> list && list.getMaxChoices() == 1;
+    }
+
     /** Is there something that listens to a tap? */
     private static boolean isTappable(final FDisplayObject o) {
         if (o instanceof FLabel) {
@@ -556,7 +562,7 @@ public final class ControllerSupport {
             }
         }
         return tappable.computeIfAbsent(o.getClass(), c -> {
-            if (c.getName().endsWith("$Backdrop")) {
+            if (c.getName().endsWith("$Backdrop") || c.getName().endsWith("$MessageLabel")) {
                 return false;
             }
             try {
@@ -682,6 +688,13 @@ public final class ControllerSupport {
                 }
             }
         }
+        if (owner instanceof FOverlay) { //the choice that is selected, or else the first one
+            for (final Target t : targets) {
+                if (t.row >= 0 && (focus == null || t.object instanceof FChoiceList<?> list && list.getSelectedIndex() == t.row)) {
+                    focus = t;
+                }
+            }
+        }
         if (focus == null) {
             focus = targets.get(0);
         }
@@ -713,6 +726,9 @@ public final class ControllerSupport {
             focus = best;
             if (focus.object instanceof FList<?> list && focus.row >= 0) {
                 list.scrollIntoView(focus.row);
+                if (isSingleChoice(focus)) {
+                    ((FChoiceList<?>) list).setSelectedIndex(focus.row);
+                }
             }
         }
     }
@@ -737,7 +753,7 @@ public final class ControllerSupport {
                     ? gap(t.area.y, t.area.height, focus.area.y, focus.area.height)
                     : gap(t.area.x, t.area.width, focus.area.x, focus.area.width);
             final float middle = Math.abs(horizontal ? dy : dx);
-            if (aside > along * 3) {
+            if (aside > along) {
                 continue;
             }
             final float score = along + aside * 3 + middle * 0.3f;
