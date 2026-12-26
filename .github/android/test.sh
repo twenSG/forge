@@ -6,7 +6,7 @@ home=/sdcard/Android/obb/$package/Forge
 mkdir -p "$shots"
 number=0
 picture() { number=$((number + 1)); adb exec-out screencap -p > "$shots/$(printf %02d $number)-$1.png"; echo "STEP $1"; }
-fail() { picture failed; echo "ANDROID TEST FAILED: $1"; adb logcat -d > "$shots/logcat.txt"; grep -E " $(adb shell pidof $package | tr -d '\r' | cut -d' ' -f1) " "$shots/logcat.txt" | cut -c1-230 | tail -60; exit 1; }
+fail() { picture failed; adb logcat -d | grep "avc: *denied" | grep forge | tail -5; echo "ANDROID TEST FAILED: $1"; adb logcat -d > "$shots/logcat.txt"; grep -E " $(adb shell pidof $package | tr -d '\r' | cut -d' ' -f1) " "$shots/logcat.txt" | cut -c1-230 | tail -60; exit 1; }
 # a crash of the drawing thread leaves a black screen, and Android can start the app again: look in the log, not only for the process
 alive() {
   adb logcat -d > "$shots/logcat.txt"
@@ -25,12 +25,13 @@ adb shell appops set $package MANAGE_EXTERNAL_STORAGE allow
 
 # the data, as if the app had got it from the release
 mkdir data && unzip -q "$app/assets.zip" -d data && cp "$app/version.txt" data/
-adb shell mkdir -p $home
-adb push data/. $home/ > /dev/null || fail data
-owner=$(adb shell stat -c %u /data/data/$package | tr -d '\r')
-adb shell chown -R "$owner" /data/media/0/Android/obb/$package
-adb shell chmod -R a+rwX /data/media/0/Android/obb/$package
-adb shell "ls -la $home | head; cat $home/version.txt"
+# the app makes its folder at the first start, so that Android gives it the right owner
+adb shell am start -W -n $package/forge.app.Launcher; sleep 15; picture first-start; adb shell am force-stop $package
+real=/data/media/0/Android/obb/$package/Forge
+adb shell ls -laZ $real
+adb push data/. /data/local/tmp/forge/ > /dev/null || fail data
+adb shell "cp -r /data/local/tmp/forge/. $real/ && chown -R \$(stat -c %u:%g $real) $real && chmod -R u+rwX,g+rwX $real && restorecon -R $real; ls -laZ $real | head -6"
+adb shell "cat $home/version.txt"
 adb shell dumpsys package $package | grep versionName
 
 # the controller must be there before the app starts, as on the Thor

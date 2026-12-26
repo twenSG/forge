@@ -270,7 +270,11 @@ public final class ControllerSupport {
                     if (focus != null && wasActive) {
                         taps++;
                         //in a list with one choice this also confirms it; in other lists a second press is like a double tap
-                        tap(focus, isSingleChoice(focus) || focus.row >= 0 && taps > 1 ? 2 : 1);
+                        final Target target = focus;
+                        if (isSingleChoice(target)) {
+                            tap(target, 1);
+                        }
+                        tap(target, isSingleChoice(target) || target.row >= 0 && taps > 1 ? 2 : 1);
                     }
                     break;
                 case B:
