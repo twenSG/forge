@@ -1,0 +1,80 @@
+name: Rival against another AI
+
+# AI against AI on Linux, many games at once, to measure if a change makes Rival stronger.
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        default: '30'
+      profiles:
+        default: 'Rival Hardest'
+      lookahead:
+        default: 'on'
+      formats:
+        default: 'Legacy Modern Pauper'
+      jobs:
+        description: 'JSON list of numbers, 3 games run at once in each'
+        default: '[1,2,3,4,5,6,7,8]'
+      seed:
+        default: '1'
+
+jobs:
+  build:
+    if: github.repository_owner != 'Card-Forge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build
+        run: |
+          mvn -B -ntp -q compile dependency:build-classpath -pl forge-gui-desktop -am -Dmdep.outputFile="$RUNNER_TEMP/cp"
+          mkdir classes libs
+          tr ':' '\n' < "$RUNNER_TEMP/cp" | grep '\.jar$' | xargs -I{} cp {} libs/
+          for m in core game ai gui gui-desktop; do cp -r forge-$m/target/classes/. classes/; done
+          javac -d classes -cp "classes:libs/*" .github/RivalDuel.java
+          # the decks as they are, with the cards of the archetypes of this version
+          git clone -q --depth 1 https://github.com/modometa/modometa-mtgo-data "$RUNNER_TEMP/data"
+          git clone -q --depth 1 https://github.com/Badaro/MTGOFormatData "$RUNNER_TEMP/names"
+          python3 forge-gui/tools/metaDecks.py "$RUNNER_TEMP/data" forge-gui/res/lists/meta-decks.zip "$RUNNER_TEMP/names"
+          tar czf "$RUNNER_TEMP/app.tgz" classes libs forge-gui/res --exclude=forge-gui/res/adventure --exclude=forge-gui/res/skins --exclude=forge-gui/res/sound --exclude=forge-gui/res/music
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app
+          path: ${{ runner.temp }}/app.tgz
+          retention-days: 1
+  play:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        n: ${{ fromJSON(inputs.jobs) }}
+    steps:
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v7
+        with:
+          name: app
+      - name: Play
+        run: |
+          tar xzf app.tgz && mkdir -p forge-gui-desktop && cd forge-gui-desktop
+          OPENS="--add-opens java.desktop/java.beans=ALL-UNNAMED --add-opens java.desktop/javax.swing.border=ALL-UNNAMED --add-opens java.desktop/javax.swing.event=ALL-UNNAMED --add-opens java.desktop/sun.swing=ALL-UNNAMED --add-opens java.desktop/java.awt.image=ALL-UNNAMED --add-opens java.desktop/java.awt.color=ALL-UNNAMED --add-opens java.desktop/sun.awt.image=ALL-UNNAMED --add-opens java.desktop/javax.swing=ALL-UNNAMED --add-opens java.desktop/java.awt=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/java.text=ALL-UNNAMED --add-opens java.desktop/java.awt.font=ALL-UNNAMED --add-opens java.base/java.math=ALL-UNNAMED --add-opens java.base/java.util.concurrent=ALL-UNNAMED --add-opens java.base/java.net=ALL-UNNAMED"
+          for i in 1 2 3; do
+            mkdir -p "$RUNNER_TEMP/home$i"
+            timeout $(( (${{ inputs.minutes }} + 12) * 60 )) xvfb-run -a java $OPENS -Duser.home="$RUNNER_TEMP/home$i" -Xmx3500m -Dio.netty.tryReflectionSetAccessible=true \
+              -cp "../classes:../libs/*" RivalDuel $(( ${{ inputs.seed }} * 10000 + ${{ matrix.n }} * 10 + i )) ${{ inputs.minutes }} ${{ inputs.profiles }} ${{ inputs.lookahead }} ${{ inputs.formats }} > "$RUNNER_TEMP/$i.log" 2>&1 &
+          done
+          wait
+          for i in 1 2 3; do
+            grep -E "^(PAIR|LOG|COUNTS|TOTAL|ERROR)" "$RUNNER_TEMP/$i.log" || tail -60 "$RUNNER_TEMP/$i.log"
+            grep "^SUM" "$RUNNER_TEMP/$i.log" | tail -1
+          done

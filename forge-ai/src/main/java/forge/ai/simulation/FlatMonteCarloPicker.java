@@ -1722,7 +1722,7 @@ public final class FlatMonteCarloPicker {
             return 100000; // the face first: damage and drain are often best aimed there
         }
         final Card c = (Card) e;
-        final int danger = AntiCombo.rank(player, c); // an opponent's key combo piece is the first target
+        final int danger = AntiCombo.rank(player, c) + forge.ai.rival.Rival.targetBonus(player, c); // an opponent's key combo piece is the first target
         if (c.isCreature()) {
             // what an opposing creature does besides its stats (Doran, a death engine) counts, as it does for the heuristics' own
             // choice of removal target: a discovered removal spell is aimed with this rank and has no heuristic aim to fall back on

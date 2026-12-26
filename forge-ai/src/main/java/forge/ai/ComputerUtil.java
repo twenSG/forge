@@ -2582,7 +2582,10 @@ public class ComputerUtil {
                 return new CardCollection(goodChoices.getFirst());
             }
 
-            Card nearTermThreat = getBestNearTermDiscardThreat(discarder, goodChoices);
+            Card nearTermThreat = forge.ai.rival.Rival.discard(chooser, goodChoices);
+            if (nearTermThreat == null) {
+                nearTermThreat = getBestNearTermDiscardThreat(discarder, goodChoices);
+            }
             if (nearTermThreat != null) {
                 return new CardCollection(nearTermThreat);
             }

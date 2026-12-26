@@ -1,0 +1,31 @@
+package forge.ai.rival;
+
+import java.util.function.Consumer;
+
+import forge.game.card.Card;
+import forge.game.card.CardCollectionView;
+import forge.game.player.Player;
+
+/** What Rival decided and why, for tests. Off in the app. */
+public final class RivalLog {
+    private static Consumer<String> out;
+
+    private RivalLog() {
+    }
+
+    public static void to(final Consumer<String> out0) {
+        out = out0;
+    }
+
+    static void counter(final Player ai, final Card spell, final int value, final int from, final boolean result) {
+        if (out != null && !ai.getGame().isSimulationCopy()) {
+            out.accept((result ? "COUNTER " : "LET GO ") + spell.getName() + " " + value + "/" + from + " in " + DeckReader.read(spell.getOwner()));
+        }
+    }
+
+    static void discard(final Player ai, final Card best, final CardCollectionView choices) {
+        if (out != null && !ai.getGame().isSimulationCopy()) {
+            out.accept("DISCARD " + best.getName() + " of " + choices);
+        }
+    }
+}

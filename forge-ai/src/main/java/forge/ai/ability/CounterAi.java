@@ -229,6 +229,11 @@ public class CounterAi extends SpellAbilityAi {
             }
         }
 
+        final Boolean rival = forge.ai.rival.Rival.wantsToCounter(ai, sa, tgtSA);
+        if (rival != null) {
+            dontCounter = !rival;
+        }
+
         // Should ALWAYS counter if it doesn't spend a card, otherwise it wastes an opportunity
         // to gain card advantage
         if (sa.isAbility()

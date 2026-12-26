@@ -1,5 +1,6 @@
 package forge.deck;
 
+import forge.ai.rival.DeckReader;
 import forge.deck.io.DeckSerializer;
 import forge.gui.GuiBase;
 import forge.gui.download.GuiDownloadZipService;
@@ -38,6 +39,7 @@ public final class MetaDeckPack {
     private static final String FILE_NAME = "meta-decks.zip";
     private static final String DOWNLOAD_URL = "https://github.com/twenSG/forge/raw/refs/heads/meta-decks/" + FILE_NAME;
     private static final String INDEX = "index.txt";
+    private static final String ARCHETYPES = "rival.txt";
     private static final String INDEX_HEADER = "updated ";
     public static final String DUEL_COMMANDER = "Duel Commander";
     private static final String[] FORMATS = {"Standard", "Pioneer", "Modern", "Pauper", "Legacy", "Vintage"};
@@ -169,6 +171,7 @@ public final class MetaDeckPack {
                     }
                 }
                 installed = true;
+                DeckReader.configure(MetaDeckPack::getArchetypeCards);
             } catch (IOException | RuntimeException e) {
                 Logger.error(e, "Could not install the meta decks");
                 downloaded.delete();
@@ -183,6 +186,24 @@ public final class MetaDeckPack {
                     : Localizer.getInstance().getMessage("lblMetaDecksNotUpdated"));
             super.finish();
         }
+    }
+
+    /** The cards of each archetype, for {@link forge.ai.rival.DeckReader}. Empty if the pack is older than that. */
+    public static List<String> getArchetypeCards() {
+        final MetaDeckPack pack = get();
+        if (pack != null) {
+            try (ZipFile zip = new ZipFile(pack.file); BufferedReader reader = open(zip, ARCHETYPES)) {
+                final List<String> result = new ArrayList<>();
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    result.add(line);
+                }
+                return result;
+            } catch (IOException e) {
+                Logger.warn(e, "No archetypes in the meta decks");
+            }
+        }
+        return new ArrayList<>();
     }
 
     /** Date of the newest decks. */

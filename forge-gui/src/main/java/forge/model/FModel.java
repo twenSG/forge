@@ -455,6 +455,7 @@ public final class FModel {
                 () -> forge.util.FileUtil.readFile(ForgeConstants.AI_COMMANDER_COMBOS_FILE));
         // the combos of the Vintage, Legacy and Modern metagame, as data (ai-combos.txt)
         forge.ai.simulation.ComboCatalog.configure(() -> forge.util.FileUtil.readFile(ForgeConstants.AI_COMBOS_FILE));
+        forge.ai.rival.DeckReader.configure(forge.deck.MetaDeckPack::getArchetypeCards);
         // decks built for the AI keep the AI:RemoveDeck:All cards that Flat MC plays, while it is on
         forge.card.CardAiHints.setKeptForFlatMc(name -> getPreferences().getPrefBoolean(FPref.MATCH_AI_FLAT_MONTE_CARLO)
                 && AiCardLists.isFlatMcPlayable(name));

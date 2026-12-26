@@ -162,6 +162,34 @@ def deck_lines(number, deck, name, commander):
     return lines
 
 
+def archetype_cards(events):
+    """rival.txt, for the AI: how often each archetype plays a card, and how typical the card is for it (0 to 100)."""
+    decks = collections.defaultdict(lambda: collections.defaultdict(list))
+    for _, fmt, _, _, event in events:
+        for deck in event:
+            name = re.sub(r' \([^(]*\)$', '', re.sub(r'^\d+ ', '', deck[1][5:]))
+            end = next((i for i, line in enumerate(deck) if line == '[sideboard]'), len(deck))
+            start = 2 if fmt != 'Duel Commander' else 1
+            decks[fmt][name].append({line.split(' ', 1)[1].split(' // ')[0] for line in deck[start:end] if line[0].isdigit()} - BASICS)
+    lines = []
+    for fmt, names in sorted(decks.items()):
+        big = {name: found for name, found in names.items() if len(found) >= 8}
+        share = {}
+        for name, found in big.items():
+            count = collections.Counter(c for deck in found for c in deck)
+            share[name] = {c: n / len(found) for c, n in count.items() if n >= 0.05 * len(found)}
+        common = collections.Counter()
+        for cards_of in share.values():
+            common.update(cards_of)
+        for name in sorted(big):
+            typical = {c: s ** 0.3 * math.log(len(big) / common[c]) for c, s in share[name].items()} if len(big) > 1 else {}
+            most = max(typical.values(), default=0) or 1
+            lines.append(f'={fmt}|{name}|{len(big[name])}')
+            lines += [f'{c}|{round(100 * share[name][c])}|{max(0, round(100 * t / most))}'
+                      for c, t in sorted(typical.items(), key=lambda x: (-x[1], x[0]))]
+    return lines
+
+
 def main(source, target, rules=None):
     found = []
     root = pathlib.Path(source, 'Tournaments', 'MTGO')
@@ -214,6 +242,7 @@ def main(source, target, rules=None):
         def add(name, lines):
             z.writestr(zipfile.ZipInfo(name), '\n'.join(lines) + '\n', zipfile.ZIP_DEFLATED, 9)
         add('index.txt', index)
+        add('rival.txt', archetype_cards(events))
         for (fmt, month), lines in sorted(months.items()):
             add(f'{fmt}/{month}.txt', lines)
     print(f'{ruled} of {len(names)} decks named by a rule')

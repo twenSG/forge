@@ -734,7 +734,7 @@ public class ComputerUtilCard {
         if (c.getController().isOpponentOf(ai)) {
             value += ComputerUtil.evaluateBoardPosition(ai, c.getController()) / 4;
         }
-        return value;
+        return value + forge.ai.rival.Rival.targetBonus(ai, c);
     }
 
     /**

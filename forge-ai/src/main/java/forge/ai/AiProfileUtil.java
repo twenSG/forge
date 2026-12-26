@@ -103,6 +103,11 @@ public class AiProfileUtil {
                 continue;
             }
 
+            if (line.startsWith("BASE=")) { //all of another profile, except for the lines that follow
+                profileMap.putAll(loadProfile(line.substring(5)));
+                continue;
+            }
+
             final String[] split = line.split("=");
 
             AiProps prop = Enums.getIfPresent(AiProps.class, split[0]).orNull();
