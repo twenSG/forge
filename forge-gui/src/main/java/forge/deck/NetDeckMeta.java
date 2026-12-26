@@ -14,7 +14,9 @@ public class NetDeckMeta extends NetDeckStorageBase {
     private NetDeckMeta(final MetaDeckPack.Event event, final List<Deck> decks) {
         super(event.toString(), null, null, event.getFormat());
         commander = event.getFormat().equals(MetaDeckPack.DUEL_COMMANDER);
-        for (final Deck deck : decks) {
+        final MetaDeckPack pack = MetaDeckPack.get();
+        for (final Deck deck0 : decks) {
+            final Deck deck = pack == null ? deck0 : pack.withAiNote(event.getFormat(), deck0);
             map.put(deck.getName(), deck);
         }
     }

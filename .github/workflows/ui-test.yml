@@ -10,7 +10,7 @@ on:
         description: 'Only these: open closed thor'
         default: 'open closed thor'
   push:
-    branches: [master]
+    branches: [master, rival]
     paths:
       - 'forge-gui-mobile/src/**'
       - 'forge-gui/src/main/java/forge/deck/**'

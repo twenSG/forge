@@ -243,9 +243,10 @@ def main(source, target, rules=None):
             z.writestr(zipfile.ZipInfo(name), '\n'.join(lines) + '\n', zipfile.ZIP_DEFLATED, 9)
         add('index.txt', index)
         add('rival.txt', archetype_cards(events))
-        values = pathlib.Path(__file__).parent.parent / 'res/lists/rival-cards.txt'
-        if values.exists():
-            add('rival-cards.txt', values.read_text(encoding='utf-8').splitlines())
+        for name in ('rival-cards.txt', 'ai-pilots.txt', 'more-combos.txt'):
+            values = pathlib.Path(__file__).parent.parent / 'res/lists' / name
+            if values.exists():
+                add(name, values.read_text(encoding='utf-8').splitlines())
         for (fmt, month), lines in sorted(months.items()):
             add(f'{fmt}/{month}.txt', lines)
     print(f'{ruled} of {len(names)} decks named by a rule')

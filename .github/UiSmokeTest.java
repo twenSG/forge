@@ -248,6 +248,7 @@ public class UiSmokeTest {
             return null;
         });
 
+        ui(() -> { FModel.getPreferences().setPref(forge.localinstance.properties.ForgePreferences.FPref.UI_CURRENT_AI_PROFILE, "Rival"); return null; });
         //the tournament
         ui(() -> { NewGameScreen.Tournament.open(); return null; });
         waitFor("tournament screen", 20, () -> Forge.getCurrentScreen() instanceof MetaTournamentScreen);
@@ -468,6 +469,7 @@ public class UiSmokeTest {
         while (FOverlay.getTopOverlay() != null) {
             press("Not Now");
         }
+        ui(() -> { FModel.getPreferences().setPref(forge.localinstance.properties.ForgePreferences.FPref.UI_CURRENT_AI_PROFILE, "Rival"); return null; });
         ui(() -> { NewGameScreen.Tournament.open(); return null; });
         Thread.sleep(2000);
         picture("restart-tournament");
@@ -481,6 +483,14 @@ public class UiSmokeTest {
         ui(() -> { Forge.openScreen(lobby); return null; });
         Thread.sleep(2000);
         picture("restart-decks");
+        System.out.println("TURN Rival: player " + forge.ai.rival.Lessons.getPlayerWins() + ", Rival " + forge.ai.rival.Lessons.getRivalWins() + ", " + forge.ai.rival.Lessons.describe(20));
+        ui(() -> { forge.screens.settings.SettingsScreen.show(true); return null; });
+        Thread.sleep(1500);
+        picture("restart-settings");
+        ui(() -> { forge.screens.tournament.RivalPage.show(); return null; });
+        Thread.sleep(1500);
+        picture("restart-rival");
+        press("OK");
     }
 
     //---- the AYN Thor: a controller and a second screen

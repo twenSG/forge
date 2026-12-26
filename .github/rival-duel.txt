@@ -1,5 +1,5 @@
-minutes=26
-seed=60
+minutes=30
+seed=70
 jobs=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]
-opts=-Dtempo=true,-Dlook=off,-Drival.parts=ctdg -Dtempo=true,-Dlook=on,-Drival.parts=ctdga -Dtempo=true,-Dlook=on,-Drival.parts=ctdg -Dtempo=true,-Dlook=off,-Drival.parts=g -Dtempo=true,-Dlook=on,-Drival.parts=ctdga -Dtempo=true,-Dlook=on,-Drival.parts=ctdg
-play=Rival Hardest off Legacy Modern Pauper
+opts=-Dtempo=true,-Dlearn=true,-Drival.parts=ctdga -Dtempo=true,-Dlearn=true,-Drival.parts=ctdpga -Dlearn=true,-Drival.parts=ctdga
+play=Rival Hardest on Legacy Modern Pauper

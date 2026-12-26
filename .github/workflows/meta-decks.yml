@@ -12,6 +12,8 @@ on:
     paths:
       - forge-gui/tools/metaDecks.py
       - forge-gui/res/lists/rival-cards.txt
+      - forge-gui/res/lists/ai-pilots.txt
+      - forge-gui/res/lists/more-combos.txt
       - .github/workflows/meta-decks.yml
 
 permissions:
@@ -30,6 +32,8 @@ jobs:
           sparse-checkout: |
             /forge-gui/tools/metaDecks.py
             /forge-gui/res/lists/rival-cards.txt
+            /forge-gui/res/lists/ai-pilots.txt
+            /forge-gui/res/lists/more-combos.txt
           sparse-checkout-cone-mode: false
 
       - name: Pack the decks

@@ -454,7 +454,7 @@ public final class FModel {
                 () -> forge.util.FileUtil.readFile(ForgeConstants.COMMANDER_BRACKET_COMBOS_FILE),
                 () -> forge.util.FileUtil.readFile(ForgeConstants.AI_COMMANDER_COMBOS_FILE));
         // the combos of the Vintage, Legacy and Modern metagame, as data (ai-combos.txt)
-        forge.ai.simulation.ComboCatalog.configure(() -> forge.util.FileUtil.readFile(ForgeConstants.AI_COMBOS_FILE));
+        forge.ai.simulation.ComboCatalog.configure(forge.deck.MetaDeckPack::getCombos);
         forge.ai.rival.DeckReader.configure(forge.deck.MetaDeckPack::getArchetypeCards);
         forge.ai.rival.Lessons.startWith(forge.deck.MetaDeckPack::getCardValues);
         forge.ai.rival.Lessons.keepIn(new File(ForgeConstants.USER_DIR, "rival.txt"));

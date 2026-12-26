@@ -1,0 +1,176 @@
+# How often the AI wins with a deck against other AIs: format|archetype|percent|games (.github/RivalDuel.java).
+Legacy|Aluren|45|56
+Legacy|Beanstalk Control|46|218
+Legacy|Blue Artifacts|37|224
+Legacy|Burn|89|44
+Legacy|Cephalid breakfast|31|68
+Legacy|Cradle Control|74|62
+Legacy|Death & Taxes|69|462
+Legacy|Dimir Fantasticar|2|40
+Legacy|Dimir Hogaak|69|3330
+Legacy|Dimir Ninjas|71|168
+Legacy|Dimir Reanimator|54|84
+Legacy|Dimir Tempo|57|42
+Legacy|Eldrazi|85|310
+Legacy|Esper Vial|84|58
+Legacy|Food Chain Goblins|62|72
+Legacy|Goblins|77|78
+Legacy|Izzet Delver|53|924
+Legacy|Loam Pox|52|274
+Legacy|Mono Black Death's Shadow|78|40
+Legacy|Mystic Forge Combo|42|1388
+Legacy|Mystic Forge Tron|45|84
+Legacy|Omni-Tell|51|78
+Legacy|Orzhov Energy|85|216
+Legacy|Post|40|158
+Legacy|Rea Show|62|150
+Legacy|Riddlesmith combo|13|482
+Legacy|Selesnya Energy|87|70
+Legacy|Sewer-Cam Combo|28|1018
+Legacy|Smallpox|67|72
+Legacy|Sneak and Show|53|58
+Legacy|Sultai Hogaak|44|846
+Legacy|TES|7|842
+Legacy|Temur Delver|33|42
+Legacy|The Epic Gamble|2|54
+Legacy|Tron|29|476
+Legacy|Wither Bloom|55|180
+Modern|Abzan Ritual|57|126
+Modern|Affinity|42|132
+Modern|Aggro Eldrazi|65|158
+Modern|Azorius Blink|62|130
+Modern|Boros Energy|67|42
+Modern|Burn|63|62
+Modern|Dimir Control|43|84
+Modern|Dimir Frog|54|2070
+Modern|Dimir Reanimator|55|224
+Modern|Domain Zoo|57|454
+Modern|Esper Blink|50|934
+Modern|Generic Murktide|33|54
+Modern|Generic Tron|64|2036
+Modern|Goryo Reanimator|11|142
+Modern|Grixis Wizards|41|76
+Modern|Gruul Titan|38|58
+Modern|Hammer Time|37|108
+Modern|Izzet Cutter|27|532
+Modern|Izzet Wizards|36|196
+Modern|Living End|61|1480
+Modern|Mill|61|64
+Modern|Mono Green Ouroboroid|45|40
+Modern|Mono Red Aggro|50|46
+Modern|Mono White Scam|78|54
+Modern|Omnath Control|51|140
+Modern|Omnath Ritual|60|188
+Modern|Orzhov Blink|46|344
+Modern|Prowess|30|1878
+Modern|Rakdos Generic Midrange|74|78
+Modern|Saheeli Combo|48|130
+Modern|Samwise|57|94
+Modern|Selesnya Ritual|76|74
+Modern|Simic Ritual|63|224
+Modern|Titan Shift|45|484
+Modern|Yawgmoth|47|286
+Pauper|Altar Tron|35|46
+Pauper|Aura Bogles|81|864
+Pauper|Azorius Control|35|60
+Pauper|Cycle Storm|10|114
+Pauper|Dimir Control|46|662
+Pauper|Dimir Faeries|45|3072
+Pauper|Dimir Terror|31|72
+Pauper|Esper Affinity|58|504
+Pauper|Esper Midrange|60|62
+Pauper|Golgari Garden|40|452
+Pauper|Gruul Ponza|59|162
+Pauper|Gruul Ramp|68|276
+Pauper|Izzet Control|44|204
+Pauper|Izzet Faeries|42|80
+Pauper|Jeskai Ephemerate|37|262
+Pauper|Jund Garden|48|60
+Pauper|Jund Graveyard|58|170
+Pauper|Mardu Midrange|50|222
+Pauper|Mono Black Garden|40|506
+Pauper|Mono Black Sacrifice|42|158
+Pauper|Mono Blue Faeries|50|70
+Pauper|Mono Blue Terror|38|2060
+Pauper|Mono Red Burn|60|176
+Pauper|Mono White Heroic|61|122
+Pauper|Orzhov Midrange|56|678
+Pauper|Red Rally|71|1396
+Pauper|Tron|49|700
+Pauper|Turbo Fog|26|356
+Pioneer|Abzan Greasefang|56|408
+Pioneer|Azorius Control|58|114
+Pioneer|Azorius Humans|59|130
+Pioneer|Azorius Momo|59|170
+Pioneer|Bant Auras|70|64
+Pioneer|Black Demons|68|888
+Pioneer|Boros Hammer Time|78|54
+Pioneer|Boros Land Destruction|38|58
+Pioneer|Dimir Anthropological Mission|21|66
+Pioneer|Dimir Ninjas|54|164
+Pioneer|Dimir Self Bounce|52|162
+Pioneer|Gruul Aggro|68|66
+Pioneer|Izzet Anthropological Mission|32|148
+Pioneer|Izzet Cauldron|31|506
+Pioneer|Izzet Creativity|38|344
+Pioneer|Izzet Lessons|13|806
+Pioneer|Izzet Prowess|31|48
+Pioneer|Izzet Spellementals|53|218
+Pioneer|Jeskai Lessons|38|224
+Pioneer|Jund Biotech|47|146
+Pioneer|Jund Sacrifice|47|526
+Pioneer|Mono Black Midrange|54|52
+Pioneer|Mono Green Devotion|74|80
+Pioneer|Mono Red Aggro|79|550
+Pioneer|Mono White Humans|82|66
+Pioneer|Orzhov Lunarch Veteran|62|48
+Pioneer|Phoenix|36|74
+Pioneer|Quintorius Combo|42|92
+Pioneer|Rakdos Midrange|75|52
+Pioneer|Rona Combo|69|42
+Pioneer|Selesnya Angels|74|120
+Pioneer|Selesnya Company|79|242
+Pioneer|Selesnya Elemental|62|80
+Pioneer|Simic Tempo|55|40
+Pioneer|Temur Lessons|17|190
+Standard|4 Color Control|39|780
+Standard|Azorius Control|36|176
+Standard|Azorius Momo|50|842
+Standard|Boros Aggro|45|62
+Standard|Boros Dwarves|80|94
+Standard|Dimir Control|50|58
+Standard|Dimir Looting|42|512
+Standard|Dimir Midrange|58|260
+Standard|Gruul Aggro|38|154
+Standard|Izzet Aggro|69|108
+Standard|Izzet Ashling's Command|68|78
+Standard|Izzet Looting|38|52
+Standard|Izzet Prowess|30|126
+Standard|Izzet Spellementals|47|408
+Standard|Jeskai Lessons|41|76
+Standard|Jund Sacrifice|46|788
+Standard|Lifegain|70|306
+Standard|Mono Green Landfall|59|580
+Standard|Mono Red Aggro|75|318
+Standard|Orzhov Aristocrats|44|90
+Standard|Rakdos Discard|55|40
+Standard|Reanimator|49|168
+Standard|Selesnya Landfall|59|120
+Standard|Selesnya Ouroboroid|59|300
+Standard|Temur Omniscience|31|68
+Vintage|Blue Control|54|50
+Vintage|Dimir Lurrus Control|59|254
+Vintage|Doomsday|14|308
+Vintage|Initiative|79|1332
+Vintage|Jeskai Lurrus|56|416
+Vintage|Jewel Shops|18|858
+Vintage|Lurrus Breach|39|304
+Vintage|Lurrus DRS|67|66
+Vintage|Lurrus PO|54|622
+Vintage|Lurrus Vault Key|40|40
+Vintage|PO|24|378
+Vintage|Raker Shops|46|1430
+Vintage|Scam|72|54
+Vintage|Sphere Shops|71|544
+Vintage|Stiflenought|71|126
+Vintage|Tinker|32|262

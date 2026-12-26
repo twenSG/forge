@@ -2,6 +2,7 @@ package forge.deck;
 
 import forge.ai.rival.DeckReader;
 import forge.ai.rival.Lessons;
+import forge.ai.simulation.ComboCatalog;
 import forge.deck.io.DeckSerializer;
 import forge.gui.GuiBase;
 import forge.gui.download.GuiDownloadZipService;
@@ -25,6 +26,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +43,9 @@ public final class MetaDeckPack {
     private static final String FILE_NAME = "meta-decks.zip";
     private static final String DOWNLOAD_URL = "https://github.com/twenSG/forge/raw/refs/heads/meta-decks/" + FILE_NAME;
     private static final String INDEX = "index.txt";
-    private static final String ARCHETYPES = "rival.txt", CARD_VALUES = "rival-cards.txt";
+    private static final String ARCHETYPES = "rival.txt", CARD_VALUES = "rival-cards.txt", PILOTS = "ai-pilots.txt", COMBOS = "more-combos.txt";
+    /** The AI plays a deck badly or well if it wins less or more of its games against other AIs, in percent. */
+    private static final int WEAK = 42, GOOD = 52;
     private static final String INDEX_HEADER = "updated ";
     public static final String DUEL_COMMANDER = "Duel Commander";
     private static final String[] FORMATS = {"Standard", "Pioneer", "Modern", "Pauper", "Legacy", "Vintage"};
@@ -175,6 +179,7 @@ public final class MetaDeckPack {
                 installed = true;
                 DeckReader.configure(MetaDeckPack::getArchetypeCards);
                 Lessons.startWith(MetaDeckPack::getCardValues);
+                ComboCatalog.configure(MetaDeckPack::getCombos);
             } catch (IOException | RuntimeException e) {
                 Logger.error(e, "Could not install the meta decks");
                 downloaded.delete();
@@ -198,8 +203,49 @@ public final class MetaDeckPack {
 
     /** How much cards hurt, for {@link forge.ai.rival.Lessons}: from the pack, or else what came with the app. */
     public static List<String> getCardValues() {
-        final List<String> result = readLines(CARD_VALUES);
-        return result.isEmpty() ? FileUtil.readFile(ForgeConstants.LISTS_DIR + CARD_VALUES) : result;
+        return readLinesOrDefault(CARD_VALUES);
+    }
+
+    /** The combos the AI knows: those of the original file, and more that come with the decks. */
+    public static List<String> getCombos() {
+        final List<String> result = new ArrayList<>(FileUtil.readFile(ForgeConstants.AI_COMBOS_FILE));
+        result.addAll(readLinesOrDefault(COMBOS));
+        return result;
+    }
+
+    private static List<String> readLinesOrDefault(final String name) {
+        final List<String> result = readLines(name);
+        return result.isEmpty() ? FileUtil.readFile(ForgeConstants.LISTS_DIR + name) : result;
+    }
+
+    private Map<String, Integer> pilots;
+
+    /** How many percent of its games the AI wins with the archetype, or -1 if it did not play enough of them. */
+    private synchronized int getAiWins(final String format, final Deck deck) {
+        if (pilots == null) {
+            pilots = new HashMap<>();
+            for (final String line : readLinesOrDefault(PILOTS)) {
+                final String[] parts = line.split("\\|");
+                try {
+                    if (parts.length == 4 && !line.startsWith("#")) {
+                        pilots.put(parts[0] + "|" + parts[1], Integer.parseInt(parts[2]));
+                    }
+                } catch (NumberFormatException e) {
+                    Logger.warn("Not a line of " + PILOTS + ": " + line);
+                }
+            }
+        }
+        return pilots.getOrDefault(format + "|" + getArchetype(deck), -1);
+    }
+
+    /** The deck with a note in its name if it is known how well the AI plays it: "01 Tron (5-0, AI: good)". */
+    Deck withAiNote(final String format, final Deck deck) {
+        final int wins = getAiWins(format, deck);
+        if (wins < 0 || !deck.getName().endsWith(")")) {
+            return deck;
+        }
+        final String note = Localizer.getInstance().getMessage(wins < WEAK ? "lblAiWeak" : wins < GOOD ? "lblAiOk" : "lblAiGood");
+        return new Deck(deck, deck.getName().substring(0, deck.getName().length() - 1) + ", " + note + ")");
     }
 
     private static List<String> readLines(final String entryName) {
@@ -371,7 +417,11 @@ public final class MetaDeckPack {
             if (deck == null) {
                 continue;
             }
-            final int unplayable = forAi ? deck.getUnplayableAICards().inMainDeck : 0;
+            int unplayable = 0;
+            if (forAi) {
+                final int wins = getAiWins(format, deck);
+                unplayable = deck.getUnplayableAICards().inMainDeck + (wins >= 0 && wins < WEAK ? 4 : 0);
+            }
             if (unplayable < fewest) {
                 fewest = unplayable;
                 best = deck;
