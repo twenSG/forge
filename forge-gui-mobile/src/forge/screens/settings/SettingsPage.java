@@ -219,6 +219,17 @@ public class SettingsPage extends TabPage<SettingsScreen> {
             Forge.getLocalizer().getMessage("cbpAiProfiles"),
             Forge.getLocalizer().getMessage("nlpAiProfiles"),
             AiProfileUtil.getProfilesArray()), 1);
+        lstSettings.addItem(new Setting(null, Forge.getLocalizer().getMessage("lblRival"), Forge.getLocalizer().getMessage("nlRival")) {
+            @Override
+            public void select() {
+                forge.screens.tournament.RivalPage.show();
+            }
+
+            @Override
+            public void drawPrefValue(Graphics g, FSkinFont font, FSkinColor color, float x, float y, float w, float h) {
+                g.drawText(forge.screens.tournament.RivalPage.getRecord(), font, color, x, y, w, h, false, Align.right, false);
+            }
+        }, 1);
         lstSettings.addItem(new BooleanSetting(FPref.UI_ANTE,
             Forge.getLocalizer().getMessage("cbAnte"),
             Forge.getLocalizer().getMessage("nlAnte")), 1);

@@ -19,6 +19,7 @@ jobs:
       minutes: ${{ steps.what.outputs.minutes }}
       seed: ${{ steps.what.outputs.seed }}
       play: ${{ steps.what.outputs.play }}
+      opts: ${{ steps.what.outputs.opts }}
     steps:
       - uses: actions/checkout@v7
       - id: what
@@ -67,11 +68,11 @@ jobs:
           OPENS="--add-opens java.desktop/java.beans=ALL-UNNAMED --add-opens java.desktop/javax.swing.border=ALL-UNNAMED --add-opens java.desktop/javax.swing.event=ALL-UNNAMED --add-opens java.desktop/sun.swing=ALL-UNNAMED --add-opens java.desktop/java.awt.image=ALL-UNNAMED --add-opens java.desktop/java.awt.color=ALL-UNNAMED --add-opens java.desktop/sun.awt.image=ALL-UNNAMED --add-opens java.desktop/javax.swing=ALL-UNNAMED --add-opens java.desktop/java.awt=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/java.text=ALL-UNNAMED --add-opens java.desktop/java.awt.font=ALL-UNNAMED --add-opens java.base/java.math=ALL-UNNAMED --add-opens java.base/java.util.concurrent=ALL-UNNAMED --add-opens java.base/java.net=ALL-UNNAMED"
           for i in 1 2 3; do
             mkdir -p "$RUNNER_TEMP/home$i"
-            timeout $(( (${{ needs.build.outputs.minutes }} + 12) * 60 )) xvfb-run -a java $OPENS -Duser.home="$RUNNER_TEMP/home$i" -Xmx3500m -Dio.netty.tryReflectionSetAccessible=true \
+            timeout $(( (${{ needs.build.outputs.minutes }} + 12) * 60 )) xvfb-run -a java $OPENS ${{ needs.build.outputs.opts }} -Duser.home="$RUNNER_TEMP/home$i" -Xmx3500m -Dio.netty.tryReflectionSetAccessible=true \
               -cp "../classes:../libs/*" RivalDuel $(( ${{ needs.build.outputs.seed }} * 10000 + ${{ matrix.n }} * 10 + i )) ${{ needs.build.outputs.minutes }} ${{ needs.build.outputs.play }} > "$RUNNER_TEMP/$i.log" 2>&1 &
           done
           wait
           for i in 1 2 3; do
-            grep -E "^(PAIR|LOG|COUNTS|TOTAL|ERROR)" "$RUNNER_TEMP/$i.log" || tail -60 "$RUNNER_TEMP/$i.log"
+            grep -E "^(PAIR|LOG|LESSONS|COUNTS|TOTAL|ERROR)" "$RUNNER_TEMP/$i.log" || tail -60 "$RUNNER_TEMP/$i.log"
             grep "^SUM" "$RUNNER_TEMP/$i.log" | tail -1
           done

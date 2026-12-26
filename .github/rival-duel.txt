@@ -1,4 +1,5 @@
-minutes=8
-seed=2
+minutes=10
+seed=3
 jobs=[1,2]
+opts=-Dlearn=true -Dfail=true
 play=Rival Hardest on Legacy Modern Pauper

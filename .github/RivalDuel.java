@@ -3,6 +3,8 @@ import java.util.*;
 import java.util.concurrent.*;
 
 import forge.GuiDesktop;
+import forge.ai.rival.Lessons;
+import forge.ai.rival.RivalLearning;
 import forge.ai.rival.RivalLog;
 import forge.deck.Deck;
 import forge.deck.MetaDeckPack;
@@ -19,6 +21,33 @@ import forge.util.MyRandom;
  * usage: RivalDuel [seed] [minutes] [profile] [other profile] [on|off: look ahead] [format...]
  */
 public class RivalDuel {
+    /** Damaged files must not stop anything. */
+    private static void checkLessons(final File file) throws Exception {
+        final Random random = new Random(5);
+        for (int i = 0; i < 300; i++) {
+            final StringBuilder text = new StringBuilder(i % 3 == 0 ? "" : "rival 1\n");
+            for (int j = 0; j < 40; j++) {
+                switch (random.nextInt(6)) {
+                    case 0: text.append("Brainstorm|3|-99999999|2|50\n"); break;
+                    case 1: text.append("Murktide Regent|9|2700|9|9\n"); break;
+                    case 2: text.append("|99999999999|x\n"); break;
+                    case 3: for (int k = random.nextInt(60); k > 0; k--) { text.append((char) random.nextInt(65536)); } break;
+                    case 4: text.append("Island|||\n|||||\n"); break;
+                    default: text.append("A|-5|NaN|1|1\nB|1|1|1|-1\n"); break;
+                }
+            }
+            java.nio.file.Files.write(file.toPath(), text.toString().getBytes("UTF-8"));
+            Lessons.keepIn(file);
+            for (final String s : Lessons.describe(50)) {
+                final int value = Integer.parseInt(s.substring(s.lastIndexOf(' ') + 1).replace("+", ""));
+                if (value < -8 || value > 15) { throw new AssertionError(s); }
+            }
+        }
+        Lessons.reset();
+        if (!Lessons.describe(5).isEmpty() || Lessons.getRivalWins() != 0) { throw new AssertionError("reset"); }
+        System.out.println("PAIR lessons file check passed");
+    }
+
     public static void main(final String[] args) throws Exception {
         final long seed = Long.parseLong(args[0]);
         final long end = System.currentTimeMillis() + Long.parseLong(args[1]) * 60000;
@@ -27,11 +56,17 @@ public class RivalDuel {
         final List<String> formats = Arrays.asList(args).subList(5, args.length);
         GuiBase.setInterface(new GuiDesktop());
         FModel.initialize(null, null);
+        final boolean fail = Boolean.getBoolean("fail"), learn = Boolean.getBoolean("learn");
+        final File lessons = File.createTempFile("rival", ".txt");
+        checkLessons(lessons);
+        Lessons.keepIn(learn ? lessons : null);
+        RivalLearning.fromAi = learn;
         final Random random = new Random(seed);
         MyRandom.setRandom(new Random(seed));
         final int[] lines = {0};
         final Map<String, Integer> counts = new TreeMap<>();
         RivalLog.to(s -> {
+            if (fail && random.nextInt(4) == 0) { throw new IllegalStateException("on purpose"); }
             counts.merge(s.substring(0, 7).trim(), 1, Integer::sum);
             if (lines[0]++ < 60) { System.out.println("LOG " + s); }
         });
@@ -53,6 +88,7 @@ public class RivalDuel {
                 final Match match = new Match(rules, players, "Duel");
                 final Game game = match.createGame();
                 game.setNoGUIUser();
+                RivalLearning.watch(game);
                 game.AI_FLAT_MONTE_CARLO = lookAhead;
                 game.AI_FLAT_MONTE_CARLO_LITE = lookAhead;
                 final long start = System.currentTimeMillis();
@@ -78,6 +114,7 @@ public class RivalDuel {
             System.out.println("SUM " + win + " " + loss + " " + none);
         }
         System.out.println("COUNTS " + counts);
+        if (learn) { System.out.println("LESSONS " + Lessons.describe(40)); }
         System.out.println("TOTAL " + win + " " + loss + " " + none);
         System.out.flush();
         Runtime.getRuntime().halt(0);

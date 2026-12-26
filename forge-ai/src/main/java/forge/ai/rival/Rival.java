@@ -1,5 +1,7 @@
 package forge.ai.rival;
 
+import java.util.function.Supplier;
+
 import forge.LobbyPlayer;
 import forge.ai.ComputerUtilCard;
 import forge.ai.LobbyPlayerAi;
@@ -12,7 +14,9 @@ import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 import forge.game.spellability.SpellAbilityStackInstance;
 import forge.game.zone.ZoneType;
-import forge.util.MyRandom;
+import forge.util.AITimeoutTracker;
+
+import org.tinylog.Logger;
 
 /**
  * The AI "Rival": plays like the profile it is based on (see res/ai/Rival.ai), but knows how much a card matters to the
@@ -25,20 +29,45 @@ public final class Rival {
     public static final String PROFILE = "Rival";
 
     /** Of 100. Spells above it get countered. */
-    private static final int COUNTER_FROM = 36;
-    private static final int COUNTER_FROM_FOR_A_CARD = 46; //Force of Will: costs two cards
-    private static final int COUNTER_FROM_SOFT = 28; //Daze, Spell Pierce: worse with every turn
+    private static final int COUNTER_FROM = Integer.getInteger("rival.from", 42);
+    private static final int COUNTER_FROM_FOR_A_CARD = COUNTER_FROM + 8; //Force of Will: costs two cards
+    private static final int COUNTER_FROM_SOFT = COUNTER_FROM - 8; //Daze, Spell Pierce: worse with every turn
     private static final int AVERAGE = 50;
+    /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
+    private static final int MAX_FAILURES = 3;
+
+    private static volatile int failures;
 
     private Rival() {
     }
 
     public static boolean plays(final Player ai) {
-        if (ai == null) {
+        if (ai == null || failures >= MAX_FAILURES) {
             return false;
         }
         final LobbyPlayer lobby = ai.getLobbyPlayer();
         return lobby instanceof LobbyPlayerAi && PROFILE.equals(((LobbyPlayerAi) lobby).getAiProfile());
+    }
+
+    /** Nothing in Rival may stop a game: if something fails, the original AI decides. */
+    static <T> T guard(final Supplier<T> question, final T otherwise) {
+        try {
+            return question.get();
+        } catch (final AITimeoutTracker.Expired e) {
+            throw e; //the way a look ahead ends that takes too long
+        } catch (final RuntimeException | LinkageError e) {
+            failed(e);
+            return otherwise;
+        }
+    }
+
+    static void failed(final Throwable e) {
+        failures++;
+        Logger.error(e, "Rival failed (" + failures + "), the original AI decides");
+    }
+
+    static boolean isOff() {
+        return failures >= MAX_FAILURES;
     }
 
     /** How much the card matters to the deck of its owner, 0 to 100. */
@@ -51,7 +80,7 @@ public final class Rival {
             //a card that only draws cards is never what a deck is about, however typical it is
             result += reading.confidence * (weight - AVERAGE) / (role <= 15 ? 500 : 200);
         }
-        return Math.max(0, Math.min(100, result));
+        return Math.max(0, Math.min(100, result + Lessons.get(DeckReader.name(c))));
     }
 
     /** What the card does, without knowing the deck. */
@@ -118,6 +147,10 @@ public final class Rival {
         if (!plays(ai) || target == null || target.getHostCard() == null) {
             return null;
         }
+        return guard(() -> counters(ai, counter, target), null);
+    }
+
+    private static Boolean counters(final Player ai, final SpellAbility counter, final SpellAbility target) {
         final Card spell = target.getHostCard();
         int value = importance(ai, spell);
         if (hurts(ai, target)) {
@@ -140,7 +173,7 @@ public final class Rival {
             }
         }
         from -= Math.min(15, 6 * more);
-        final boolean result = value + MyRandom.getRandom().nextInt(9) - 4 >= from;
+        final boolean result = value >= from;
         RivalLog.counter(ai, spell, value, from, result);
         return result;
     }
@@ -163,14 +196,15 @@ public final class Rival {
         if (!plays(ai) || c.getController() == null || !c.getController().isOpponentOf(ai) || c.isLand()) {
             return 0;
         }
-        return 3 * (importance(ai, c) - AVERAGE);
+        return guard(() -> 3 * (importance(ai, c) - AVERAGE), 0);
     }
 
     /** The card that the opponent has to discard, or null for the original choice. */
     public static Card discard(final Player ai, final CardCollectionView choices) {
-        if (!plays(ai)) {
-            return null;
-        }
+        return plays(ai) ? guard(() -> discards(ai, choices), null) : null;
+    }
+
+    private static Card discards(final Player ai, final CardCollectionView choices) {
         Card best = null;
         int most = -1;
         for (final Card c : choices) {
@@ -188,9 +222,10 @@ public final class Rival {
 
     /** For the position at the end of a look ahead: the important cards that the opponents have in play. */
     public static int term(final Player ai) {
-        if (!plays(ai)) {
-            return 0;
-        }
+        return plays(ai) ? guard(() -> -threat(ai), 0) : 0;
+    }
+
+    private static int threat(final Player ai) {
         int threat = 0;
         for (final Player opponent : ai.getOpponents()) {
             for (final Card c : opponent.getCardsIn(ZoneType.Battlefield)) {
@@ -205,6 +240,6 @@ public final class Rival {
                 threat += Math.max(0, importance(ai, c) - AVERAGE);
             }
         }
-        return -Math.min(200, 2 * threat);
+        return Math.min(200, 2 * threat);
     }
 }

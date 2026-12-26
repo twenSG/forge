@@ -23,6 +23,12 @@ public final class RivalLog {
         }
     }
 
+    static void learned(final Iterable<String> cards) {
+        if (out != null) {
+            out.accept("LEARNED " + cards);
+        }
+    }
+
     static void discard(final Player ai, final Card best, final CardCollectionView choices) {
         if (out != null && !ai.getGame().isSimulationCopy()) {
             out.accept("DISCARD " + best.getName() + " of " + choices);

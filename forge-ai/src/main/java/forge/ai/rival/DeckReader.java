@@ -15,6 +15,8 @@ import forge.game.player.Player;
 import forge.game.spellability.SpellAbilityStackInstance;
 import forge.game.zone.ZoneType;
 
+import org.tinylog.Logger;
+
 /**
  * Recognizes the deck of a player from the cards that everyone has seen. It never looks at a hidden card or at the deck list.
  * The known decks are the archetypes of recent tournaments ("rival.txt" of the meta deck pack, made by metaDecks.py):
@@ -94,16 +96,24 @@ public final class DeckReader {
                 if (parts.length != 3) {
                     continue;
                 }
-                if (line.startsWith("=")) {
-                    current = new Archetype(parts[0].substring(1), parts[1], Integer.parseInt(parts[2]));
-                    result.add(current);
-                } else if (current != null) {
-                    current.cards.put(parts[0], new int[] {Integer.parseInt(parts[1]), Integer.parseInt(parts[2])});
+                try {
+                    if (line.startsWith("=")) {
+                        current = new Archetype(parts[0].substring(1), parts[1], Math.max(1, Integer.parseInt(parts[2])));
+                        result.add(current);
+                    } else if (current != null) {
+                        current.cards.put(parts[0], new int[] {percent(parts[1]), percent(parts[2])});
+                    }
+                } catch (NumberFormatException e) {
+                    Logger.warn("Not a line of the archetypes: " + line);
                 }
             }
             archetypes = result;
         }
         return archetypes;
+    }
+
+    private static int percent(final String text) {
+        return Math.max(0, Math.min(100, Integer.parseInt(text)));
     }
 
     /** The name in deck lists: that of the front side. */
