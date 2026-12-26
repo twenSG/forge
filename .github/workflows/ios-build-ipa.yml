@@ -55,6 +55,9 @@ jobs:
           fi
           git log -1 --format='newest change of the original: %h %cs %s' FETCH_HEAD
 
+      - name: Regular expressions for the iPhone
+        run: python3 .github/ios/regex.py
+
       - name: Add the meta decks
         run: |
           curl -fsSL --retry 3 -o forge-gui/res/lists/meta-decks.zip \

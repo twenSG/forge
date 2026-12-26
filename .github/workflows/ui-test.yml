@@ -16,6 +16,7 @@ on:
       - 'forge-gui/src/main/java/forge/deck/**'
       - 'forge-gui/src/main/java/forge/gamemodes/tournament/**'
       - '.github/UiSmokeTest.java'
+      - '.github/ios/**'
       - '.github/workflows/ui-test.yml'
 
 jobs:
@@ -34,6 +35,7 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 imagemagick
       - name: Build
         run: |
+          python3 .github/ios/regex.py # as in the build for the iPhone
           mvn -B -ntp -q compile dependency:build-classpath -pl forge-gui-mobile-dev -am -Dmdep.outputFile="$RUNNER_TEMP/cp"
           cd forge-gui-mobile-dev
           mkdir "$RUNNER_TEMP/classes"
