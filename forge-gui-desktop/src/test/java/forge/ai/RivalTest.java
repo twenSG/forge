@@ -317,6 +317,9 @@ public class RivalTest extends AITest {
 
     @Test
     public void forceOfWillMayHitACheapCardThatMatters() {
+        if (forge.deck.MetaDeckPack.getArchetypeCards().isEmpty()) {
+            throw new org.testng.SkipException("needs meta-decks.zip");
+        }
         final Card force = hand("Force of Will");
         hand("Ponder");
         for (final String shown : new String[] {"Amulet of Vigor", "Primeval Titan", "Spelunking", "Scapeshift"}) {

@@ -17,5 +17,6 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+      - run: curl -fsSL --retry 5 -o forge-gui/res/lists/meta-decks.zip "https://github.com/${{ github.repository }}/raw/refs/heads/meta-decks/meta-decks.zip"
       - name: Test
         run: xvfb-run -a mvn -B -ntp test -pl forge-gui-desktop -am -Dtest=RivalTest -Dsurefire.failIfNoSpecifiedTests=false
