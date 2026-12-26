@@ -102,6 +102,7 @@ public class QuestDataIO {
                 QuestDataIO.class.getPackage().getName()+".*",
                 "forge.gamemodes.quest.data.*"
         });
+        xStream.registerConverter(new forge.util.EnumSaveConverter());
         xStream.registerConverter(new ItemPoolToXml());
         xStream.registerConverter(new DeckToXml());
         xStream.registerConverter(new DraftTournamentToXml());

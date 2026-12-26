@@ -40,6 +40,9 @@ public class UiSmokeTest {
 
     public static void main(final String[] args) throws Exception {
         dir = new File(args[0]);
+        if (Boolean.getBoolean("restart")) {
+            System.setProperty("java.specification.version", "0.9"); //as on the iPhone, for XStream
+        }
         dir.mkdirs();
         final Thread t = new Thread(() -> {
             int code = 0;
@@ -472,6 +475,49 @@ public class UiSmokeTest {
     }
 
     /** The second start, with what the first one saved. */
+    /** Saves of gauntlets as the iPhone wrote them, which it could not load. */
+    private static void gauntlets() throws Exception {
+        final forge.gamemodes.gauntlet.GauntletData data = new forge.gamemodes.gauntlet.GauntletData();
+        data.setName("Quick_1");
+        final List<Deck> decks = new java.util.ArrayList<>();
+        for (int i = 0; i < 4; i++) { decks.add(forge.deck.MetaDeckPack.get().getRandomDeck("Modern", true)); }
+        data.setDecks(decks);
+        data.setUserDeck(decks.get(0));
+        data.setEventNames(new java.util.ArrayList<>(List.of("a", "b", "c", "d")));
+
+        final com.thoughtworks.xstream.XStream old = new com.thoughtworks.xstream.XStream();
+        old.setMode(com.thoughtworks.xstream.XStream.NO_REFERENCES);
+        old.omitField(Deck.class, "unplayableAI");
+        final java.lang.reflect.Constructor<?> cards = Class.forName("forge.gamemodes.gauntlet.GauntletIO$DeckSectionToXml").getDeclaredConstructor();
+        cards.setAccessible(true);
+        old.registerConverter((com.thoughtworks.xstream.converters.Converter) cards.newInstance());
+        final String xml = old.toXML(data);
+        System.out.println("TURN old save: " + xml.substring(0, Math.min(xml.length(), 1800)).replaceAll("\\s+", " "));
+        if (!xml.contains("Lambda") || !xml.contains("<ordinal>")) { throw new AssertionError("Not like the saves of the iPhone"); }
+        final File file = forge.gamemodes.gauntlet.GauntletIO.getGauntletFile("Quick_1");
+        file.getParentFile().mkdirs();
+        try (java.io.OutputStream out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(file.toPath()))) { out.write(xml.getBytes("UTF-8")); }
+
+        for (int i = 0; i < 2; i++) { //the old file, then the same one saved again
+            final forge.gamemodes.gauntlet.GauntletData loaded = forge.gamemodes.gauntlet.GauntletIO.loadGauntlet(file);
+            if (loaded == null || loaded.getDecks().size() != 4) { throw new AssertionError("Gauntlet not loaded, time " + i); }
+            for (int d = 0; d < 4; d++) {
+                for (final forge.deck.DeckSection s : forge.deck.DeckSection.values()) {
+                    final Object a = decks.get(d).get(s), b = loaded.getDecks().get(d).get(s);
+                    if (a == null ? b != null : !a.equals(b)) { throw new AssertionError("Deck " + d + " " + s + ": " + a + " / " + b); }
+                }
+            }
+            forge.gamemodes.gauntlet.GauntletIO.saveGauntlet(loaded);
+        }
+        final String now = new String(new java.util.zip.GZIPInputStream(Files.newInputStream(file.toPath())).readAllBytes(), "UTF-8");
+        System.out.println("TURN new save: " + now.substring(0, Math.min(now.length(), 900)).replaceAll("\\s+", " "));
+        if (now.contains("Lambda")) { throw new AssertionError("Still saved with a lambda"); }
+        ui(() -> { Forge.openScreen(new forge.screens.gauntlet.LoadGauntletScreen()); return null; });
+        Thread.sleep(2500);
+        picture("restart-gauntlets");
+        if (ui(() -> FOverlay.getTopOverlay() != null)) { throw new AssertionError("A message is open"); }
+    }
+
     private static void restart() throws Exception {
         waitFor("home screen", 420, () -> Forge.getCurrentScreen() instanceof HomeScreen || Forge.getCurrentScreen() instanceof forge.screens.LaunchScreen);
         Thread.sleep(3000);
@@ -500,6 +546,7 @@ public class UiSmokeTest {
         Thread.sleep(1500);
         picture("restart-rival");
         press("OK");
+        gauntlets();
     }
 
     //---- the AYN Thor: a controller and a second screen

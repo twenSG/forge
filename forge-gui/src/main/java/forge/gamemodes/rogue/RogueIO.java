@@ -105,6 +105,7 @@ public class RogueIO {
                 String.class.getPackage().getName() + ".*"
         });
         xStream.registerConverter(new DeckSectionToXml());
+        xStream.registerConverter(new forge.util.EnumSaveConverter());
         xStream.autodetectAnnotations(true);
 
         return xStream;
