@@ -46,7 +46,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbm");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbms");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -500,9 +500,32 @@ public final class Rival {
         return counters >= 3 && cheap >= 7 && mana <= 2.6 * spells;
     }
 
-    /** The setting for {@link DeckPlan}. */
+    /**
+     * The setting for {@link DeckPlan}. The original AI takes each deck with three counterspells or many instants for a
+     * control deck, also one that is mostly creatures (Maverick, Merfolk, Energy): that one attacks.
+     */
     public static String deckPlan(final Player ai, final String setting) {
-        return "auto".equals(setting) && isTempo(ai) && DeckPlan.forSetting(setting, ai).archetype == DeckPlan.Archetype.CONTROL ? "aggro" : setting;
+        if (!"auto".equals(setting) || !PARTS.contains("a") || !plays(ai)) {
+            return setting;
+        }
+        return guard(() -> {
+            if (DeckPlan.forSetting(setting, ai).archetype != DeckPlan.Archetype.CONTROL) {
+                return setting;
+            }
+            return hasTempoDeck(ai) ? "aggro" : PARTS.contains("s") ? creatureDeck(ai, setting) : setting;
+        }, setting);
+    }
+
+    private static String creatureDeck(final Player ai, final String setting) {
+        int spells = 0, creatures = 0, mana = 0;
+        for (final Card c : ai.getAllCards()) {
+            if (!c.isLand() && !c.isToken() && !c.isImmutable() && !c.isInZone(ZoneType.Sideboard)) {
+                spells++;
+                creatures += c.isCreature() ? 1 : 0;
+                mana += Math.min(6, c.getCMC());
+            }
+        }
+        return 2 * creatures < spells ? setting : mana <= 2.4 * spells ? "aggro" : "midrange";
     }
 
     /** The creatures of an opponent win in about two attacks, or its side is much better. */

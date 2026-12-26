@@ -136,8 +136,9 @@ public class RivalDuel {
                 }
                 if (side == 0) {
                     for (final forge.game.player.Player p : game.getRegisteredPlayers()) {
+                        if (!forge.ai.rival.Rival.plays(p)) { continue; }
                         System.out.println("LOG PLAN " + format + " " + MetaDeckPack.getArchetype(p.getName().equals("A") ? a : b) + " = "
-                                + forge.ai.simulation.DeckPlan.forSetting("auto", p).archetype + (forge.ai.rival.Rival.isTempo(p) ? " tempo" : ""));
+                                + forge.ai.simulation.DeckPlan.forSetting("auto", p).archetype + " > " + forge.ai.simulation.DeckPlan.forSetting(forge.ai.rival.Rival.deckPlan(p, "auto"), p).archetype + (forge.ai.rival.Rival.isTempo(p) ? " tempo" : ""));
                     }
                 }
                 if (result.equals("win")) { win++; } else if (result.equals("loss")) { loss++; } else { none++; }
