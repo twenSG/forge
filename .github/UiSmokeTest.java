@@ -44,6 +44,7 @@ public class UiSmokeTest {
         final Thread t = new Thread(() -> {
             int code = 0;
             try {
+                saver();
                 if (Boolean.getBoolean("thor")) {
                     thor();
                 } else if (Boolean.getBoolean("restart")) {
@@ -64,6 +65,32 @@ public class UiSmokeTest {
         t.setDaemon(true);
         t.start();
         forge.app.Main.main(java.util.Arrays.copyOfRange(args, 1, args.length));
+    }
+
+    /** As on the iPhone: 10 frames a second while nothing moves, plus those that something asks for. */
+    private static void saver() throws Exception {
+        while (Gdx.app == null || Gdx.graphics == null || Gdx.gl == null) {
+            Thread.sleep(50);
+        }
+        ui(() -> {
+            forge.RenderSaver.enable(idle -> Gdx.graphics.setContinuousRendering(!idle));
+            return null;
+        });
+        final Thread pulse = new Thread(() -> {
+            while (true) {
+                try { Thread.sleep(100); } catch (InterruptedException e) { return; }
+                if (forge.RenderSaver.isIdle()) { Gdx.graphics.requestRendering(); }
+            }
+        });
+        pulse.setDaemon(true);
+        pulse.start();
+    }
+
+    private static void measure(final String what) throws Exception {
+        Thread.sleep(2500);
+        final long before = Gdx.graphics.getFrameId();
+        Thread.sleep(4000);
+        System.out.println("FRAMES " + what + ": " + (Gdx.graphics.getFrameId() - before) / 4 + " per second, resting " + forge.RenderSaver.isIdle());
     }
 
     private interface Step { Object run() throws Exception; }
@@ -228,6 +255,7 @@ public class UiSmokeTest {
             waitFor("match", 120, () -> Forge.getCurrentScreen() instanceof MatchScreen && MatchController.instance.getGameView() != null
                     && MatchController.instance.getGameController() != null);
             Thread.sleep(6000);
+            measure("match " + round);
             picture("match-" + round);
             while (ui(() -> FOverlay.getTopOverlay() != null)) {
                 press("OK"); //cards that the AI cannot play well
@@ -492,6 +520,7 @@ public class UiSmokeTest {
             FModel.getDecks().getConstructed().add(deck);
             return null;
         });
+        measure("home");
         pad(ControllerSupport.Button.DOWN);
         picture("pad-home");
         pad(ControllerSupport.Button.DOWN, ControllerSupport.Button.DOWN, ControllerSupport.Button.RIGHT, ControllerSupport.Button.UP);
@@ -528,7 +557,9 @@ public class UiSmokeTest {
         System.out.println("BUTTONS " + button());
         pad(ControllerSupport.Button.X); //keep
         Thread.sleep(4000);
+        measure("hand");
         play("one", 1);
+        measure("match");
         pad(ControllerSupport.Button.SELECT);
         picture("pad-help");
         pad(ControllerSupport.Button.B);

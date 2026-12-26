@@ -18,6 +18,7 @@ import org.tinylog.Logger;
 import forge.DualScreen;
 import forge.Forge;
 import forge.Graphics;
+import forge.RenderSaver;
 import forge.assets.FSkinFont;
 import forge.card.CardZoom;
 import forge.game.zone.ZoneType;
@@ -250,6 +251,7 @@ public final class ControllerSupport {
 
     public static void run(final Button button, final boolean down) {
         try {
+            RenderSaver.wake();
             Gdx.graphics.requestRendering();
             if (!down) {
                 if (button == held) {

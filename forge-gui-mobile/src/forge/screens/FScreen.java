@@ -9,6 +9,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 
 import forge.Forge;
+import forge.RenderSaver;
 import forge.Graphics;
 import forge.assets.FImage;
 import forge.assets.FSkinColor;
@@ -65,6 +66,10 @@ public abstract class FScreen extends FContainer {
     }
 
     public void onActivate() {
+        if (RenderSaver.isEnabled()) {
+            RenderSaver.wake();
+            return;
+        }
         Forge.startContinuousRendering();
     }
 

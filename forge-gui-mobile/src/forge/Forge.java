@@ -1033,6 +1033,8 @@ public class Forge implements ApplicationListener {
         // prevent render if isDisposed
         if (isDisposed)
             return;
+        RenderSaver.frame(continuousRenderingCount > 0 || isMobileAdventureMode || currentScreen == null
+                || transitionScreen != null || closingScreen != null || needsUpdate);
         ScreenUtil.getInstance().onRenderFrame();
         if (showFPS)
             FrameRate.getInstance().update(ImageCache.getInstance().counter, getAssets().manager().getMemoryInMegabytes());
@@ -1495,6 +1497,7 @@ public class Forge implements ApplicationListener {
         public boolean touchDown(int x, int y, int pointer, int button) {
             lastInputWasController = false;
             ControllerSupport.hideCursor();
+            RenderSaver.wake();
             if (transitionScreen != null) {
                 boolean isFDialog = FOverlay.getTopOverlay() != null && FOverlay.getTopOverlay() instanceof FDialog;
                 if (!isFDialog)

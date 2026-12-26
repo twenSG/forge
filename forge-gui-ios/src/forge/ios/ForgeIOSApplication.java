@@ -18,6 +18,8 @@ import com.badlogic.gdx.backends.iosrobovm.IOSInput;
 import com.badlogic.gdx.backends.iosrobovm.IOSScreenBounds;
 import com.badlogic.gdx.backends.iosrobovm.IOSUIViewController;
 
+import forge.RenderSaver;
+
 /** libGDX application that lives in a window scene and draws on a {@link PlayArea} instead of the whole window. */
 final class ForgeIOSApplication extends IOSApplication {
     /** Points per inch on iPhone Duo: 460 ppi at 3x outside, 430 ppi at 2.8x inside. */
@@ -34,8 +36,13 @@ final class ForgeIOSApplication extends IOSApplication {
      */
     private double scale;
 
+    private static final int IDLE_FRAMES = 10;
+    private final IOSApplicationConfiguration gameConfig;
+    private IOSInput gameInput;
+
     ForgeIOSApplication(ApplicationListener listener, IOSApplicationConfiguration config) {
         super(listener, config);
+        gameConfig = config;
     }
 
     static UIWindow getWindow() {
@@ -96,7 +103,26 @@ final class ForgeIOSApplication extends IOSApplication {
         scale = UIScreen.getMainScreen().getNativeScale();
         getUIWindow().setHidden(true);
         window.makeKeyAndVisible();
-        return super.createInput();
+        gameInput = super.createInput();
+        return gameInput;
+    }
+
+    /** Draws less while nothing moves. The loop is not paused: only its speed changes, and that on the main thread. */
+    @Override
+    protected IOSGraphics createGraphics() {
+        final IOSGraphics graphics = new IOSGraphics(this, gameConfig, gameInput, gameConfig.useGL30) {
+            @Override
+            public void requestRendering() {
+                super.requestRendering();
+                RenderSaver.wake();
+            }
+        };
+        RenderSaver.enable(idle -> {
+            if (getUIViewController() instanceof GLKViewController view) {
+                view.setPreferredFramesPerSecond(idle ? IDLE_FRAMES : gameConfig.preferredFramesPerSecond);
+            }
+        });
+        return graphics;
     }
 
     @Override
