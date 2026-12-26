@@ -205,6 +205,7 @@ public class HostedMatch {
         // ...and a phone gets the lite settings (attack search, cheap lookahead) instead of the bare profile values.
         game.AI_FLAT_MONTE_CARLO_LITE = forge.gui.GuiBase.isMobile();
         forge.ai.rival.RivalLearning.watch(game);
+        MyResults.watch(game);
 
         StaticData.instance().setSourceImageForClone(FModel.getPreferences().getPrefBoolean(FPref.UI_CLONE_MODE_SOURCE));
 

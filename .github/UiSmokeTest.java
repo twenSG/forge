@@ -592,6 +592,15 @@ public class UiSmokeTest {
         ui(() -> { forge.screens.tournament.RivalPage.show(); return null; });
         Thread.sleep(1500);
         picture("restart-rival");
+        final java.nio.file.Path results = java.nio.file.Paths.get(forge.localinstance.properties.ForgeConstants.USER_DIR, "results.txt");
+        System.out.println("TURN results " + (Files.exists(results) ? Files.readAllLines(results) : "none"));
+        final List<String> made = new java.util.ArrayList<>(List.of("damaged", "a|b", "2026-12-26|Izzet Delver|Dimir Tempo|W|9", "2026-12-26|Izzet Delver|Dimir Tempo|L|12"));
+        for (int i = 0; i < 9; i++) { made.add("2026-12-26|Azorius Control|Deck " + i + "|" + (i % 3 == 0 ? "L" : "W") + "|14"); }
+        Files.write(results, made);
+        press("My results");
+        picture("restart-results");
+        final List<forge.gamemodes.match.MyResults.Score> own = forge.gamemodes.match.MyResults.read(true);
+        if (own.size() != 2 || !own.get(0).toString().equals("Azorius Control: 6 - 3") || !own.get(1).toString().equals("Izzet Delver: 1 - 1")) { throw new AssertionError("Results: " + own); }
         press("OK");
         gauntlets();
     }
