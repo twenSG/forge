@@ -42,19 +42,25 @@ python3 "$here/gamepad.py" 1 >&3
 pad() { python3 "$here/gamepad.py" "$@" | tail -n +2 >&3; sleep "$wait"; }
 sleep 2; cat uinput.log; adb shell dumpsys input | grep -A3 "Thor Test" | head -5
 
+# the second screen, as a window over the first one
+adb shell settings put global overlay_display_devices 1240x1080/420
+
 adb logcat -c
 adb shell am start -W -n $package/forge.app.Launcher
-sleep 20; picture start; alive "at the start"
-for i in $(seq 30); do sleep 10; alive "while it loads"; [ $((i % 6)) = 0 ] && picture "loading-$i"; done
+sleep 20; alive "at the start"
+for i in $(seq 20); do sleep 6; alive "while it loads"; done
 picture loaded
+adb logcat -d | grep ForgeSecondScreen
 wait=2
 pad DOWN; picture cursor
-pad DOWN DOWN; picture cursor-moved
-pad A; picture pressed; alive "after a button"
+pad A; sleep 15; picture home; alive "after the start of the classic mode"
+pad DOWN; picture home-cursor
+pad RIGHT; picture home-right
+pad UP; pad A; sleep 3; picture chosen
+pad X; sleep 45; picture started; alive "in a match"
 pad SELECT; picture help
-pad X; picture help-closed
 alive "at the end"
-adb logcat -d > "$shots/logcat.txt"
+adb logcat -d | grep -E "ForgeSecondScreen|EGL_|eglMakeCurrent" | tail -10
 # not the same picture everywhere
 [ "$(md5sum "$shots"/*.png | cut -d' ' -f1 | sort -u | wc -l)" -ge 4 ] || fail "nothing happens on the screen"
 echo "ANDROID TEST PASSED"

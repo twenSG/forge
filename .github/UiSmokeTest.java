@@ -483,7 +483,9 @@ public class UiSmokeTest {
             deck.getMain().add("Goblin Guide", 4);
             deck.getMain().add("Monastery Swiftspear", 4);
             deck.getMain().add("Lightning Bolt", 4);
-            deck.getMain().add("Raging Goblin", 24);
+            for (final String name : new String[] {"Raging Goblin", "Mogg Fanatic", "Goblin Piker", "Goblin Arsonist", "Goblin Bushwhacker", "Legion Loyalist"}) {
+                deck.getMain().add(name, 4);
+            }
             FModel.getDecks().getConstructed().add(deck);
             return null;
         });

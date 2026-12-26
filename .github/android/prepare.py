@@ -31,6 +31,8 @@ edit('forge-gui-android/src/main/AndroidManifest.xml',
      (r'com\.mydomain\.publicfileprovider', f'{PACKAGE}.files'))
 edit('forge-gui-android/src/forge/app/Main.java',
      (r'com\.mydomain\.publicfileprovider', f'{PACKAGE}.files'),
+     # landscape, unless the player changes it in the settings
+     (r'isTablet = \(context\.getResources', 'isTablet = true || (context.getResources'),
      (r'RES_PKG_FALLBACK = "forge\.app"', f'RES_PKG_FALLBACK = "{PACKAGE}"'))
 edit('forge-gui-android/res/values/strings.xml', (r'<string name="app_name">Forge</string>', '<string name="app_name">Forge Thor</string>'))
 # the original project has a secret key; this one uses the debug key of the signer, which is the same in each build

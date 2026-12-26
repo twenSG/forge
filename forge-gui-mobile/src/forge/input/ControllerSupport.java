@@ -91,7 +91,7 @@ public final class ControllerSupport {
     }
 
     public static boolean isEnabled() {
-        return !Forge.isMobileAdventureMode && !GuiBase.isIOS() && Forge.getCurrentScreen() != null;
+        return !Forge.isMobileAdventureMode && !GuiBase.isIOS();
     }
 
     public static boolean isActive() {
@@ -318,6 +318,11 @@ public final class ControllerSupport {
         }
     }
 
+    /** The current screen, or the first one with the choice of the mode, which is no real screen. */
+    private static FContainer getScreen() {
+        return Forge.getCurrentScreen() != null ? Forge.getCurrentScreen() : Forge.getSplashScreen();
+    }
+
     private static MatchScreen getMatch() {
         return Forge.getCurrentScreen() instanceof MatchScreen match ? match : null;
     }
@@ -339,7 +344,7 @@ public final class ControllerSupport {
         } else if (getMatch() != null) {
             getMatch().getActivePrompt().getBtnOk().trigger();
         } else {
-            Forge.getCurrentScreen().keyDown(Keys.ENTER);
+            getScreen().keyDown(Keys.ENTER);
         }
     }
 
@@ -357,7 +362,7 @@ public final class ControllerSupport {
                 button.trigger();
             }
         } else {
-            Forge.getCurrentScreen().keyDown(Keys.ESCAPE);
+            getScreen().keyDown(Keys.ESCAPE);
         }
     }
 
@@ -398,14 +403,16 @@ public final class ControllerSupport {
     }
 
     private static FMenuBar getMenuBar() {
-        return Forge.getCurrentScreen().getHeader() instanceof FMenuBar bar ? bar : null;
+        return getScreen() instanceof FScreen screen && screen.getHeader() instanceof FMenuBar bar ? bar : null;
     }
 
     private static void openMenu() {
         if (getTopOverlay() != null || closeMenus()) {
             return;
         }
-        final FScreen screen = Forge.getCurrentScreen();
+        if (!(getScreen() instanceof FScreen screen)) {
+            return;
+        }
         final FMenuBar bar = getMenuBar();
         if (bar != null) {
             for (final FDisplayObject child : bar.getChildren()) {
@@ -490,7 +497,7 @@ public final class ControllerSupport {
                 }
             }
         }
-        Forge.getCurrentScreen().buildTouchListeners(x, y, listeners);
+        getScreen().buildTouchListeners(x, y, listeners);
         return listeners;
     }
 
@@ -543,7 +550,7 @@ public final class ControllerSupport {
 
     private static FContainer getContainer() {
         final FOverlay overlay = getTopOverlay();
-        return overlay != null ? overlay : Forge.getCurrentScreen();
+        return overlay != null ? overlay : getScreen();
     }
 
     private static boolean isSingleChoice(final Target target) {

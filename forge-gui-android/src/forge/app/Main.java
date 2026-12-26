@@ -262,6 +262,7 @@ public class Main extends AndroidApplication {
         os.setRawDescription(getAndroidOSName());
 
         initForge(Gadapter, new HWInfo(device, os, getChipset), permissiongranted, isTabletDevice(getContext()));
+        SecondScreen.start(this);
     }
 
     private void crossfade(View contentView, View previousView) {
