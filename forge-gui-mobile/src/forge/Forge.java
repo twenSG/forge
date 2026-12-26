@@ -718,14 +718,20 @@ public class Forge implements ApplicationListener {
     public static void startContinuousRendering() {
         if (++continuousRenderingCount == 1) {
             //only set continuous rendering to true if needed
-            Gdx.graphics.setContinuousRendering(true);
+            if (RenderSaver.isEnabled()) {
+                RenderSaver.wake();
+            } else {
+                Gdx.graphics.setContinuousRendering(true);
+            }
         }
     }
 
     public static void stopContinuousRendering() {
         if (continuousRenderingCount > 0 && --continuousRenderingCount == 0) {
             //only set continuous rendering to false if all continuous rendering requests have been ended
-            Gdx.graphics.setContinuousRendering(false);
+            if (!RenderSaver.isEnabled()) { //that one slows the drawing down later, and never stops it
+                Gdx.graphics.setContinuousRendering(false);
+            }
         }
     }
 

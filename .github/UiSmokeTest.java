@@ -90,7 +90,8 @@ public class UiSmokeTest {
         Thread.sleep(2500);
         final long before = Gdx.graphics.getFrameId();
         Thread.sleep(4000);
-        if (Gdx.graphics.getFrameId() == before) { //what keeps the drawing thread?
+        final long frames = (Gdx.graphics.getFrameId() - before) / 4;
+        if (frames < 5) { //what keeps the drawing thread?
             for (final java.util.Map.Entry<Thread, StackTraceElement[]> e : Thread.getAllStackTraces().entrySet()) {
                 if (e.getKey().getName().equals("main") || e.getKey().getName().startsWith("Game")) {
                     System.out.println("STUCK " + e.getKey().getName() + " " + e.getKey().getState());
@@ -99,6 +100,9 @@ public class UiSmokeTest {
             }
         }
         System.out.println("FRAMES " + what + ": " + (Gdx.graphics.getFrameId() - before) / 4 + " per second, resting " + forge.RenderSaver.isIdle());
+        if (frames < 5) {
+            throw new AssertionError("The picture is frozen: " + what);
+        }
     }
 
     private interface Step { Object run() throws Exception; }

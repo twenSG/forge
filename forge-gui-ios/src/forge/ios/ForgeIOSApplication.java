@@ -116,6 +116,12 @@ final class ForgeIOSApplication extends IOSApplication {
                 super.requestRendering();
                 RenderSaver.wake();
             }
+
+            // otherwise libGDX pauses the loop, and the picture can stay frozen until the next touch
+            @Override
+            public void setContinuousRendering(boolean continuous) {
+                RenderSaver.wake();
+            }
         };
         RenderSaver.enable(idle -> {
             if (getUIViewController() instanceof GLKViewController view) {
