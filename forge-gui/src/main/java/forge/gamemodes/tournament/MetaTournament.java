@@ -1,5 +1,6 @@
 package forge.gamemodes.tournament;
 
+import forge.LobbyPlayer;
 import forge.deck.Deck;
 import forge.deck.MetaDeckPack;
 import forge.deck.io.DeckSerializer;
@@ -133,7 +134,7 @@ public final class MetaTournament {
     public static MetaTournament start(final String event, final String format, final int rounds, final int cut, final int games, final Deck userDeck) {
         final MetaTournament t = new MetaTournament(event, format, games, cut, new Deck(userDeck));
         final List<String> names = new ArrayList<>();
-        names.add(GamePlayerUtil.getGuiPlayer().getName());
+        names.add(getHumanPlayer().getName());
         while (names.size() < playersFor(rounds)) {
             names.add(NameGenerator.getRandomName("Any", "Generic", new ArrayList<>(names))); //it adds the name to the list it is given
         }
@@ -283,7 +284,7 @@ public final class MetaTournament {
             decks.put(opponent, deck);
             save();
         }
-        final RegisteredPlayer human = new RegisteredPlayer(userDeck).setPlayer(GamePlayerUtil.getGuiPlayer());
+        final RegisteredPlayer human = new RegisteredPlayer(userDeck).setPlayer(getHumanPlayer());
         final List<RegisteredPlayer> players = new ArrayList<>();
         players.add(human);
         players.add(new RegisteredPlayer(deck).setPlayer(GamePlayerUtil.createAiPlayer(swiss.view().entrants().get(opponent).name())));
@@ -363,6 +364,15 @@ public final class MetaTournament {
             place++;
         }
         return place;
+    }
+
+    /** On a new installation the player has no name yet. */
+    private static LobbyPlayer getHumanPlayer() {
+        final LobbyPlayer player = GamePlayerUtil.getGuiPlayer();
+        if (player.getName() == null || player.getName().trim().isEmpty()) {
+            player.setName("Human");
+        }
+        return player;
     }
 
     /** The human comes first in the list of entrants, and the bracket is seeded: the first plays the last. */

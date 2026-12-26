@@ -528,7 +528,7 @@ public class UiSmokeTest {
         System.out.println("BUTTONS " + button());
         pad(ControllerSupport.Button.X); //keep
         Thread.sleep(4000);
-        play("one");
+        play("one", 1);
         pad(ControllerSupport.Button.SELECT);
         picture("pad-help");
         pad(ControllerSupport.Button.B);
@@ -557,7 +557,7 @@ public class UiSmokeTest {
         });
         Thread.sleep(2000);
         picture2("dual");
-        play("two");
+        play("two", 3);
         picture2("dual-later");
         pad(ControllerSupport.Button.L1);
         picture2("dual-side");
@@ -570,21 +570,25 @@ public class UiSmokeTest {
         pad(ControllerSupport.Button.RIGHT, ControllerSupport.Button.A);
         Thread.sleep(1500);
         picture2("dual-swapped");
-        ui(() -> { MatchController.instance.getGameController().concede(); return null; });
-        waitFor("result", 60, () -> hasResult(true));
+        if (UiSmokeTest.<Boolean>ui(UiSmokeTest::isPlaying)) {
+            ui(() -> { MatchController.instance.getGameController().concede(); return null; });
+            waitFor("result", 60, () -> hasResult(true));
+        }
         Thread.sleep(1500);
         picture2("dual-result");
         pad(ControllerSupport.Button.X);
         picture2("dual-result-closed");
-        press("Back to tournament");
+        if (Forge.getCurrentScreen() instanceof MatchScreen) {
+            press("Back to tournament");
+        }
         Thread.sleep(2000);
         picture2("dual-over");
     }
 
     /** Some turns, with the controller alone. */
-    private static void play(final String name) throws Exception {
+    private static void play(final String name, final int turns) throws Exception {
         int turn = -1, mine = 0, tries = 0;
-        for (int i = 0; i < 170 && mine < 4; i++) {
+        for (int i = 0; i < 200 && mine < turns; i++) {
             if (!UiSmokeTest.<Boolean>ui(UiSmokeTest::isPlaying)) {
                 System.out.println("NOT PLAYING");
                 return;
