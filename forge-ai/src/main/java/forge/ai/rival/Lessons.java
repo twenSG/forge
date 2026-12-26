@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import org.tinylog.Logger;
 
@@ -42,6 +43,8 @@ public final class Lessons {
         }
     }
 
+    private static Supplier<List<String>> startLines;
+    private static Map<String, Integer> start; //what it knows before the first game
     private static File file;
     private static Map<String, Card> cards; //null until they are needed
     private static final Card ALL = new Card();
@@ -54,6 +57,38 @@ public final class Lessons {
     public static synchronized void keepIn(final File file0) {
         file = file0;
         cards = null;
+    }
+
+    /**
+     * What it knows before the first game: "card|value", from -25 to 25. Measured in many games of AIs against each other,
+     * see .github/RivalDuel.java.
+     */
+    public static synchronized void startWith(final Supplier<List<String>> lines) {
+        startLines = lines;
+        start = null;
+    }
+
+    private static int start(final String name) {
+        if (start == null) {
+            start = new HashMap<>();
+            final List<String> lines = startLines == null ? null : startLines.get();
+            for (final String line : lines == null ? new ArrayList<String>() : lines) {
+                final int end = line.indexOf('|');
+                try {
+                    if (end > 0 && !line.startsWith("#")) {
+                        start.put(line.substring(0, end), Math.max(-25, Math.min(25, Integer.parseInt(line.substring(end + 1).trim()))));
+                    }
+                } catch (NumberFormatException e) {
+                    Logger.warn("Not a value of a card: " + line);
+                }
+            }
+        }
+        return start.getOrDefault(name, 0);
+    }
+
+    /** Added to the importance of the card: what it knew at the start and what it learned. */
+    static synchronized int all(final String name) {
+        return start(name) + get(name);
     }
 
     private static Map<String, Card> cards() {
@@ -166,7 +201,7 @@ public final class Lessons {
         write();
     }
 
-    /** Added to the importance of the card, -8 to 15. */
+    /** What it learned from the player about the card, -8 to 15. */
     static synchronized int get(final String name) {
         final Card c = cards().get(name);
         if (c == null) {

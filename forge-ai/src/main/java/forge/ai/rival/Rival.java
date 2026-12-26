@@ -83,7 +83,7 @@ public final class Rival {
             //a card that only draws cards is never what a deck is about, however typical it is
             result += reading.confidence * (weight - AVERAGE) / (role <= 15 ? 500 : 200);
         }
-        return Math.max(0, Math.min(100, result + Lessons.get(DeckReader.name(c))));
+        return Math.max(0, Math.min(100, result + (Boolean.getBoolean("rival.nostart") ? Lessons.get(DeckReader.name(c)) : Lessons.all(DeckReader.name(c)))));
     }
 
     /** What the card does, without knowing the deck. */

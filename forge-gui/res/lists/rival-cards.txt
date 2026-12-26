@@ -1,0 +1,915 @@
+# How much a card hurts the AI "Rival", compared with other cards (-25 to 25): the change of the position two turns after
+# it was played, measured in 335669 plays in games of AIs against each other (.github/RivalDuel.java, option raw).
+Kozilek's Command|25
+Mental Note|25
+Accumulate Wisdom|24
+Consult the Star Charts|24
+Devourer of Destiny|24
+Leyline Binding|24
+Living End|24
+Phelia, Exuberant Shepherd|24
+Ugin, Eye of the Storms|24
+Violent Outburst|24
+Consider|23
+Coveted Jewel|23
+Jeskai Revelation|23
+Cityscape Leveler|22
+Eddymurk Crab|22
+Tangle|22
+Animate Dead|21
+Deep Space 9|21
+Ulamog, the Ceaseless Hunger|21
+Behold the Multiverse|20
+Cling to Dust|20
+Extinguisher Battleship|20
+Shardless Agent|20
+Spellstutter Sprite|20
+Eldrazi Confluence|19
+Sire of Seven Deaths|19
+Sowing Mycospawn|19
+Enduring Curiosity|18
+Nexus of Becoming|18
+Time Walk|18
+Doorkeeper Thrull|17
+Gnaw to the Bone|17
+Shape Anew|17
+Tinker|17
+Nettlecyst|16
+Seasoned Dungeoneer|16
+Temporal Trespass|16
+Boarding Party|15
+Captain Marvel, Earth's Protector|15
+Dispatch|15
+Forth Eorlingas!|15
+Weather the Storm|15
+Wurmcoil Engine|15
+All Is Dust|14
+Brightglass Gearhulk|14
+Hullbreacher|14
+Keruga, the Macrosage|14
+Natural Order|14
+Persist|14
+Phyrexian Metamorph|14
+Reanimate|14
+Show and Tell|14
+Solitude|14
+Sunderflock|14
+Together as One|14
+Abhorrent Oculus|13
+Ancestral Recall|13
+Dismember|13
+Maelstrom Colossus|13
+Malfunctioning Holodeck|13
+Moseo, Vein's New Dean|13
+Omniscience|13
+Once Upon a Time|13
+Pre-War Formalwear|13
+Ajani, Nacatl Pariah|12
+Ancestral Mask|12
+Annoyed Altisaur|12
+Argentum Masticore|12
+Ashling's Command|12
+Collected Company|12
+Dig Through Time|12
+Ethereal Armor|12
+Lose Focus|12
+Madcap Experiment|12
+Reality Smasher|12
+Ride's End|12
+Skred|12
+Storm the Festival|12
+Thought-Knot Seer|12
+Uldaros Theorix|12
+Breath Weapon|11
+Cartouche of Solidarity|11
+Crashing Footfalls|11
+Emrakul, the Aeons Torn|11
+Orcish Bowmasters|11
+Raph & Mikey, Troublemakers|11
+Scion of Draco|11
+Staff of the Storyteller|11
+Suffocating Fumes|11
+Swords to Plowshares|11
+Cloak and Dagger, Entwined|10
+Deadly Dispute|10
+Force of Negation|10
+Golos, Tireless Pilgrim|10
+Inevitable Defeat|10
+Nowhere to Run|10
+Skyclave Apparition|10
+Subtlety|10
+Warping Wail|10
+Yorion, Sky Nomad|10
+Aang, Swift Savior|9
+Armadillo Cloak|9
+Atraxa, Grand Unifier|9
+Brinebarrow Intruder|9
+Chancellor of the Annex|9
+Colossal Dreadmask|9
+Combustion Technique|9
+Culling Ritual|9
+Esika's Chariot|9
+Force of Will|9
+Karn, the Great Creator|9
+Mental Misstep|9
+Murderous Redcap|9
+Mycosynth Lattice|9
+Omnath, Locus of Creation|9
+Opt|9
+Pest Control|9
+Sneak Attack|9
+Snuff Out|9
+Up the Beanstalk|9
+Counterspell|8
+Cut Down|8
+Day of Judgment|8
+Deadly Cover-Up|8
+Earthbender Ascension|8
+Firemind's Foresight|8
+Hogaak, Arisen Necropolis|8
+It'll Quench Ya!|8
+Metallic Rebuke|8
+Primeval Titan|8
+Sear|8
+Sheltered by Ghosts|8
+Spell Pierce|8
+White Plume Adventurer|8
+Audacity|7
+Awaken the Honored Dead|7
+Cast Down|7
+Divide by Zero|7
+Eater of Days|7
+Emeritus of Ideation|7
+Fanatical Offering|7
+Fatal Push|7
+Force Spike|7
+Grab the Prize|7
+Lifelink|7
+Paradox Engine|7
+Pinnacle Kill-Ship|7
+Rapturous Moment|7
+Seasoned Pyromancer|7
+Sentinel's Eyes|7
+Snapcaster Mage|7
+Talisman of Resilience|7
+Writhing Chrysalis|7
+Aven Interrupter|6
+Brazen Borrower|6
+Clarion Conqueror|6
+Consign to Memory|6
+Daze|6
+Defile|6
+Firebending Lesson|6
+Galvanic Discharge|6
+Goblin Ringleader|6
+Ice-Fang Coatl|6
+Kappa Cannoneer|6
+Life from the Loam|6
+Monastery Mentor|6
+No More Lies|6
+North Wind Avatar|6
+Relic of Sauron|6
+Seam Rip|6
+Stonecoil Serpent|6
+Stubborn Denial|6
+Thundertrap Trainer|6
+Uro, Titan of Nature's Wrath|6
+Wolverine, Fierce Fighter|6
+Abundant Growth|5
+All That Glitters|5
+Badgermole Cub|5
+Baleful Strix|5
+End the Festivities|5
+Fiery Impulse|5
+Heritage Reclamation|5
+Late to Dinner|5
+Legion Extruder|5
+Make Disappear|5
+March of Otherworldly Light|5
+Memnite|5
+Momentum Breaker|5
+Munitions Expert|5
+Murktide Regent|5
+Overlord of the Balemurk|5
+Portent of Calamity|5
+Repeal|5
+Sheoldred's Edict|5
+Spell Snare|5
+Stoneforge Mystic|5
+Talisman of Unity|5
+The Endstone|5
+The Wondrous Wasp|5
+Traumatic Critique|5
+Unholy Heat|5
+Witch Enchanter|5
+Ajani Unrelenting|4
+Barrowgoyf|4
+Bramble Wurm|4
+Collation Trimatrix|4
+Deadly Precision|4
+Dispel|4
+Eldrazi Repurposer|4
+Fire Magic|4
+Flame of Anor|4
+Floodpits Drowner|4
+Formless Genesis|4
+Go for the Throat|4
+It That Heralds the End|4
+Jace, the Mind Sculptor|4
+Journey to Nowhere|4
+Ketramose, the New Dawn|4
+Lodestone Golem|4
+Myr Kinsmith|4
+Pinnacle Starcage|4
+Portable Hole|4
+Ravenous Robots|4
+Requiting Hex|4
+Shoot the Sheriff|4
+Supreme Verdict|4
+Talisman of Curiosity|4
+Teferi, Time Raveler|4
+Temporary Lockdown|4
+Tithing Blade|4
+Torch the Tower|4
+Ulvenwald Oddity|4
+Unholy Annex|4
+Vanishing Verse|4
+Veil of Summer|4
+Village Rites|4
+Yathan Roadwatcher|4
+Abrupt Decay|3
+Ancient Cornucopia|3
+Anointed Peacekeeper|3
+Bannerhide Krushok|3
+Bitter Triumph|3
+Boomerang|3
+Carnage, Crimson Chaos|3
+Change the Equation|3
+Coppercoat Vanguard|3
+Eldrazi Linebreaker|3
+Elesh Norn, Mother of Machines|3
+Erode|3
+Fog|3
+Futurist Forge|3
+Grist, the Hunger Tide|3
+Hard Evidence|3
+Icetill Explorer|3
+Inspiring Overseer|3
+Lieutenant Commander Data|3
+Myr Enforcer|3
+Necropotence|3
+Negate|3
+Ocelot Pride|3
+Omen of the Dead|3
+Paradoxical Outcome|3
+Prophetic Prism|3
+Ral, Crackling Wit|3
+Refurbished Familiar|3
+Respite|3
+Rundvelt Hordemaster|3
+Saiba Cryptomancer|3
+Springheart Nantuko|3
+Superior Spider-Man|3
+Talisman of Dominance|3
+Teferi, Hero of Dominaria|3
+The Theorist, Jace Beleren|3
+The Wandering Emperor|3
+Unfathomable Truths|3
+Volcanic Spite|3
+Wastescape Battlemage|3
+We Say Thee Nay!|3
+Abrade|2
+Archon of Emeria|2
+Avenging Hunter|2
+Beanstalk Giant|2
+Beza, the Bounding Spring|2
+Cloud, Midgar Mercenary|2
+Coiling Oracle|2
+Dread Return|2
+Drown in the Loch|2
+Dáin's Company|2
+Enduring Innocence|2
+Fable of the Mirror-Breaker|2
+Fblthp, the Lost|2
+Fury|2
+Generous Ent|2
+Germination Practicum|2
+Get Lost|2
+Gilded Goose|2
+Glaring Fleshraker|2
+Gurmag Angler|2
+Into the Flood Maw|2
+Jewel Thief|2
+Kíli the Resourceful|2
+Lumbering Worldwagon|2
+Lórien Revealed|2
+Mai, Scornful Striker|2
+Mulldrifter|2
+Murderous Cut|2
+Murmuring Mystic|2
+Mystic Forge|2
+Narset, Parter of Veils|2
+Nulldrifter|2
+Peppersmoke|2
+Pop Quiz|2
+Prismari Charm|2
+Professor Dellian Fel|2
+Quintorius Kand|2
+Ragged Short Spear|2
+Ranger-Captain of Eos|2
+Scrawling Crawler|2
+Sheoldred, the Apocalypse|2
+Stormchaser's Talent|2
+Tishana's Tidebinder|2
+Treasure Cruise|2
+United Battlefront|2
+White Orchid Phantom|2
+Wight of the Reliquary|2
+Amalia Benavides Aguirre|1
+Anticausal Vestige|1
+Avatar of Burgeoning Echoes|1
+Basalt Monolith|1
+Basim Ibn Ishaq|1
+Birthing Ritual|1
+Bounce Off|1
+Cavern Harpy|1
+Colossal Skyturtle|1
+Crucible of Worlds|1
+Darkness|1
+Deprive|1
+Dwalin, Weaponmaster|1
+Echo of Eons|1
+Enlightened Confidant|1
+Eviscerator's Insight|1
+Extract a Confession|1
+Galvanic Blast|1
+Goryo's Vengeance|1
+Grapple with Death|1
+Heaped Harvest|1
+Igneous Inspiration|1
+Jennifer Walters|1
+Lich's Relic|1
+Lightning Axe|1
+Lightning Bolt|1
+Lightning Helix|1
+Lurrus of the Dream-Den|1
+Mana Drain|1
+Nova Hellkite|1
+Origin of Metalbending|1
+Ornithopter|1
+Patchwork Automaton|1
+Pawpatch Recruit|1
+Professor of Symbology|1
+Proft's Eidetic Memory|1
+Quick Study|1
+Rally at the Hornburg|1
+Rancor|1
+Rona, Herald of Invasion|1
+Screaming Nemesis|1
+Seed of Hope|1
+Shrapnel Blast|1
+Simulacrum Synthesizer|1
+Smaug the Magnificent|1
+Snakeskin Veil|1
+Spirit of the Labyrinth|1
+Strangleroot Geist|1
+Surgical Extraction|1
+Surrak, Elusive Hunter|1
+Tezzeret, Cruel Captain|1
+Thoughtcast|1
+Thundering Broodwagon|1
+Vigorbloom Charm|1
+Voldaren Thrillseeker|1
+Wan Shi Tong, Librarian|1
+Welding Jar|1
+Applied Geometry|-1
+Arachne, Psionic Weaver|-1
+Benevolent Blessing|-1
+Biotech Specialist|-1
+Boulderbranch Golem|-1
+Broadside Bombardiers|-1
+Cacophony Scamp|-1
+Cast into the Fire|-1
+Cecil, Dark Knight|-1
+Champion of the Parish|-1
+Collective Brutality|-1
+Cranial Plating|-1
+Dark Matter Manipulator|-1
+Dauntless Bodyguard|-1
+Delney, Streetwise Lookout|-1
+Elvish Mystic|-1
+Emberheart Challenger|-1
+Emeritus of Abundance|-1
+Ensnaring Bridge|-1
+Esper Sentinel|-1
+Flickerwisp|-1
+Flusterstorm|-1
+Get Out|-1
+Gingerbrute|-1
+Goblin Guide|-1
+God-Pharaoh's Faithful|-1
+Golem Foundry|-1
+Grief|-1
+Guide of Souls|-1
+Gut Shot|-1
+Gwen Stacy|-1
+Hinterland Sanctifier|-1
+Iridescent Vinelasher|-1
+Kolaghan's Command|-1
+Lagonna-Band Trailblazer|-1
+Leatherhead, Swamp Stalker|-1
+Magus of the Moon|-1
+Mogg War Marshal|-1
+Moldering Gym|-1
+Monstrous Rage|-1
+Mwonvuli Acid-Moss|-1
+Mycosynth Wellspring|-1
+Novice Inspector|-1
+Oath of Nissa|-1
+Recruiter of the Guard|-1
+Righteous Valkyrie|-1
+Sadistic Glee|-1
+Samwise Gamgee|-1
+Snap|-1
+Striped Riverwinder|-1
+Syr Vondam, Sunstar Exemplar|-1
+Tasigur, the Golden Fang|-1
+The Legend of Roku|-1
+Thopter Foundry|-1
+Thorn of Amethyst|-1
+Thunderhead Gunner|-1
+Tolarian Terror|-1
+Troll of Khazad-dûm|-1
+U.S.S. Voyager, Lone Wanderer|-1
+Void Mirror|-1
+Yuriko, Hope from the Shadows|-1
+Adeline, Resplendent Cathar|-2
+Ambitious Augmenter|-2
+Archaeomancer|-2
+Ardent Recruit|-2
+Armored Armadillo|-2
+Assassin's Trophy|-2
+Basilisk Collar|-2
+Bishop of Wings|-2
+Burning-Tree Emissary|-2
+Burnout Bashtronaut|-2
+Collector Ouphe|-2
+Conjurer's Bauble|-2
+Council of Reeds|-2
+Cryptic Serpent|-2
+Dauthi Voidwalker|-2
+Deathrite Shaman|-2
+Deduce|-2
+Drannith Healer|-2
+Dwarven Mauler|-2
+Elspeth, Storm Slayer|-2
+Ephemerate|-2
+Esper Origins|-2
+Fiery Temper|-2
+Frenzied Baloth|-2
+Frogmite|-2
+Gix, Yawgmoth Praetor|-2
+Hexhaven Invigorator|-2
+Hexing Squelcher|-2
+Hopeless Nightmare|-2
+Impractical Joke|-2
+Inti, Seneschal of the Sun|-2
+Inventor's Axe|-2
+Iroh's Demonstration|-2
+Kellan, Planar Trailblazer|-2
+Lembas|-2
+Light-Paws, Emperor's Voice|-2
+Lunarch Veteran|-2
+Malevolent Rumble|-2
+Mana Crypt|-2
+Manifold Mouse|-2
+Michelangelo, Weirdness to 11|-2
+Molten Collapse|-2
+Myr Retriever|-2
+Nashi, Searcher in the Dark|-2
+Of One Mind|-2
+Oliphaunt|-2
+Oswald Fiddlebender|-2
+Prismari Command|-2
+Quantum Riddler|-2
+Reckless Lackey|-2
+Resplendent Angel|-2
+Sapling Nursery|-2
+Selfless Spirit|-2
+Skirk Prospector|-2
+Skrelv, Defector Mite|-2
+Spider-Sense|-2
+Stir Up Trouble|-2
+Tablet of Discovery|-2
+Tasha Yar, Out of Time|-2
+Thassa's Oracle|-2
+The Queen of Dale|-2
+Theorist's Proxy|-2
+Thraben Inspector|-2
+Tide Shaper|-2
+Tiger-Seal|-2
+Titan's Strength|-2
+Torpor Orb|-2
+Trophy Mage|-2
+Venerated Rotpriest|-2
+Voice of Resurgence|-2
+Wavesifter|-2
+Ajani Resolute|-3
+Arcane Denial|-3
+Archive Trap|-3
+Ashnod's Altar|-3
+Azure Fleet Admiral|-3
+Black Lotus|-3
+Blood Fountain|-3
+Call Damage Control|-3
+Chalice of the Void|-3
+Cunning Wish|-3
+Deem Inferior|-3
+Emperor of Bones|-3
+Fallaji Archaeologist|-3
+Fanatical Firebrand|-3
+Flare of Malice|-3
+Galvanic Iteration|-3
+Gandalf, Goblins' Bane|-3
+Georgiou, Terran Emperor|-3
+Glistener Elf|-3
+Green Sun's Zenith|-3
+Guiding Voice|-3
+Halo Forager|-3
+Haywire Mite|-3
+Helga, Skittish Seer|-3
+Hyena Umbra|-3
+Ingenious Infiltrator|-3
+Interdimensional Web Watch|-3
+Kaheera, the Orphanguard|-3
+Kiora, Behemoth Beckoner|-3
+Kroxa, Titan of Death's Hunger|-3
+Kruphix's Insight|-3
+Lavaspur Boots|-3
+Liliana of the Veil|-3
+Liliana the Faultless|-3
+Lion Sash|-3
+Magmatic Hellkite|-3
+Mole Man, Moloid Master|-3
+Mox Pearl|-3
+Mox Ruby|-3
+Mox Sapphire|-3
+Navigator's Compass|-3
+Ojer Axonil, Deepest Might|-3
+Phyrexian Dragon Engine|-3
+Pinnacle Emissary|-3
+Raffine's Informant|-3
+Raffine, Scheming Seer|-3
+Razorkin Needlehead|-3
+Ruin Crab|-3
+Sanar, Unfinished Genius|-3
+Seven of Nine, Unassimilated|-3
+Shimmerwilds Growth|-3
+Spirit Link|-3
+Starscape Cleric|-3
+Street Wraith|-3
+Tarmogoyf|-3
+Territorial Kavu|-3
+The Fantasticar|-3
+The Misty Mountains Cold|-3
+Time Vault|-3
+Turn Inside Out|-3
+Unearth|-3
+Virus Beetle|-3
+Visions of Beyond|-3
+Warden of the Inner Sky|-3
+Zack Fair|-3
+Abandon Attachments|-4
+Arclight Phoenix|-4
+Bejeweled Warg|-4
+Bender's Waterskin|-4
+Birds of Paradise|-4
+Bloodthorn Flail|-4
+Bloodthrone Vampire|-4
+Callous Inspector|-4
+Carnivorous Cultivator|-4
+Cauldron Familiar|-4
+Chandra, Chill of Compliance|-4
+Cleansing Wildfire|-4
+Clockwork Percussionist|-4
+Delighted Halfling|-4
+Divining Duelist|-4
+Dredger's Insight|-4
+Echoing Truth|-4
+Endurance|-4
+Expedition Map|-4
+Ghitu Lavarunner|-4
+Gifts Ungiven|-4
+Gladecover Scout|-4
+Glint Hawk|-4
+Goblin Bushwhacker|-4
+Haliya, Guided by Light|-4
+Ichorclaw Myr|-4
+Ignoble Hierarch|-4
+Improvisation Capstone|-4
+Kona, Rescue Beastie|-4
+Kytheon, Hero of Akros|-4
+Loki, God of Mischief|-4
+Magda, the Hoardmaster|-4
+Monastery Swiftspear|-4
+Mox Amber|-4
+Mox Emerald|-4
+Mox Jet|-4
+Noble Hierarch|-4
+Null Rod|-4
+Nyxborn Hydra|-4
+Picklock Prankster|-4
+Pulse of Murasa|-4
+Puresteel Paladin|-4
+Pyrite Spellbomb|-4
+Rift Bolt|-4
+Sage of the Skies|-4
+Samut, Hazoret's Champion|-4
+Seal of Fire|-4
+Shuko|-4
+Simian Spirit Guide|-4
+Skyward Spider|-4
+Slippery Bogle|-4
+Smallpox|-4
+Sneaky Snacker|-4
+Soul-Scar Mage|-4
+Stingcaster Mage|-4
+Stitcher's Supplier|-4
+Thalia's Lieutenant|-4
+The Soul Stone|-4
+Tinybones, the Pickpocket|-4
+Tribal Flames|-4
+Twinned Vision|-4
+Underworld Breach|-4
+Utopia Sprawl|-4
+Vibrance|-4
+Wild Growth|-4
+Witherbloom Charm|-4
+Witherbloom Command|-4
+Young Wolf|-4
+Aether Vial|-5
+Akroan Skyguard|-5
+Amulet of Vigor|-5
+Analyze the Pollen|-5
+Anthropological Mission|-5
+Apostle's Blessing|-5
+Arms of Hadar|-5
+Ashling, Rekindled|-5
+Balmor, Battlemage Captain|-5
+Bilbo, Thief in the Night|-5
+Blight Mamba|-5
+Blood Moon|-5
+Boros Charm|-5
+Bushwhack|-5
+Chromatic Star|-5
+Cori-Steel Cutter|-5
+Does Machines|-5
+Dress Down|-5
+Eidolon of the Great Revel|-5
+Emry, Lurker of the Loch|-5
+Fear of Isolation|-5
+Fire|-5
+Flamebraider|-5
+Flow State|-5
+Goblin Tomb Raider|-5
+Gran-Gran|-5
+Greasefang, Okiba Boss|-5
+Heartwood Crafter|-5
+Hedron Crab|-5
+Karn, Argent Defender|-5
+Kellan, the Fae-Blooded|-5
+Mana Vault|-5
+Melded Moxite|-5
+Mind Stone|-5
+Monstrous Carabid|-5
+Moonshadow|-5
+Mukotai Ambusher|-5
+Ouroboroid|-5
+Pestilence|-5
+Planar Genesis|-5
+Price of Freedom|-5
+Scalding Viper|-5
+Sephiroth, Fabled SOLDIER|-5
+Sewer-veillance Cam|-5
+Silhana Ledgewalker|-5
+Sink into Stupor|-5
+Sol Ring|-5
+Spider Manifestation|-5
+Stock Up|-5
+Sylvan Scrying|-5
+Thraben Charm|-5
+Umbral Collar Zealot|-5
+Veteran Explorer|-5
+Vivi Ornitier|-5
+Witherbloom Apprentice|-5
+Wizard's Lightning|-5
+Aether Spellbomb|-6
+Arbor Elf|-6
+Avengers Disassembled|-6
+Aviary Mechanic|-6
+Bloodghast|-6
+Blossoming Defense|-6
+Boggart Trawler|-6
+Bonecrusher Giant|-6
+Brainstorm|-6
+Carrion Feeder|-6
+Chart a Course|-6
+Cool but Rude|-6
+Deep Analysis|-6
+Defense Grid|-6
+Dragon's Rage Channeler|-6
+Drake Hatcher|-6
+Drannith Stinger|-6
+Emptiness|-6
+Enhanced Surveillance|-6
+Felidar Guardian|-6
+Flashback|-6
+Full Bore|-6
+Gene Pollinator|-6
+Giant's Boulder|-6
+Goblin Engineer|-6
+Goblin Lackey|-6
+Gush|-6
+Hired Claw|-6
+Ill-Timed Explosion|-6
+Inquisition of Kozilek|-6
+Kumano Faces Kakkazan|-6
+Leyline of Resonance|-6
+Llanowar Elves|-6
+Marauding Mako|-6
+Master of Barbs|-6
+Mox Opal|-6
+Oblivious Bookworm|-6
+Page, Loose Leaf|-6
+Plunder the Trollshaws|-6
+Ragavan, Nimble Pilferer|-6
+Shadowspear|-6
+Sorceress's Schemes|-6
+Steelshaper's Gift|-6
+Strategic Betrayal|-6
+Tarrian's Journal|-6
+Test of Loyalty|-6
+The Naked Time|-6
+Thought Vessel|-6
+Tormod's Crypt|-6
+Town Greeter|-6
+True Ancestry|-6
+Voice of Victory|-6
+Voltaic Key|-6
+Walking Ballista|-6
+Winternight Stories|-6
+Wistfulness|-6
+Yawgmoth, Thran Physician|-6
+Agatha's Soul Cauldron|-7
+Ancestral Anger|-7
+Crop Rotation|-7
+Dark Confidant|-7
+Dead|-7
+Demonic Tutor|-7
+Dragonfire Blade|-7
+Dryad of the Ilysian Grove|-7
+Experimental Synthesizer|-7
+Faerie Miscreant|-7
+Faerie Seer|-7
+Fear of Missing Out|-7
+Formidable Speaker|-7
+Guttersnipe|-7
+Harbinger of the Seas|-7
+Hearth Elemental|-7
+Heroes' Hangout|-7
+Kaervek's Torch|-7
+Kor Skyfisher|-7
+Lava Dart|-7
+Ledger Shredder|-7
+Leyline Axe|-7
+Makeshift Munitions|-7
+Masked Meower|-7
+Mayhem Devil|-7
+Mine Collapse|-7
+Mockingbird|-7
+Molten Gatekeeper|-7
+Mox Diamond|-7
+Mutagenic Growth|-7
+Political Triumph|-7
+Preordain|-7
+Sagu Wildling|-7
+Skateboard|-7
+Slickshot Show-Off|-7
+Snarling Gorehound|-7
+Spyglass Siren|-7
+Tainted Indulgence|-7
+The Mind Stone|-7
+The Sackville-Bagginses|-7
+Yuriko, the Tiger's Shadow|-7
+Arboreal Grazer|-8
+Bonder's Ornament|-8
+Candy Trail|-8
+Captain James T. Kirk|-8
+Chord of Calling|-8
+Colossus Hammer|-8
+Crypt Rats|-8
+Curious Farm Animals|-8
+Elusive Otter|-8
+Fireblast|-8
+Fractured Sanity|-8
+Genesis Device|-8
+Infestation Sage|-8
+Lake-town Lookout|-8
+Lotus Petal|-8
+Lunar Convocation|-8
+Moon-Circuit Hacker|-8
+Mystical Tutor|-8
+Narcomoeba|-8
+Nested Shambler|-8
+Nezumi Linkbreaker|-8
+Oroku Saki, Shredder Rising|-8
+Pompous Battlemage|-8
+Ponder|-8
+Pursue the Past|-8
+Relic of Progenitus|-8
+Saheeli Rai|-8
+Scrapwork Mutt|-8
+Shambling Ghast|-8
+Starfield Shepherd|-8
+Three Steps Ahead|-8
+Valakut Awakening|-8
+Vexing Bauble|-8
+Wrenn and Six|-8
+Artist's Talent|-9
+Cabal Therapy|-9
+Chain Lightning|-9
+Geist of Saint Thalia|-9
+Greedy Freebooter|-9
+Homestead Courage|-9
+Leyline of the Guildpact|-9
+Nutrient Block|-9
+Obsessive Pursuit|-9
+Psychic Frog|-9
+Sensei's Divining Top|-9
+Skewer the Critics|-9
+Sleight of Hand|-9
+Songs of the Damned|-9
+Supernatural Stamina|-9
+Tamiyo, Inquisitive Student|-9
+Tasha's Hideous Laughter|-9
+The Underworld Cookbook|-9
+Thermokarst|-9
+Violent Urge|-9
+Witch's Oven|-9
+Boltwave|-10
+Boomerang Basics|-10
+Careful Study|-10
+Dream Beavers|-10
+Lively Dirge|-10
+Mortician Beetle|-10
+Ninja of the Deep Hours|-10
+Pithing Needle|-10
+Satyr Wayfinder|-10
+Sazh's Chocobo|-10
+Something Worth Saving|-10
+Vraska's Final Mercy|-10
+Wild Ride|-10
+Barrels of Blasting Jelly|-11
+Cabal Ritual|-11
+Circle of the Land Druid|-11
+Delver of Secrets|-11
+Expressive Iteration|-11
+Farseek|-11
+Grinding Station|-11
+Kaito, Bane of Nightmares|-11
+Kayla's Reconstruction|-11
+Mishra's Research Desk|-11
+Mossborn Hydra|-11
+Okiba-Gang Shinobi|-11
+Reckless Impulse|-11
+Stadium Headliner|-11
+The Ooze|-11
+Thought Scour|-11
+Wrenn's Resolve|-11
+Brain Freeze|-12
+Case of the Uneaten Feast|-12
+Explore|-12
+Momo, Friendly Flier|-12
+Burning Wish|-13
+Chrome Mox|-13
+Deceit|-13
+Lava Spike|-13
+Nihil Spellbomb|-13
+Sakura-Tribe Elder|-13
+Stinkweed Imp|-13
+Dark Ritual|-14
+Duress|-14
+Light Up the Stage|-14
+Ancient Stirrings|-15
+Callous Sell-Sword|-15
+Guiding Hydra|-15
+Mightform Harmonizer|-15
+Thoughtseize|-15
+Artful Dodge|-16
+Campfire|-16
+Indomitable Creativity|-18
+Soul-Guide Lantern|-18
+Daydream|-19
+Gamble|-19
+Stream of Thought|-19
+Sleep of the Dead|-22

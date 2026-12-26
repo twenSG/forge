@@ -11,6 +11,7 @@ on:
     branches: [master]
     paths:
       - forge-gui/tools/metaDecks.py
+      - forge-gui/res/lists/rival-cards.txt
       - .github/workflows/meta-decks.yml
 
 permissions:
@@ -26,7 +27,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: forge-gui/tools/metaDecks.py
+          sparse-checkout: |
+            /forge-gui/tools/metaDecks.py
+            /forge-gui/res/lists/rival-cards.txt
           sparse-checkout-cone-mode: false
 
       - name: Pack the decks

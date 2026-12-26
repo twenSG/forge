@@ -1,12 +1,14 @@
 package forge.deck;
 
 import forge.ai.rival.DeckReader;
+import forge.ai.rival.Lessons;
 import forge.deck.io.DeckSerializer;
 import forge.gui.GuiBase;
 import forge.gui.download.GuiDownloadZipService;
 import forge.localinstance.properties.ForgeConstants;
 import forge.model.FModel;
 import forge.util.FileSection;
+import forge.util.FileUtil;
 import forge.util.Localizer;
 import forge.util.MyRandom;
 import forge.util.WaitCallback;
@@ -39,7 +41,7 @@ public final class MetaDeckPack {
     private static final String FILE_NAME = "meta-decks.zip";
     private static final String DOWNLOAD_URL = "https://github.com/twenSG/forge/raw/refs/heads/meta-decks/" + FILE_NAME;
     private static final String INDEX = "index.txt";
-    private static final String ARCHETYPES = "rival.txt";
+    private static final String ARCHETYPES = "rival.txt", CARD_VALUES = "rival-cards.txt";
     private static final String INDEX_HEADER = "updated ";
     public static final String DUEL_COMMANDER = "Duel Commander";
     private static final String[] FORMATS = {"Standard", "Pioneer", "Modern", "Pauper", "Legacy", "Vintage"};
@@ -172,6 +174,7 @@ public final class MetaDeckPack {
                 }
                 installed = true;
                 DeckReader.configure(MetaDeckPack::getArchetypeCards);
+                Lessons.startWith(MetaDeckPack::getCardValues);
             } catch (IOException | RuntimeException e) {
                 Logger.error(e, "Could not install the meta decks");
                 downloaded.delete();
@@ -190,9 +193,19 @@ public final class MetaDeckPack {
 
     /** The cards of each archetype, for {@link forge.ai.rival.DeckReader}. Empty if the pack is older than that. */
     public static List<String> getArchetypeCards() {
+        return readLines(ARCHETYPES);
+    }
+
+    /** How much cards hurt, for {@link forge.ai.rival.Lessons}: from the pack, or else what came with the app. */
+    public static List<String> getCardValues() {
+        final List<String> result = readLines(CARD_VALUES);
+        return result.isEmpty() ? FileUtil.readFile(ForgeConstants.LISTS_DIR + CARD_VALUES) : result;
+    }
+
+    private static List<String> readLines(final String entryName) {
         final MetaDeckPack pack = get();
         if (pack != null) {
-            try (ZipFile zip = new ZipFile(pack.file); BufferedReader reader = open(zip, ARCHETYPES)) {
+            try (ZipFile zip = new ZipFile(pack.file); BufferedReader reader = open(zip, entryName)) {
                 final List<String> result = new ArrayList<>();
                 String line;
                 while ((line = reader.readLine()) != null) {
@@ -200,7 +213,7 @@ public final class MetaDeckPack {
                 }
                 return result;
             } catch (IOException e) {
-                Logger.warn(e, "No archetypes in the meta decks");
+                Logger.warn(e, "Not in the meta decks: " + entryName);
             }
         }
         return new ArrayList<>();
