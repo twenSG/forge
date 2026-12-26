@@ -47,7 +47,7 @@ public class AssetsDownloader {
             return;
         final String versionString = Forge.getDeviceAdapter().getVersionString();
         Forge.getSplashScreen().getProgressBar().setDescription("Checking for updates...");
-        if (versionString.contains("GIT")) {
+        if (versionString.contains("GIT") || Gdx.app.getType() == com.badlogic.gdx.Application.ApplicationType.iOS) { //no such package for iOS, so do not wait for the net
             if (!GuiBase.isAndroid()) {
                 run(runnable);
                 return;
