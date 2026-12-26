@@ -2585,6 +2585,10 @@ public class AiController {
         if (yardAnswer != null) {
             return yardAnswer;
         }
+        final SpellAbility wasteland = forge.ai.rival.Rival.wasteland(player, saList);
+        if (wasteland != null) {
+            return wasteland;
+        }
 
         final SpellAbility hexmage = sureHexmageImpending(saList);
         if (hexmage != null) {

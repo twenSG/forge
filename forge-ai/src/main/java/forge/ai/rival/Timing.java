@@ -5,10 +5,12 @@ import java.util.List;
 import java.util.function.Predicate;
 
 import forge.ai.ComputerUtilAbility;
+import forge.ai.ComputerUtilCard;
 import forge.ai.ComputerUtilMana;
 import forge.card.MagicColor;
 import forge.game.ability.ApiType;
 import forge.game.card.Card;
+import forge.game.card.CardCollection;
 import forge.game.card.CardCollectionView;
 import forge.game.card.CardLists;
 import forge.game.card.CardPredicates;
@@ -17,6 +19,7 @@ import forge.game.phase.PhaseHandler;
 import forge.game.phase.PhaseType;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
+import forge.game.spellability.SpellAbilityStackInstance;
 import forge.game.zone.ZoneType;
 
 /**
@@ -47,7 +50,72 @@ final class Timing {
         if (isLandForLand(sa)) {
             return !(phase.is(PhaseType.UPKEEP) && phase.getPlayerTurn().isOpponentOf(ai));
         }
-        return phase.isPlayerTurn(ai) && isInstantDraw(sa) && !needsCardsNow(ai);
+        if (!phase.isPlayerTurn(ai)) {
+            return false;
+        }
+        if (isFetch(sa)) {
+            return unlocks(ai);
+        }
+        return isInstantDraw(sa) && !needsCardsNow(ai) && !(putsBack(sa) && unlocks(ai));
+    }
+
+    /**
+     * The upkeep of the opponent, with a Wasteland: against few lands, while the AI has a creature that attacks. The original
+     * rule only looks at how good the land is.
+     */
+    static SpellAbility wasteland(final Player ai, final List<SpellAbility> choices) {
+        final PhaseHandler phase = ai.getGame().getPhaseHandler();
+        if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.UPKEEP) || !phase.getPlayerTurn().isOpponentOf(ai)) {
+            return null;
+        }
+        final Player opponent = phase.getPlayerTurn();
+        final int lands = opponent.getLandsInPlay().size();
+        final int own = CardLists.count(ai.getLandsInPlay(), c -> !c.getManaAbilities().isEmpty()) - 1;
+        if (lands > 4 || own < 2 || lands > own + 1 || lands > 2 && !ai.getCreaturesInPlay().anyMatch(c -> c.getNetCombatDamage() > 0)) {
+            return null;
+        }
+        for (final SpellAbility sa : choices) {
+            if (!isLandForLand(sa)) {
+                continue;
+            }
+            sa.setActivatingPlayer(ai);
+            final CardCollection targets = CardLists.filter(opponent.getLandsInPlay(), c -> sa.canTarget(c) && !c.getManaAbilities().isEmpty());
+            final Card best = ComputerUtilCard.getBestLandToRemoveAI(ai, targets, sa);
+            if (best != null && sa.canPlay()) {
+                sa.resetTargets();
+                sa.getTargets().add(best);
+                RivalLog.time("in the upkeep on " + best.getName(), sa.getHostCard());
+                return sa;
+            }
+        }
+        return null;
+    }
+
+    //---- Brainstorm, two lands back, then a fetch land
+
+    private static boolean isFetch(final SpellAbility sa) {
+        return sa.getApi() == ApiType.ChangeZone && sa.isActivatedAbility() && sa.getHostCard() != null && sa.getHostCard().isLand()
+                && sa.getParamOrDefault("Origin", "").equals("Library") && sa.getParamOrDefault("Destination", "").equals("Battlefield");
+    }
+
+    private static boolean putsBack(final SpellAbility sa) {
+        for (SpellAbility part = sa.getSubAbility(); part != null; part = part.getSubAbility()) {
+            if (part.getApi() == ApiType.ChangeZone && part.getParamOrDefault("Origin", "").equals("Hand") && part.getParamOrDefault("Destination", "").equals("Library")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Too many lands in the hand, a Brainstorm that can be paid for, and a fetch land that shuffles them away. */
+    private static boolean unlocks(final Player ai) {
+        final CardCollectionView hand = ai.getCardsIn(ZoneType.Hand);
+        if (CardLists.count(hand, CardPredicates.LANDS) < 2 || ai.getLandsInPlay().size() + CardLists.count(hand, CardPredicates.LANDS) < 5) {
+            return false;
+        }
+        final int mana = ComputerUtilMana.getAvailableManaEstimate(ai, true);
+        return hand.anyMatch(c -> !c.isLand() && c.getFirstSpellAbility() != null && isInstantDraw(c.getFirstSpellAbility()) && putsBack(c.getFirstSpellAbility()) && c.getCMC() <= mana)
+                && ai.getLandsInPlay().anyMatch(c -> c.isUntapped() && c.getSpellAbilities().anyMatch(Timing::isFetch));
     }
 
     private static boolean isInstantDraw(final SpellAbility sa) {
@@ -187,9 +255,12 @@ final class Timing {
 
     /** The card that goes back to the library, or null for the original choice. The first one is chosen again without it. */
     static Card putBack(final Player ai, final CardCollectionView options) {
-        final SpellAbility top = ai.getGame().getStack().isEmpty() ? null : ai.getGame().getStack().peekAbility();
-        final boolean hides = isDiscard(ai, top);
-        final boolean fights = top != null && top.isSpell() && top.getActivatingPlayer() != null && top.getActivatingPlayer().isOpponentOf(ai);
+        boolean hides = false, fights = false;
+        for (final SpellAbilityStackInstance si : ai.getGame().getStack()) { //the spell that draws is still on top
+            final SpellAbility sa = si.getSpellAbility();
+            hides |= isDiscard(ai, sa);
+            fights |= sa != null && sa.isSpell() && sa.getActivatingPlayer() != null && sa.getActivatingPlayer().isOpponentOf(ai);
+        }
         final int landsInHand = CardLists.count(options, CardPredicates.LANDS), landsInPlay = ai.getLandsInPlay().size();
         Card best = null;
         int least = Integer.MAX_VALUE;

@@ -229,6 +229,7 @@ public class RivalTest extends AITest {
     @Test
     public void wastelandWaitsForTheUpkeepOfTheOpponent() {
         final Card wasteland = addCard("Wasteland", ai);
+        addCard("Delver of Secrets", ai);
         addCards("Island", 4, ai);
         final Card tapped = addCard("Underground Sea", opponent), untapped = addCard("Underground Sea", opponent);
         tapped.setTapped(true);
@@ -317,7 +318,7 @@ public class RivalTest extends AITest {
     @Test
     public void forceOfWillMayHitACheapCardThatMatters() {
         final Card force = hand("Force of Will");
-        hand("Murktide Regent");
+        hand("Ponder");
         for (final String shown : new String[] {"Amulet of Vigor", "Primeval Titan", "Spelunking", "Scapeshift"}) {
             addCardToZone(shown, opponent, ZoneType.Graveyard);
         }
@@ -325,5 +326,24 @@ public class RivalTest extends AITest {
         final SpellAbility sa = chosen();
         AssertJUnit.assertNotNull(sa);
         AssertJUnit.assertEquals(force, sa.getHostCard());
+    }
+
+    @Test
+    public void brainstormBeforeTheFetchLandWithTooManyLands() {
+        addCards("Island", 3, ai);
+        final Card fetch = addCard("Flooded Strand", ai);
+        final Card brainstorm = hand("Brainstorm");
+        final Card first = hand("Island"), second = hand("Island");
+        awake();
+        ai.addMaxLandPlays(game.getNextTimestamp(), -1);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(brainstorm, sa.getHostCard());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        game.getStack().resolveStack();
+        AssertJUnit.assertTrue(gameStateToString(game), first.isInZone(ZoneType.Library) && second.isInZone(ZoneType.Library));
+        final SpellAbility next = chosen();
+        AssertJUnit.assertNotNull(next);
+        AssertJUnit.assertEquals(fetch, next.getHostCard());
     }
 }

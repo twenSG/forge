@@ -363,6 +363,11 @@ public final class Rival {
         return answer == null && PARTS.contains("b") ? guard(() -> Timing.answer(ai, choices, canCast), null) : answer;
     }
 
+    /** Wasteland at the best moment, or null. */
+    public static SpellAbility wasteland(final Player ai, final List<SpellAbility> choices) {
+        return PARTS.contains("w") && plays(ai) && !ai.getGame().isSimulationCopy() ? guard(() -> Timing.wasteland(ai, choices), null) : null;
+    }
+
     /** Of two lands that are as good, the one that could still be used. */
     public static int landBonus(final Player ai, final Card land) {
         return PARTS.contains("w") && land.isUntapped() && plays(ai) ? 10 : 0;
