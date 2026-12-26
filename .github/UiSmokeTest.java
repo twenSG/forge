@@ -47,6 +47,7 @@ public class UiSmokeTest {
         final Thread t = new Thread(() -> {
             int code = 0;
             try {
+                profileStart();
                 saver();
                 if (Boolean.getBoolean("thor")) {
                     thor();
@@ -108,6 +109,36 @@ public class UiSmokeTest {
         }
     }
 
+    /** Where the time goes while the app starts: the calls that the loading thread and the drawing thread are in. */
+    private static void profileStart() {
+        final long start = System.currentTimeMillis();
+        final java.util.Map<String, Integer> calls = new java.util.TreeMap<>();
+        final Thread sampler = new Thread(() -> {
+            try {
+                while (FModelLoaded == 0) {
+                    for (final java.util.Map.Entry<Thread, StackTraceElement[]> e : Thread.getAllStackTraces().entrySet()) {
+                        final StackTraceElement[] at = e.getValue();
+                        for (int i = 1; i < at.length; i++) {
+                            final String name = at[i].getClassName() + "." + at[i].getMethodName();
+                            if (name.equals("forge.model.FModel.initialize") || name.startsWith("forge.Forge.lambda$create") || name.contains("Forge.lambda$afterDbLoaded")
+                                    || name.equals("forge.model.FModel.loadDynamicGamedata") || name.equals("forge.StaticData.<init>")) {
+                                calls.merge((name.substring(name.lastIndexOf('.', name.lastIndexOf('.') - 1) + 1)) + ":" + at[i].getLineNumber() + " > " + at[i - 1].getMethodName(), 1, Integer::sum);
+                                break;
+                            }
+                        }
+                    }
+                    Thread.sleep(20);
+                }
+                System.out.println("TURN start took " + (System.currentTimeMillis() - start) + " ms");
+                calls.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(25).forEach(c -> System.out.println("TURN start " + c.getValue() * 20 + " ms " + c.getKey()));
+            } catch (InterruptedException e) { }
+        });
+        sampler.setDaemon(true);
+        sampler.start();
+    }
+
+    private static volatile int FModelLoaded;
+
     private interface Step { Object run() throws Exception; }
 
     @SuppressWarnings("unchecked")
@@ -140,7 +171,10 @@ public class UiSmokeTest {
         throw new AssertionError("Timeout: " + what + ", screen " + Forge.getCurrentScreen() + ", overlay " + FOverlay.getTopOverlay());
     }
 
+    private static void started() { FModelLoaded = 1; }
+
     private static void picture(final String name) throws Exception {
+        started();
         if (!name.equals("failed") && String.valueOf(Forge.getCurrentScreen()).contains("Bug")) {
             throw new AssertionError("The app reports a crash");
         }
@@ -485,34 +519,25 @@ public class UiSmokeTest {
         data.setUserDeck(decks.get(0));
         data.setEventNames(new java.util.ArrayList<>(List.of("a", "b", "c", "d")));
 
-        final com.thoughtworks.xstream.XStream old = new com.thoughtworks.xstream.XStream();
-        old.setMode(com.thoughtworks.xstream.XStream.NO_REFERENCES);
-        old.omitField(Deck.class, "unplayableAI");
-        final java.lang.reflect.Constructor<?> cards = Class.forName("forge.gamemodes.gauntlet.GauntletIO$DeckSectionToXml").getDeclaredConstructor();
-        cards.setAccessible(true);
-        old.registerConverter((com.thoughtworks.xstream.converters.Converter) cards.newInstance());
-        final String xml = old.toXML(data);
-        System.out.println("TURN old save: " + xml.substring(0, Math.min(xml.length(), 1800)).replaceAll("\\s+", " "));
-        if (!xml.contains("Lambda")) { throw new AssertionError("Not like the saves of the iPhone"); }
         final File file = forge.gamemodes.gauntlet.GauntletIO.getGauntletFile("Quick_1");
         file.getParentFile().mkdirs();
-        try (java.io.OutputStream out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(file.toPath()))) { out.write(xml.getBytes("UTF-8")); }
+        forge.gamemodes.gauntlet.GauntletIO.saveGauntlet(data);
+        final String good = new String(new java.util.zip.GZIPInputStream(Files.newInputStream(file.toPath())).readAllBytes(), "UTF-8");
+        final java.lang.reflect.Field label = forge.deck.DeckSection.class.getDeclaredField("nameLbl");
+        label.setAccessible(true);
 
-        for (int i = 0; i < 3; i++) { //the old file as Linux writes it and as the iPhone does, then the same one saved again
-            if (i == 1) {
-                final StringBuilder phone = new StringBuilder(xml);
-                int at;
-                while ((at = phone.indexOf("<forge.deck.DeckSection serialization")) >= 0) {
-                    final String end = "</forge.deck.DeckSection>";
-                    int to = phone.indexOf(end, at) + end.length();
-                    if (phone.substring(at, to).contains("<default>")) { to = phone.indexOf(end, to) + end.length(); } //one in the other
-                    final String part = phone.substring(at, to);
-                    final forge.deck.DeckSection section = part.contains("lblMainDeck") ? forge.deck.DeckSection.Main : forge.deck.DeckSection.Sideboard;
-                    phone.replace(at, to, "<forge.deck.DeckSection><name>" + section.name() + "</name><ordinal>" + section.ordinal() + "</ordinal><nameLbl>lbl</nameLbl>"
-                            + "<fnValidator class=\"forge.deck.DeckSection$Validators$$Lambda$1\"/></forge.deck.DeckSection>");
+        for (int i = 0; i < 4; i++) { //as saved now, then in the forms that the iPhone can have written
+            if (i > 0) {
+                String phone = good;
+                for (final forge.deck.DeckSection s : forge.deck.DeckSection.values()) {
+                    final String lambda = "<fnValidator class=\"forge.deck.DeckSection$Validators$$Lambda$1\"/>", text = "<nameLbl>" + label.get(s) + "</nameLbl>";
+                    final String name = "<name>" + s.name() + "</name><ordinal>" + s.ordinal() + "</ordinal>", tag = "forge.deck.DeckSection";
+                    final String inside = i == 1 ? "<" + tag + ">" + name + lambda + text
+                            : "<" + tag + " serialization=\"custom\"><java.lang.Enum><default>" + (i == 2 ? name : "") + "</default></java.lang.Enum><" + tag + "><default>" + lambda + text + "</default></" + tag + ">";
+                    phone = phone.replace("<" + tag + ">" + s.name() + "</" + tag + ">", inside + "</" + tag + ">");
                 }
-                System.out.println("TURN phone save: " + phone.substring(300, 1100).replaceAll("\\s+", " "));
-                try (java.io.OutputStream out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(file.toPath()))) { out.write(phone.toString().getBytes("UTF-8")); }
+                if (!phone.contains("Lambda")) { throw new AssertionError("Not like the saves of the iPhone: " + good.substring(0, 900)); }
+                try (java.io.OutputStream out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(file.toPath()))) { out.write(phone.getBytes("UTF-8")); }
             }
             final forge.gamemodes.gauntlet.GauntletData loaded = forge.gamemodes.gauntlet.GauntletIO.loadGauntlet(file);
             if (loaded == null || loaded.getDecks().size() != 4) { throw new AssertionError("Gauntlet not loaded, time " + i); }
