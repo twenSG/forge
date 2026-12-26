@@ -278,7 +278,8 @@ public class Forge implements ApplicationListener {
                 safeToClose = false;
                 ImageKeys.setIsLibGDXPort(GuiBase.getInterface().isLibgdxPort());
                 FModel.progressCeiling = 850; //the card databases fill the bar to 85%, the steps below take it from there
-                FModel.initialize(getSplashScreen().getProgressBar(), null);
+                FModel.initialize(getSplashScreen().getProgressBar(), null, false);
+                forge.model.DeckGenLater.start();
 
                 splashStep(getLocalizer().getMessage("lblLoadingFonts"), 850);
                 FSkinFont.preloadAll(locale);

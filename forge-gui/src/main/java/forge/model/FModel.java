@@ -493,6 +493,7 @@ public final class FModel {
     private static volatile boolean deckGenMatrixLoaded = false;
 
     public static boolean isdeckGenMatrixLoaded(){
+        DeckGenLater.await();
         return deckGenMatrixLoaded;
     }
 

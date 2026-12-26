@@ -159,6 +159,10 @@ public class UiSmokeTest {
                 //on the UI thread, and not before the app has made its first screen
                 if (Gdx.app != null && Gdx.graphics != null && Gdx.gl != null && started()
                         && UiSmokeTest.<Boolean>ui(condition::getAsBoolean)) {
+                    if (what.equals("home screen")) {
+                        System.out.println("TURN home screen " + java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime() + " ms after the start");
+                        FModelLoaded = 1;
+                    }
                     Thread.sleep(1200); //let animations end
                     System.out.println("STEP " + what);
                     return;
@@ -475,6 +479,9 @@ public class UiSmokeTest {
                 throw new AssertionError("Not a meta deck: " + deck.getName());
             }
         }
+        ui(() -> { gauntlet.setSelectedDeckType(DeckType.MODERN_CARDGEN_DECK); return null; });
+        if (gauntlet.getDeck() == null || gauntlet.getLstDecks().getItemCount() < 5) { throw new AssertionError("No card-based random decks"); }
+        ui(() -> { gauntlet.setSelectedDeckType(DeckType.RANDOM_DECK); return null; });
         picture("random");
 
         //a match with meta decks, which the app must remember after a restart
@@ -512,6 +519,7 @@ public class UiSmokeTest {
     private static void gauntlets() throws Exception {
         final forge.gamemodes.gauntlet.GauntletData data = new forge.gamemodes.gauntlet.GauntletData();
         data.setName("Quick_1");
+        data.stamp();
         final List<Deck> decks = new java.util.ArrayList<>();
         for (int i = 0; i < 4; i++) { decks.add(forge.deck.MetaDeckPack.get().getRandomDeck("Modern", true)); }
         data.setDecks(decks);
