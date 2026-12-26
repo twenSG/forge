@@ -248,18 +248,28 @@ public final class MetaDeckPack {
         return new Deck(deck, deck.getName().substring(0, deck.getName().length() - 1) + ", " + note + ")");
     }
 
+    /** From the newest pack, or from the one that came with the app if the other one is older than that. */
     private static List<String> readLines(final String entryName) {
         final MetaDeckPack pack = get();
-        if (pack != null) {
-            try (ZipFile zip = new ZipFile(pack.file); BufferedReader reader = open(zip, entryName)) {
+        final File[] files = {pack == null ? null : pack.file, new File(ForgeConstants.LISTS_DIR + FILE_NAME)};
+        for (final File file : files) {
+            if (file == null || !file.exists()) {
+                continue;
+            }
+            try (ZipFile zip = new ZipFile(file)) {
+                if (zip.getEntry(entryName) == null) {
+                    continue;
+                }
                 final List<String> result = new ArrayList<>();
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    result.add(line);
+                try (BufferedReader reader = open(zip, entryName)) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        result.add(line);
+                    }
                 }
                 return result;
-            } catch (IOException e) {
-                Logger.warn(e, "Not in the meta decks: " + entryName);
+            } catch (IOException | RuntimeException e) {
+                Logger.warn(e, "Could not read " + entryName + " in " + file);
             }
         }
         return new ArrayList<>();

@@ -177,6 +177,17 @@ public class UiSmokeTest {
         Thread.sleep(1500);
     }
 
+    /** Such as the cards that the AI cannot play well. The coin closes itself. */
+    private static void closeMessages() throws Exception {
+        for (int i = 0; i < 40 && ui(() -> FOverlay.getTopOverlay() != null); i++) {
+            if (ui(() -> FOverlay.getTopOverlay() instanceof forge.screens.match.CoinFlipOverlay)) {
+                Thread.sleep(500);
+            } else {
+                press("OK");
+            }
+        }
+    }
+
     private static void choose(final String what, final int index) throws Exception {
         waitFor("choice of " + what, 60, () -> FOverlay.getTopOverlay() != null && find(FOverlay.getTopOverlay(), FChoiceList.class, null) != null);
         ui(() -> {
@@ -270,9 +281,7 @@ public class UiSmokeTest {
             Thread.sleep(6000);
             measure("match " + round);
             picture("match-" + round);
-            while (ui(() -> FOverlay.getTopOverlay() != null)) {
-                press("OK"); //cards that the AI cannot play well
-            }
+            closeMessages();
             ui(() -> { MatchController.instance.getGameController().concede(); return null; });
             waitFor("result", 60, () -> {
                 for (final FOverlay o : FOverlay.getOverlays()) {
@@ -315,9 +324,7 @@ public class UiSmokeTest {
             for (int game = 1; game <= 2; game++) {
                 waitFor("game " + game, 120, UiSmokeTest::isPlaying);
                 Thread.sleep(5000);
-                while (ui(() -> FOverlay.getTopOverlay() != null)) {
-                    press("OK");
-                }
+                closeMessages();
                 ui(() -> {
                     final Game g = MatchController.getHostedMatch().getGame();
                     for (final Player player : g.getPlayers()) {
