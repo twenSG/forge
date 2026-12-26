@@ -225,4 +225,105 @@ public class RivalTest extends AITest {
         AssertJUnit.assertNotNull(sa);
         AssertJUnit.assertEquals(ponder, sa.getHostCard());
     }
+
+    @Test
+    public void wastelandWaitsForTheUpkeepOfTheOpponent() {
+        final Card wasteland = addCard("Wasteland", ai);
+        addCards("Island", 4, ai);
+        final Card tapped = addCard("Underground Sea", opponent), untapped = addCard("Underground Sea", opponent);
+        tapped.setTapped(true);
+        hand("Island");
+        hand("Island");
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
+        ai.addMaxLandPlays(game.getNextTimestamp(), -1);
+        final SpellAbility own = chosen();
+        AssertJUnit.assertTrue("" + own, own == null || !own.getHostCard().equals(wasteland));
+        game.getPhaseHandler().devModeSet(PhaseType.UPKEEP, opponent);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(wasteland, sa.getHostCard());
+        AssertJUnit.assertEquals(untapped, sa.getTargets().getFirstTargetedCard());
+    }
+
+    private void opponentWastes(final Card land) {
+        final SpellAbility waste = addCard("Wasteland", opponent).getSpellAbilities().stream().filter(sa -> !sa.isManaAbility() && sa.usesTargeting()).findFirst().get();
+        waste.setActivatingPlayer(opponent);
+        waste.getTargets().add(land);
+        game.getStack().add(waste);
+    }
+
+    @Test
+    public void theManaOfALandThatDiesGoesIntoBrainstorm() {
+        final Card sea = addCard("Volcanic Island", ai);
+        final Card brainstorm = hand("Brainstorm");
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.UPKEEP, ai);
+        opponentWastes(sea);
+        final SpellAbility tap = chosen();
+        AssertJUnit.assertTrue("" + tap, tap != null && tap.isManaAbility() && tap.getHostCard().equals(sea));
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, tap, null));
+        AssertJUnit.assertEquals(1, ai.getManaPool().totalMana());
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(brainstorm, sa.getHostCard());
+    }
+
+    @Test
+    public void brainstormWaitsForTheEndStep() {
+        addCards("Island", 4, ai);
+        final Card brainstorm = hand("Brainstorm");
+        awake();
+        final SpellAbility own = chosen();
+        AssertJUnit.assertTrue("" + own, own == null || !own.getHostCard().equals(brainstorm));
+        game.getPhaseHandler().devModeSet(PhaseType.END_OF_TURN, opponent);
+        final SpellAbility end = chosen();
+        AssertJUnit.assertNotNull(end);
+        AssertJUnit.assertEquals(brainstorm, end.getHostCard());
+    }
+
+    @Test
+    public void brainstormHidesTheBestCardFromThoughtseize() {
+        addCards("Island", 1, ai);
+        final Card brainstorm = hand("Brainstorm");
+        final Card murktide = hand("Murktide Regent");
+        hand("Island");
+        awake();
+        opponentCasts("Thoughtseize", ai);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(brainstorm, sa.getHostCard());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        game.getStack().resolveStack();
+        AssertJUnit.assertTrue(gameStateToString(game), murktide.isInZone(ZoneType.Library));
+    }
+
+    @Test
+    public void brainstormLooksForForceOfWill() {
+        addCards("Island", 1, ai);
+        final Card brainstorm = hand("Brainstorm");
+        hand("Murktide Regent");
+        hand("Island");
+        for (int i = 0; i < 4; i++) {
+            addCardToZone("Force of Will", ai, ZoneType.Library);
+        }
+        awake();
+        opponentCasts("Jace, the Mind Sculptor");
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(brainstorm, sa.getHostCard());
+    }
+
+    @Test
+    public void forceOfWillMayHitACheapCardThatMatters() {
+        final Card force = hand("Force of Will");
+        hand("Murktide Regent");
+        for (final String shown : new String[] {"Amulet of Vigor", "Primeval Titan", "Spelunking", "Scapeshift"}) {
+            addCardToZone(shown, opponent, ZoneType.Graveyard);
+        }
+        opponentCasts("Amulet of Vigor");
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(force, sa.getHostCard());
+    }
 }

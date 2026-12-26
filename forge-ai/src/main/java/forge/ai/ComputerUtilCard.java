@@ -372,7 +372,7 @@ public class ComputerUtilCard {
         }
 
         return lands.stream()
-                .max(Comparator.comparingInt(c -> evaluateLandRemovalPriority(ai, c, removal)))
+                .max(Comparator.comparingInt(c -> evaluateLandRemovalPriority(ai, c, removal) + forge.ai.rival.Rival.landBonus(ai, c)))
                 .orElse(null);
     }
 

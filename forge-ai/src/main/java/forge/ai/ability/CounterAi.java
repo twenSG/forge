@@ -165,7 +165,7 @@ public class CounterAi extends SpellAbilityAi {
             String logic = sa.getParam("AILogic");
             if (logic.startsWith("MinCMC.")) { // TODO fix Daze and fold into AITgts
                 int minCMC = Integer.parseInt(logic.substring(7));
-                if (tgtCMC < minCMC) {
+                if (tgtCMC < minCMC && !forge.ai.rival.Rival.ignoresMinimum(ai, tgtSA)) {
                     return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
                 }
             } else if ("NullBrooch".equals(logic)) {

@@ -2581,7 +2581,7 @@ public class AiController {
             // that memory, and choosing it again would end the decision (the play is refused) with the other plays never looked at
             saList.removeIf(this::isFailedCast);
         }
-        final SpellAbility yardAnswer = forge.ai.rival.Rival.graveyardAnswer(player, saList, sa -> !isFailedCast(sa) && ComputerUtilCost.canPayCost(sa, player, false));
+        final SpellAbility yardAnswer = forge.ai.rival.Rival.answer(player, saList, sa -> !isFailedCast(sa) && ComputerUtilCost.canPayCost(sa, player, false));
         if (yardAnswer != null) {
             return yardAnswer;
         }
@@ -4248,6 +4248,10 @@ public class AiController {
                     sa.getParamOrDefault("ChangeNum", "1"), sa))) : null;
             if (rampPick != null) {
                 return rampPick;
+            }
+            final Card rivalPick = forge.ai.rival.Rival.putBack(player, destination, origin, fetchList);
+            if (rivalPick != null && deckPlan(player).combos.isEmpty()) {
+                return rivalPick;
             }
             final Card forCombo = deckPlan(player).combos.choose(player, destination, origin, fetchList);
             if (forCombo != null) {

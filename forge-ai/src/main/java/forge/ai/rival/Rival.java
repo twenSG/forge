@@ -46,7 +46,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyol");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbm");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -299,7 +299,8 @@ public final class Rival {
 
     private static SpellAbility digs(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
-        if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai)
+        final boolean end = PARTS.contains("b") && phase.is(PhaseType.END_OF_TURN) && phase.getPlayerTurn().isOpponentOf(ai);
+        if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai) && !end
                 || ai.getCardsIn(ZoneType.Library).size() < 10) {
             return null;
         }
@@ -308,7 +309,7 @@ public final class Rival {
         int kept = 0; //for the cheapest counterspell
         for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
             final SpellAbility sa = c.getFirstSpellAbility();
-            if (!danger && sa != null && sa.getApi() == ApiType.Counter && c.getCMC() <= mana) {
+            if (!danger && !end && sa != null && sa.getApi() == ApiType.Counter && c.getCMC() <= mana) {
                 kept = kept == 0 ? c.getCMC() : Math.min(kept, c.getCMC());
             }
         }
@@ -331,7 +332,7 @@ public final class Rival {
         return best;
     }
 
-    private static boolean looksForCards(final SpellAbility sa) {
+    static boolean looksForCards(final SpellAbility sa) {
         if (sa.getApi() == null) {
             return false;
         }
@@ -353,14 +354,34 @@ public final class Rival {
         }
     }
 
-    /** An answer to a big creature that comes back from a graveyard, or null. */
-    public static SpellAbility graveyardAnswer(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
-        return PARTS.contains("y") && plays(ai) && !ai.getGame().getStack().isEmpty() ? guard(() -> GraveyardAnswer.find(ai, choices, canCast), null) : null;
+    /** What to do in response to the opponent, apart from a counterspell, or null. */
+    public static SpellAbility answer(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        if (!plays(ai) || ai.getGame().getStack().isEmpty() || ai.getGame().isSimulationCopy()) {
+            return null;
+        }
+        final SpellAbility answer = PARTS.contains("y") ? guard(() -> GraveyardAnswer.find(ai, choices, canCast), null) : null;
+        return answer == null && PARTS.contains("b") ? guard(() -> Timing.answer(ai, choices, canCast), null) : answer;
+    }
+
+    /** Of two lands that are as good, the one that could still be used. */
+    public static int landBonus(final Player ai, final Card land) {
+        return PARTS.contains("w") && land.isUntapped() && plays(ai) ? 10 : 0;
+    }
+
+    /** The card that goes from the hand to the library, or null for the original choice. */
+    public static Card putBack(final Player ai, final ZoneType destination, final List<ZoneType> origin, final CardCollectionView options) {
+        return PARTS.contains("b") && destination == ZoneType.Library && origin.size() == 1 && origin.contains(ZoneType.Hand) && plays(ai)
+                ? guard(() -> Timing.putBack(ai, options), null) : null;
+    }
+
+    /** Whether Force of Will or Daze may be used on a spell that costs less than they are usually kept for. */
+    public static boolean ignoresMinimum(final Player ai, final SpellAbility target) {
+        return PARTS.contains("m") && plays(ai) && guard(() -> Timing.isWorthAFreeCounterspell(ai, target), false);
     }
 
     /** City of Traitors gives its mana before the next land takes it away. The mana ability, or null. */
     public static SpellAbility tapFirst(final Player ai) {
-        return PARTS.contains("l") && plays(ai) ? guard(() -> FadingLand.next(ai), null) : null;
+        return PARTS.contains("l") && plays(ai) && !ai.getGame().isSimulationCopy() ? guard(() -> FadingLand.next(ai), null) : null;
     }
 
     /** Whether the land stays in the hand so that City of Traitors stays in play. */
@@ -370,7 +391,9 @@ public final class Rival {
 
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
-        return waitsForCombat(ai, sa) || PARTS.contains("y") && plays(ai) && guard(() -> GraveyardAnswer.waits(ai, sa), false);
+        return waitsForCombat(ai, sa) || PARTS.contains("y") && plays(ai) && guard(() -> GraveyardAnswer.waits(ai, sa), false)
+                || (PARTS.contains("w") && sa.isActivatedAbility() || PARTS.contains("b") && sa.isSpell()) && plays(ai) && !ai.getGame().isSimulationCopy()
+                        && guard(() -> Timing.waits(ai, sa), false);
     }
 
     /** A much bigger creature is worth more than the attack of the small ones that pay for it (Hogaak, Arisen Necropolis). */
@@ -478,7 +501,7 @@ public final class Rival {
     }
 
     /** The creatures of an opponent win in about two attacks, or its side is much better. */
-    private static boolean isInDanger(final Player ai) {
+    static boolean isInDanger(final Player ai) {
         for (final Player opponent : ai.getOpponents()) {
             int power = 0;
             for (final Card c : opponent.getCreaturesInPlay()) {

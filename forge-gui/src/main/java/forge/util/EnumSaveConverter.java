@@ -1,5 +1,10 @@
 package forge.util;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.HashMap;
+import java.util.Map;
+
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.converters.Converter;
 import com.thoughtworks.xstream.converters.MarshallingContext;
@@ -35,22 +40,51 @@ public final class EnumSaveConverter implements Converter {
             return Enum.valueOf(type, reader.getValue().trim());
         }
         //the older form: <name>Main</name><ordinal>0</ordinal> and the fields of the enum itself
-        Object result = null;
+        final Map<String, String> values = new HashMap<>();
+        collect(reader, values, 0);
+        for (final Object constant : type.getEnumConstants()) {
+            if (((Enum<?>) constant).name().equals(values.get("name"))) {
+                return constant;
+            }
+        }
+        //without the name: the constant with the same texts, such as nameLbl
+        for (final Object constant : type.getEnumConstants()) {
+            if (hasTexts(constant, type, values)) {
+                return constant;
+            }
+        }
+        throw new ConversionException("No constant of " + type.getName());
+    }
+
+    private static void collect(final HierarchicalStreamReader reader, final Map<String, String> values, final int depth) {
         while (reader.hasMoreChildren()) {
             reader.moveDown();
-            if (result == null && "name".equals(reader.getNodeName()) && !reader.hasMoreChildren()) {
-                final String name = reader.getValue().trim();
-                for (final Object constant : type.getEnumConstants()) {
-                    if (((Enum<?>) constant).name().equals(name)) {
-                        result = constant;
-                    }
+            if (reader.hasMoreChildren()) {
+                if (depth < 4) {
+                    collect(reader, values, depth + 1);
                 }
+            } else if (!values.containsKey(reader.getNodeName())) {
+                values.put(reader.getNodeName(), reader.getValue().trim());
             }
             reader.moveUp();
         }
-        if (result == null) {
-            throw new ConversionException("No constant of " + type.getName());
+    }
+
+    private static boolean hasTexts(final Object constant, final Class<?> type, final Map<String, String> values) {
+        boolean found = false;
+        for (final Field field : type.getDeclaredFields()) {
+            if (field.getType() == String.class && !Modifier.isStatic(field.getModifiers()) && values.containsKey(field.getName())) {
+                try {
+                    field.setAccessible(true);
+                    if (!values.get(field.getName()).equals(field.get(constant))) {
+                        return false;
+                    }
+                    found = true;
+                } catch (IllegalAccessException e) {
+                    return false;
+                }
+            }
         }
-        return result;
+        return found;
     }
 }

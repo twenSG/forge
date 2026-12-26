@@ -1,8 +1,6 @@
 package forge.ai.rival;
 
-import java.util.Collections;
-import java.util.Map;
-import java.util.WeakHashMap;
+import java.lang.ref.WeakReference;
 
 import forge.ai.ComputerUtilAbility;
 import forge.ai.ComputerUtilCost;
@@ -28,8 +26,8 @@ import forge.game.zone.ZoneType;
  * the City casts something now: then the City is tapped first, and the land comes after that.
  */
 final class FadingLand {
-    /** What each AI floats mana for. */
-    private static final Map<Player, Card> PLANS = Collections.synchronizedMap(new WeakHashMap<>());
+    /** What the mana is floated for. Weak, so that it does not keep an old game in memory. */
+    private static volatile WeakReference<Card> plan = new WeakReference<>(null);
 
     private FadingLand() {
     }
@@ -54,12 +52,12 @@ final class FadingLand {
             return null;
         }
         if (floating(ai) > 0) {
-            final Card planned = PLANS.get(ai);
-            final SpellAbility spell = planned == null || !planned.isInZone(ZoneType.Hand) ? null : planned.getFirstSpellAbility();
+            final Card planned = plan.get();
+            final SpellAbility spell = planned == null || !ai.equals(planned.getOwner()) || planned.getGame() != ai.getGame() || !planned.isInZone(ZoneType.Hand) ? null : planned.getFirstSpellAbility();
             if (spell != null) {
                 spell.setActivatingPlayer(ai);
                 if (spell.canPlay() && ComputerUtilCost.canPayCost(spell, ai, false)) {
-                    PLANS.remove(ai);
+                    plan = new WeakReference<>(null);
                     return spell;
                 }
             }
@@ -87,7 +85,7 @@ final class FadingLand {
                     sa.setActivatingPlayer(ai);
                     if (sa.canPlay()) {
                         RivalLog.land(city, land, c);
-                        PLANS.put(ai, c);
+                        plan = new WeakReference<>(c);
                         return sa;
                     }
                 }

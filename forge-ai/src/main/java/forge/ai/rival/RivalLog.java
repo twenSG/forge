@@ -35,6 +35,12 @@ public final class RivalLog {
         }
     }
 
+    static void time(final String when, final Card c) {
+        if (out != null && !c.getGame().isSimulationCopy()) {
+            out.accept("TIMING  " + c.getName() + " " + when);
+        }
+    }
+
     static void dig(final Card c, final boolean danger) {
         if (out != null) {
             out.accept("DIG     " + c.getName() + (danger ? " in danger" : ""));

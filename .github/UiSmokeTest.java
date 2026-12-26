@@ -493,12 +493,27 @@ public class UiSmokeTest {
         old.registerConverter((com.thoughtworks.xstream.converters.Converter) cards.newInstance());
         final String xml = old.toXML(data);
         System.out.println("TURN old save: " + xml.substring(0, Math.min(xml.length(), 1800)).replaceAll("\\s+", " "));
-        if (!xml.contains("Lambda") || !xml.contains("<ordinal>")) { throw new AssertionError("Not like the saves of the iPhone"); }
+        if (!xml.contains("Lambda")) { throw new AssertionError("Not like the saves of the iPhone"); }
         final File file = forge.gamemodes.gauntlet.GauntletIO.getGauntletFile("Quick_1");
         file.getParentFile().mkdirs();
         try (java.io.OutputStream out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(file.toPath()))) { out.write(xml.getBytes("UTF-8")); }
 
-        for (int i = 0; i < 2; i++) { //the old file, then the same one saved again
+        for (int i = 0; i < 3; i++) { //the old file as Linux writes it and as the iPhone does, then the same one saved again
+            if (i == 1) {
+                final StringBuilder phone = new StringBuilder(xml);
+                int at;
+                while ((at = phone.indexOf("<forge.deck.DeckSection serialization")) >= 0) {
+                    final String end = "</forge.deck.DeckSection>";
+                    int to = phone.indexOf(end, at) + end.length();
+                    if (phone.substring(at, to).contains("<default>")) { to = phone.indexOf(end, to) + end.length(); } //one in the other
+                    final String part = phone.substring(at, to);
+                    final forge.deck.DeckSection section = part.contains("lblMainDeck") ? forge.deck.DeckSection.Main : forge.deck.DeckSection.Sideboard;
+                    phone.replace(at, to, "<forge.deck.DeckSection><name>" + section.name() + "</name><ordinal>" + section.ordinal() + "</ordinal><nameLbl>lbl</nameLbl>"
+                            + "<fnValidator class=\"forge.deck.DeckSection$Validators$$Lambda$1\"/></forge.deck.DeckSection>");
+                }
+                System.out.println("TURN phone save: " + phone.substring(300, 1100).replaceAll("\\s+", " "));
+                try (java.io.OutputStream out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(file.toPath()))) { out.write(phone.toString().getBytes("UTF-8")); }
+            }
             final forge.gamemodes.gauntlet.GauntletData loaded = forge.gamemodes.gauntlet.GauntletIO.loadGauntlet(file);
             if (loaded == null || loaded.getDecks().size() != 4) { throw new AssertionError("Gauntlet not loaded, time " + i); }
             for (int d = 0; d < 4; d++) {
