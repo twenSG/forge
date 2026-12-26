@@ -58,7 +58,7 @@ jobs:
               # the app shows an error window for these and goes on
               ! grep -E "NullPointerException|ClassCastException|IndexOutOfBounds|ConcurrentModification" "$RUNNER_TEMP/$name.log" || code=1
             done
-            echo "=== $name"; grep -E "^STEP|^DECK|^BUTTONS|^OVERLAY|SMOKE|Exception|^	at |^java.lang" "$RUNNER_TEMP/$name.log" | head -250
+            echo "=== $name"; grep -E "^STEP|^DECK|^BUTTONS|^TURN|^NOT|^OVERLAY|SMOKE|Exception|^	at |^java.lang" "$RUNNER_TEMP/$name.log" | head -250
             cp "$RUNNER_TEMP/$name.log" "$RUNNER_TEMP/shots/" 
           done
           exit $code

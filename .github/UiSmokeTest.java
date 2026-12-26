@@ -583,29 +583,38 @@ public class UiSmokeTest {
 
     /** Some turns, with the controller alone. */
     private static void play(final String name) throws Exception {
-        for (int i = 0; i < 26; i++) {
+        int turn = -1, mine = 0, tries = 0;
+        for (int i = 0; i < 170 && mine < 4; i++) {
             if (!UiSmokeTest.<Boolean>ui(UiSmokeTest::isPlaying)) {
+                System.out.println("NOT PLAYING");
                 return;
             }
-            if (ui(() -> FOverlay.getTopOverlay() != null)) {
-                System.out.println("OVERLAY " + ui(() -> FOverlay.getTopOverlay().toString()));
-                if (i % 5 == 0) { picture(name + "-overlay"); }
-                pad(ControllerSupport.Button.X);
+            final FOverlay overlay = ui(FOverlay::getTopOverlay);
+            if (overlay != null) {
+                System.out.println("OVERLAY " + overlay.getClass().getSimpleName());
+                if (!(overlay instanceof forge.card.CardZoom) && i % 4 == 0) { picture(name + "-overlay"); }
+                pad(overlay instanceof forge.card.CardZoom ? ControllerSupport.Button.B : ControllerSupport.Button.X);
                 continue;
             }
-            final String buttons = button();
-            System.out.println("BUTTONS " + buttons);
-            if (i % 3 == 0) {
-                pad(ControllerSupport.Button.A);
-            } else if (i % 3 == 1) {
-                pad(ControllerSupport.Button.LEFT, ControllerSupport.Button.A);
-            } else {
-                pad(ControllerSupport.Button.X);
+            final forge.game.GameView game = MatchController.instance.getGameView();
+            final boolean my = game.getPlayerTurn() == MatchController.instance.getCurrentPlayer();
+            if (my && game.getTurn() != turn && game.getPhase() == forge.game.phase.PhaseType.MAIN1) {
+                tries++;
+                pad(ControllerSupport.Button.A); //a card of the hand
+                Thread.sleep(600);
+                System.out.println("TURN " + game.getTurn() + " " + button());
+                if (ui(() -> FOverlay.getTopOverlay() == null)) {
+                    pad(ControllerSupport.Button.X); //pays for it, if it is a spell
+                    pad(ControllerSupport.Button.RIGHT);
+                }
+                if (tries % 6 == 0) {
+                    if (second == null) { picture(name + "-turn-" + game.getTurn()); } else { picture2(name + "-turn-" + game.getTurn()); }
+                    turn = game.getTurn();
+                    mine++;
+                }
+                continue;
             }
-            Thread.sleep(700);
-            if (i % 6 == 0) {
-                if (second == null) { picture(name + "-" + i); } else { picture2(name + "-" + i); }
-            }
+            pad(ControllerSupport.Button.X);
         }
     }
 }

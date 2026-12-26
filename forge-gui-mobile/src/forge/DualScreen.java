@@ -69,6 +69,7 @@ public final class DualScreen {
         getPreferences().putBoolean(SWAPPED, opponentAbove).flush();
         if (Forge.getCurrentScreen() instanceof MatchScreen match) {
             match.revalidate(true);
+            ControllerSupport.resetCursor();
         }
     }
 

@@ -26,7 +26,10 @@ adb shell appops set $package MANAGE_EXTERNAL_STORAGE allow
 # the data, as if the app had got it from the release
 mkdir data && unzip -q "$app/assets.zip" -d data && cp "$app/version.txt" data/
 # the app makes its folder at the first start, so that Android gives it the right owner
-adb shell am start -W -n $package/forge.app.Launcher; sleep 15; picture first-start; adb shell am force-stop $package
+adb shell am start -W -n $package/forge.app.Launcher; sleep 20; picture first-start
+# the download from the release, as on a new device (the first time there is no release yet)
+adb shell input tap 100 936; sleep 25; picture downloading; sleep 150; picture downloaded; alive "after the download"
+adb shell am force-stop $package; adb logcat -c
 real=/data/media/0/Android/obb/$package/Forge
 adb shell ls -laZ $real
 adb push data/. /data/local/tmp/forge/ > /dev/null || fail data

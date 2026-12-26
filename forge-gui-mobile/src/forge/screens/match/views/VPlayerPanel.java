@@ -9,6 +9,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 
+import forge.DualScreen;
 import forge.Forge;
 import forge.Graphics;
 import forge.animation.ForgeAnimation;
@@ -159,6 +160,7 @@ public class VPlayerPanel extends FContainer {
 
     /** @return true when zone tabs open over the battlefield instead of shrinking it (the Compact Zone Tabs setting) */
     public static boolean isZoneOverlay() {
+        if (DualScreen.isActive(Forge.getCurrentScreen())) { return false; } //enough room: the hand is a strip over the full width
         if (zoneOverlayCache < 0) { reloadZoneOverlay(); }
         return zoneOverlayCache > 0;
     }

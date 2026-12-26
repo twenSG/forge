@@ -19,6 +19,8 @@ import forge.DualScreen;
 import forge.Forge;
 import forge.Graphics;
 import forge.assets.FSkinFont;
+import forge.card.CardZoom;
+import forge.game.zone.ZoneType;
 import forge.gamemodes.match.YieldController;
 import forge.gui.GuiBase;
 import forge.menu.FMenuBar;
@@ -31,6 +33,8 @@ import forge.screens.match.views.VPlayerPanel;
 import forge.screens.match.views.VPrompt;
 import forge.screens.match.views.VReveal;
 import forge.screens.match.views.VStack;
+import forge.screens.match.views.VUnifiedPhase;
+import forge.screens.match.views.VZoneDisplay;
 import forge.toolbox.FButton;
 import forge.toolbox.FCardPanel;
 import forge.toolbox.FChoiceList;
@@ -76,6 +80,9 @@ public final class ControllerSupport {
         }
     }
 
+    private static final ZoneType[] ZONES = {ZoneType.Hand, ZoneType.Graveyard, ZoneType.Exile, ZoneType.Flashback};
+    private static ZoneType focusZone = ZoneType.Hand; //where the cursor starts
+
     private static final Map<Class<?>, Boolean> tappable = new HashMap<>();
     private static java.lang.reflect.Field labelCommand;
 
@@ -103,6 +110,11 @@ public final class ControllerSupport {
     public static void hideCursor() {
         active = false;
         stop();
+    }
+
+    /** Everything has moved. */
+    public static void resetCursor() {
+        focus = null;
     }
 
     private static void stop() {
@@ -253,6 +265,9 @@ public final class ControllerSupport {
             if (button != Button.A) {
                 taps = 0;
             }
+            if (getTopOverlay() instanceof CardZoom zoom && useCardZoom(zoom, button)) {
+                return;
+            }
             switch (button) {
                 case UP:
                 case DOWN:
@@ -346,6 +361,23 @@ public final class ControllerSupport {
             getMatch().getActivePrompt().getBtnOk().trigger();
         } else {
             getScreen().keyDown(Keys.ENTER);
+        }
+    }
+
+    /** The large card: left and right for the next one, up and down for its text. */
+    private static boolean useCardZoom(final CardZoom zoom, final Button button) {
+        switch (button) {
+            case LEFT: return zoom.fling(300, 0);
+            case RIGHT: return zoom.fling(-300, 0);
+            case UP:
+            case DOWN: return zoom.fling(0, 300);
+            case A: return zoom.fling(0, -300); //play it
+            case B:
+            case X:
+            case Y:
+                CardZoom.hideZoom();
+                return true;
+            default: return false;
         }
     }
 
@@ -462,9 +494,24 @@ public final class ControllerSupport {
     }
 
     private static void nextZone() {
-        if (isPlaying()) {
-            getMatch().getBottomPlayerPanel().setNextSelectedTab(false);
-            focus = null;
+        if (!isPlaying()) {
+            return;
+        }
+        //the hand, and the other zones of the player that have cards
+        final VPlayerPanel mine = getMatch().getBottomPlayerPanel();
+        final VPlayerPanel.InfoTab tab = mine.getSelectedTab();
+        final ZoneType now = tab != null && tab.getDisplayArea() instanceof VZoneDisplay display ? display.getZoneType() : null;
+        final int start = java.util.Arrays.asList(ZONES).indexOf(now);
+        for (int i = 1; i <= ZONES.length; i++) {
+            final ZoneType zone = ZONES[(start + i) % ZONES.length];
+            if (zone == ZoneType.Hand || mine.getPlayer().getZoneSize(zone) > 0) {
+                if (zone != now) {
+                    mine.setSelectedZone(zone);
+                    focus = null;
+                    focusZone = zone;
+                }
+                return;
+            }
         }
     }
 
@@ -620,7 +667,7 @@ public final class ControllerSupport {
                 continue;
             }
             if (match != null && (o instanceof VPrompt || o instanceof VPhaseIndicator || o instanceof FMenuBar && o != openBar
-                    || o instanceof VPlayerPanel.InfoTab)) {
+                    || o instanceof VPlayerPanel.InfoTab || o instanceof VUnifiedPhase)) {
                 continue; //these have their own buttons
             }
             if (o instanceof FList<?> list) {
@@ -710,7 +757,7 @@ public final class ControllerSupport {
                 if (menu ? t.object instanceof forge.menu.FMenuItem
                         : t.object instanceof FCardPanel && isIn(t, match.getBottomPlayerPanel())) {
                     focus = t;
-                    if (menu || forge.game.zone.ZoneType.Hand.equals(((FCardPanel) t.object).getCard().getZone())) {
+                    if (menu || focusZone == ((FCardPanel) t.object).getCard().getZone()) {
                         return;
                     }
                 }
@@ -853,7 +900,10 @@ public final class ControllerSupport {
         }
         drawPreview(g);
         if (focus != null) {
-            final Rectangle r = focus.row >= 0 ? focus.area : focus.object.screenPos;
+            final Rectangle r = new Rectangle(focus.row >= 0 ? focus.area : focus.object.screenPos);
+            if (focus.object instanceof FCardPanel panel && !panel.isTapped() && panel.getCard() != null && panel.getCard().getZone() == ZoneType.Battlefield) {
+                r.width = r.height / FCardPanel.ASPECT_RATIO; //the rest is room to turn it
+            }
             final float line = Math.max(2, Utils.scale(2));
             g.drawRect(line * 2, CURSOR_EDGE, r.x, r.y, r.width, r.height);
             g.drawRect(line, CURSOR, r.x, r.y, r.width, r.height);
