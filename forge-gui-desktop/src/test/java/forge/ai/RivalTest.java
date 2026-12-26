@@ -50,6 +50,17 @@ public class RivalTest extends AITest {
         return plays == null || plays.isEmpty() ? null : plays.get(0);
     }
 
+    /** For the message of a test that fails. */
+    private String why(final Card c) {
+        final StringBuilder text = new StringBuilder();
+        for (final SpellAbility sa : c.getAllPossibleAbilities(ai, false)) {
+            sa.setActivatingPlayer(ai);
+            text.append("WHY ").append(sa).append(" play=").append(sa.canPlay()).append(" pay=").append(ComputerUtilCost.canPayCost(sa, ai, false))
+                    .append(" ai=").append(((PlayerControllerAi) ai.getController()).getAi().canPlaySa(sa)).append(" convoked=").append(sa.getTappedForConvoke()).append("; ");
+        }
+        return text + gameStateToString(game);
+    }
+
     private void opponentCasts(final String name, final GameObject... targets) {
         game.getPhaseHandler().devModeSet(PhaseType.MAIN1, opponent);
         final SpellAbility sa = addCardToZone(name, opponent, ZoneType.Hand).getFirstSpellAbility();
@@ -140,8 +151,8 @@ public class RivalTest extends AITest {
         addCards("Stitcher's Supplier", 2, ai);
         awake();
         final SpellAbility sa = chosen();
-        AssertJUnit.assertNotNull(sa);
-        AssertJUnit.assertEquals(hogaak, sa.getHostCard());
+        AssertJUnit.assertNotNull(why(hogaak), sa);
+        AssertJUnit.assertEquals(why(hogaak), hogaak, sa.getHostCard());
     }
 
     @Test
@@ -151,8 +162,15 @@ public class RivalTest extends AITest {
         hand("Show and Tell");
         hand("Emrakul, the Aeons Torn");
         awake();
-        playUntilPhase(game, PhaseType.COMBAT_BEGIN);
-        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Emrakul, the Aeons Torn"));
+        final SpellAbility first = chosen();
+        AssertJUnit.assertTrue("" + first, first != null && first.isManaAbility());
+        final StringBuilder steps = new StringBuilder();
+        for (int i = 0; i < 30 && !game.getPhaseHandler().is(PhaseType.COMBAT_BEGIN) && !game.getPhaseHandler().is(PhaseType.END_OF_TURN); i++) {
+            game.getPhaseHandler().mainLoopStep();
+            steps.append(game.getPhaseHandler().getPhase()).append(" pool=").append(ai.getManaPool().totalMana()).append(" stack=").append(game.getStack().size())
+                    .append(" lands=").append(ai.getLandsInPlay()).append('\n');
+        }
+        AssertJUnit.assertEquals(steps + gameStateToString(game), 1, countCardsWithName(game, "Emrakul, the Aeons Torn"));
     }
 
     @Test
