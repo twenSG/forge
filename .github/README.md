@@ -24,7 +24,8 @@ In the game, choose **Rival** as the AI profile.
 - **Plays on your turn.** Brainstorm at the end of your turn or in response to discard, Wasteland in your upkeep, Daze only when you cannot pay, answers to reanimation, and removal in response to Thassa's Oracle.
 - **Plays combo.** Doomsday piles, and the Goblin Welder and Sewer-veillance Cam loops with Emry, Lion's Eye Diamond and Agatha's Soul Cauldron.
 - **Learns.** Cards that hurt it get a higher value in later games. **Settings > Rival: what it learned** shows the list and can reset it.
-- **Stays fair.** It does not look at your hand or at the order of your library. When it looks ahead, it does know which cards are in your deck, as the other AIs of Forge do.
+- **Stays fair.** It does not look at your hand or at your library. It must recognize your deck from the cards that you play. If it recognized your deck in one game, it remembers it for the other games of the match, as a person does. (One exception: after game 1, the sideboard plan of Forge reads your main deck.)
+- **Updates itself.** Small rules and numbers of the AI come from this page when the game starts, so most improvements need no new app. **Settings > Rival: what it learned** shows the version of the rules.
 
 ## Which Legacy decks can it play?
 
@@ -34,28 +35,28 @@ The goal is a tick for each of the 20 most played Legacy decks ([MTGGoldfish](ht
 
 | | Deck | Win rate |
 |---|---|---|
-| ✅ | Boros Energy | 79% |
-| ✅ | Mardu Energy | 73% |
-| ✅ | Eldrazi | 68% |
-| ✅ | Sneak and Show | 61% |
+| ✅ | Boros Energy | 75% |
+| ✅ | Mardu Energy | 68% |
+| ✅ | Eldrazi | 67% |
+| ✅ | Doomsday | 60% |
 | ✅ | Hogaak Tempo | 59% |
-| ✅ | Dimir Reanimator | 55% |
-| ✅ | Death and Taxes | 55% |
-| 🟡 | Sewer-Cam Combo | 51% |
-| 🟡 | Beanstalk Control | 51% |
-| 🟡 | Elves | 51% |
-| 🟡 | Aluren | 51% |
-| 🟡 | Selesnya Depths | 50% |
-| 🟡 | Doomsday | 49% |
-| 🟡 | LED Dredge | 47% |
-| ❌ | Izzet Delver | 45% |
-| ❌ | Azorius Tempo | 44% |
+| ✅ | Death and Taxes | 54% |
+| ✅ | Sneak and Show | 53% |
+| 🟡 | Dimir Reanimator | 53% |
+| 🟡 | Mystic Forge Combo | 50% |
+| 🟡 | Elves | 50% |
+| 🟡 | Sewer-Cam Combo | 49% |
+| 🟡 | Beanstalk Control | 47% |
+| ❌ | Aluren | 46% |
 | ❌ | Rakdos Reanimator | 44% |
-| ❌ | Lands | 44% |
-| ❌ | Mystic Forge Combo | 42% |
-| ❌ | The EPIC Storm | 14% |
+| ❌ | Azorius Tempo | 44% |
+| ❌ | Selesnya Depths | 44% |
+| ❌ | LED Dredge | 43% |
+| ❌ | Izzet Delver | 43% |
+| ❌ | Lands | 42% |
+| ❌ | The EPIC Storm | 9% |
 
-Test of 27 December 2026: 10,892 games with 1,265 real decks that went 5-0 in MTGO leagues in the last 60 days, about 540 games for each deck, against a random 5-0 deck. Rival played both sides, so 50% is the average deck. The error is about ±4%. A win rate also depends on how strong the deck is, and it says nothing about games against people. You can play *against* all of these decks, also the ones without a tick.
+Test of 27 December 2026: 12,219 games, every deck against every other deck, with real lists that went 5-0 in MTGO leagues in the last 60 days. Each deck played about 1,221 games. Rival played both sides, so 50% is the average deck. The error is about ±3%. A win rate also depends on how strong the deck is, and it says nothing about games against people: energy decks win more here than in real tournaments, and storm decks win much less. You can play *against* all of these decks, also the ones without a tick.
 
 ## How strong is it?
 
