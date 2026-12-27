@@ -68,7 +68,7 @@ final class Unused {
     }
 
     private static boolean leaves(final Card c) {
-        return c.isInPlay() && (c.isWarped() || "Warp".equals(c.getSVar("EndOfTurnLeavePlay")));
+        return c.isInPlay() && c.getCastSA() != null && c.getCastSA().isWarp();
     }
 
     /** Stifle or Consign to Memory in the hand, or null. */
