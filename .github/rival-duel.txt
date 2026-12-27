@@ -1,5 +1,5 @@
-minutes=22
-seed=1750
+minutes=26
+seed=1760
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Donly=The_EPIC_Storm,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEAR -Dfive=true,-Donly=The_EPIC_Storm,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARM -Dfive=true,-Donly=The_EPIC_Storm,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJ -Dfive=true,-Donly=The_EPIC_Storm,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJ,-Drival.n.storm.reckless=1,-Dshow=2 -Dfive=true,-Donly=The_EPIC_Storm,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJ,-Drival.n.storm.reckless=30 -Dfive=true,-Donly=The_EPIC_Storm,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJ,-Drival.n.storm.reckless=45 -Dfive=true,-Donly=The_EPIC_Storm,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJ,-Drival.n.storm.reckless=60 -Dfive=true,-Donly=The_EPIC_Storm,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJ,-Drival.n.storm.reckless=75
+opts=-Dfive=true,-Donly=Lands+Selesnya_Depths,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJ -Dfive=true,-Donly=Lands+Selesnya_Depths,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJL,-Dshow=1 -Dfive=true,-Donly=Aluren+Sneak_and_Show,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfERMJL -Dfive=true,-Donly=Aluren+Sneak_and_Show,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJL,-Dshow=1
 play=Rival Rival on Legacy
