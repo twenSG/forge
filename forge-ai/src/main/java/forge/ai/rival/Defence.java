@@ -138,6 +138,10 @@ final class Defence {
         return null;
     }
 
+    static boolean isOwnWrath(final Player ai, final SpellAbility sa) {
+        return sa.getHostCard() != null && sa.getHostCard().getName().equals(WRATH) && ai.equals(sa.getActivatingPlayer());
+    }
+
     /** What to pay for Wrath of the Skies, or -1. */
     static int energy(final Player ai, final SpellAbility sa, final int max) {
         final Player opponent = ai.getSingleOpponent();

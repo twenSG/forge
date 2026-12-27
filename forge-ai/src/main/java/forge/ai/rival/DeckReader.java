@@ -141,6 +141,13 @@ public final class DeckReader {
         if (player == null) {
             return Reading.NOTHING;
         }
+        final Set<String> seen = shown(player);
+        seen.addAll(earlier(player));
+        return seen.isEmpty() ? Reading.NOTHING : read(seen);
+    }
+
+    /** What everyone can see of the deck in this game. */
+    private static Set<String> shown(final Player player) {
         final Set<String> seen = new TreeSet<>();
         for (final Player p : player.getGame().getPlayers()) {
             for (final ZoneType zone : new ZoneType[] {ZoneType.Battlefield, ZoneType.Graveyard, ZoneType.Exile, ZoneType.Command}) {
@@ -154,7 +161,57 @@ public final class DeckReader {
                 see(player, si.getSourceCard(), seen);
             }
         }
-        return seen.isEmpty() ? Reading.NOTHING : read(seen);
+        return seen;
+    }
+
+    //---- a match: what the opponent showed in the games before counts too, and is forgotten with the match
+
+    private static final class Memory {
+        final Map<String, Set<String>> before = new HashMap<>(), now = new HashMap<>();
+        int game = -1;
+    }
+
+    private static final Map<forge.game.Match, Memory> MATCHES = Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    private static Set<String> earlier(final Player player) {
+        final forge.game.Match match = player.getGame().getMatch();
+        final Memory memory = match == null ? null : MATCHES.get(match);
+        final Set<String> cards = memory == null || memory.game == player.getGame().getId() ? null : memory.now.get(player.getName());
+        if (memory == null) {
+            return Collections.emptySet();
+        }
+        final Set<String> before = memory.before.get(player.getName());
+        if (cards == null) {
+            return before == null ? Collections.<String>emptySet() : before;
+        }
+        final Set<String> all = new TreeSet<>(cards);
+        if (before != null) {
+            all.addAll(before);
+        }
+        return all;
+    }
+
+    /** At the end of a game: what everyone has seen of the deck. */
+    static void remember(final Player player) {
+        final forge.game.Match match = player.getGame().getMatch();
+        if (match == null) {
+            return;
+        }
+        final Memory memory = MATCHES.computeIfAbsent(match, m -> new Memory());
+        synchronized (memory) {
+            if (memory.game != player.getGame().getId()) {
+                memory.now.forEach((name, cards) -> memory.before.computeIfAbsent(name, n -> new TreeSet<>()).addAll(cards));
+                memory.now.clear();
+                memory.game = player.getGame().getId();
+            }
+            memory.now.put(player.getName(), shown(player));
+        }
+    }
+
+    /** Whether the AI may know the whole deck: it has recognized it in an earlier game of this match. */
+    static boolean isKnown(final Player player) {
+        final Set<String> cards = earlier(player);
+        return !cards.isEmpty() && read(cards).confidence >= 50;
     }
 
     private static void see(final Player owner, final Card c, final Set<String> seen) {

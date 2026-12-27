@@ -113,7 +113,7 @@ public final class Rival {
     public static int importance(final Player ai, final Card c) {
         final int role = role(c);
         final DeckReader.Reading reading = DeckReader.read(c.getOwner());
-        final int weight = reading.weight(c);
+        final int weight = reading.confidence < Brain.number("sure", 40) ? -1 : reading.weight(c); //a guess counts for nothing
         int result = role;
         if (weight >= 0) {
             //a card that only draws cards is never what a deck is about, however typical it is
@@ -499,6 +499,11 @@ public final class Rival {
     /** The creature type to name, or null for the original choice. */
     public static String type(final Player ai, final SpellAbility sa) {
         return hasPiles(ai) ? guard(() -> Piles.type(sa), null) : null;
+    }
+
+    /** Whether to pay for an effect of the own spell that the original AI would leave out: Wrath of the Skies. */
+    public static boolean pays(final Player ai, final SpellAbility sa) {
+        return has("D") && plays(ai) && guard(() -> Defence.isOwnWrath(ai, sa), false);
     }
 
     /** A number to choose for an own spell, or -1 for the original choice. */

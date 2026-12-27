@@ -83,6 +83,7 @@ public final class RivalLearning {
                 close(((GameEventTurnBegan) event).turnNumber(), false);
             } else if (event instanceof GameEventGameOutcome) {
                 finished = true;
+                DeckReader.remember(player);
                 finish(((GameEventGameOutcome) event).lastTurnNumber());
             }
         } catch (final RuntimeException | LinkageError e) {
