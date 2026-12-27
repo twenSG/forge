@@ -269,9 +269,9 @@ final class Timing {
             if (c.isLand()) {
                 keep = landsInPlay + landsInHand > 4 ? 5 : landsInHand > 1 ? 30 : 60;
             } else {
-                keep = Rival.importance(ai, c);
+                keep = Rival.isTooLate(ai, c) ? 8 : Rival.importance(ai, c);
                 final SpellAbility sa = c.getFirstSpellAbility();
-                if (fights && !hides && sa != null && sa.getApi() == ApiType.Counter) {
+                if (fights && !hides && sa != null && sa.getApi() == ApiType.Counter && keep > 8) {
                     keep += 60;
                 } else if (c.getCMC() > landsInPlay + 2) {
                     keep -= 20;

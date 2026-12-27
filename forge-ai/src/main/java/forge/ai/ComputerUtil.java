@@ -731,6 +731,10 @@ public class ComputerUtil {
             }
         }
 
+        final CardCollection rival = forge.ai.rival.Rival.pitches(ai, typeList, amount, sa);
+        if (rival != null) {
+            return rival;
+        }
         CardLists.sortByPowerAsc(typeList);
         if (sa.isCraft()) {
             // remove anything above 3 CMC so that high tier stuff doesn't get exiled with this

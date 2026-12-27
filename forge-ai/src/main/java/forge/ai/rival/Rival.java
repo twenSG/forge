@@ -192,6 +192,9 @@ public final class Rival {
             value += 30;
         }
         int from = COUNTER_FROM;
+        if (PARTS.contains("q") && FreeSpells.canBePaidFor(counter, target)) {
+            return false;
+        }
         if (counter.hasParam("UnlessCost")) {
             from = COUNTER_FROM_SOFT;
         } else if (counter.getPayCosts() != null && !counter.getPayCosts().hasManaCost() && counter.isSpell()) {
@@ -462,6 +465,21 @@ public final class Rival {
     /** The lands that go back to the hand as a cost, or null for the original choice. */
     public static CardCollection returns(final Player ai, final CardCollection options, final int amount) {
         return PARTS.contains("e") && plays(ai) ? guard(() -> FreeSpells.returns(ai, options, amount), null) : null;
+    }
+
+    /** A counterspell that the opponent just pays for, or that costs more than it is worth: not even to look ahead. */
+    public static boolean wastesCounter(final Player ai, final SpellAbility counter, final SpellAbility target) {
+        return PARTS.contains("q") && plays(ai) && target != null && target.getHostCard() != null && guard(() -> FreeSpells.canBePaidFor(counter, target)
+                || importance(ai, target.getHostCard()) < FreeSpells.priceOfALand(ai, counter) && Boolean.FALSE.equals(counters(ai, counter, target)), false);
+    }
+
+    /** The cards from the hand that pay for a counterspell, or null for the original choice. */
+    public static CardCollection pitches(final Player ai, final CardCollection options, final int amount, final SpellAbility sa) {
+        return PARTS.contains("q") && plays(ai) ? guard(() -> FreeSpells.pitches(ai, options, amount, sa), null) : null;
+    }
+
+    static boolean isTooLate(final Player ai, final Card c) {
+        return PARTS.contains("q") && FreeSpells.isTooLate(ai, c);
     }
 
     /** Of two ways to pay for a counterspell. */

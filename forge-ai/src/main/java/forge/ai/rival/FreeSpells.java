@@ -85,4 +85,48 @@ final class FreeSpells {
         }
         return price;
     }
+
+    private static final int MANY_SOURCES = 5;
+
+    private static int mana(final Player p, final boolean open) {
+        int sources = open ? p.getManaPool().totalMana() : 0;
+        for (final Card c : p.getCardsIn(ZoneType.Battlefield)) { //also Lotus Petal and other artifacts
+            if (!c.getManaAbilities().isEmpty() && (!open || c.isUntapped() && !(c.isCreature() && c.isSick()))) {
+                sources++;
+            }
+        }
+        return sources;
+    }
+
+    /** What the opponent has to pay against the counterspell, or 0 for one that cannot be paid for. */
+    private static int tax(final SpellAbility counter) {
+        final String cost = counter == null || counter.getApi() != ApiType.Counter ? "" : counter.getParamOrDefault("UnlessCost", "");
+        return cost.matches("[1-9]") ? Integer.parseInt(cost) : 0;
+    }
+
+    /** Daze against a player with an untapped land. */
+    static boolean canBePaidFor(final SpellAbility counter, final SpellAbility target) {
+        final int tax = tax(counter);
+        return tax > 0 && target.getActivatingPlayer() != null && mana(target.getActivatingPlayer(), true) >= tax;
+    }
+
+    /** Daze against somebody with many lands and mana artifacts: hardly ever good again. */
+    static boolean isTooLate(final Player ai, final Card c) {
+        final int tax = tax(c.getFirstSpellAbility());
+        return tax > 0 && ai.getOpponents().anyMatch(o -> mana(o, false) >= MANY_SOURCES + tax - 1);
+    }
+
+    /** The card for Force of Will: a counterspell that comes too late, then what matters least. */
+    static CardCollection pitches(final Player ai, final CardCollection options, final int amount, final SpellAbility sa) {
+        if (sa == null || sa.getApi() != ApiType.Counter || options.size() < amount || !options.allMatch(c -> c.isInZone(ZoneType.Hand))) {
+            return null;
+        }
+        final CardCollection sorted = new CardCollection(options);
+        sorted.sort((a, b) -> value(ai, a) - value(ai, b));
+        return new CardCollection(sorted.subList(0, amount));
+    }
+
+    private static int value(final Player ai, final Card c) {
+        return isTooLate(ai, c) ? -1 : c.getFirstSpellAbility() != null && c.getFirstSpellAbility().getApi() == ApiType.Counter ? 60 : Rival.importance(ai, c);
+    }
 }

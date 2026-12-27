@@ -749,4 +749,31 @@ public class RivalTest extends AITest {
         AssertJUnit.assertNotNull(sa);
         AssertJUnit.assertEquals("Daze", sa.getHostCard().getName());
     }
+
+    @Test
+    public void dazeIsNotForAPlayerWithAnOpenLand() {
+        addCard("Island", opponent);
+        AssertJUnit.assertNull(dazeAgainst("Murktide Regent"));
+    }
+
+    @Test
+    public void dazeIsNotForAPlayerWithALotusPetal() {
+        addCard("Lotus Petal", opponent);
+        AssertJUnit.assertNull(dazeAgainst("Murktide Regent"));
+    }
+
+    @Test
+    public void lateDazePaysForForceOfWill() {
+        final Card daze = hand("Daze"), force = hand("Force of Will");
+        hand("Murktide Regent");
+        hand("Ponder");
+        addCards("Island", 7, opponent);
+        awake();
+        opponentCasts("Jace, the Mind Sculptor");
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(force, sa.getHostCard());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        AssertJUnit.assertTrue(gameStateToString(game), daze.isInZone(ZoneType.Exile));
+    }
 }

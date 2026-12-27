@@ -3000,6 +3000,9 @@ public class AiController {
      * (and, for Strix Serenade, a Bird to the opponent). The same test as {@link forge.ai.ability.CounterAi}.
      */
     private static boolean wastedCounter(final SpellAbility sa, final SpellAbility top) {
+        if (forge.ai.rival.Rival.wastesCounter(player, sa, top)) {
+            return true;
+        }
         return sa != null && top != null && sa.getApi() == ApiType.Counter && top.isSpell() && !top.isCounterableBy(sa);
     }
 
