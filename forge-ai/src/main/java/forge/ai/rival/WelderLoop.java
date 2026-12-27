@@ -23,10 +23,11 @@ import forge.game.zone.ZoneType;
  * Welder Cam: Sewer-veillance Cam untaps Goblin Welder when it enters and when it leaves. So the Welder swaps the Cam for
  * another artifact and back, again and again, and what that artifact does when it enters or leaves happens each time:
  * Legion Extruder shoots, Phyrexian Dragon Engine and Chromatic Star draw until it is found, Chaos Defiler destroys.
+ * With Agatha's Soul Cauldron and a Welder from the graveyard, another creature with a +1/+1 counter does the same.
  * Kappa Cannoneer grows with each artifact that enters and cannot be blocked: the other way to win.
  */
 final class WelderLoop {
-    private static final String WELDER = "Goblin Welder", CAM = "Sewer-veillance Cam", ENGINEER = "Goblin Engineer", OPAL = "Mox Opal", BOARD = "Skateboard";
+    private static final String WELDER = "Goblin Welder", CAM = "Sewer-veillance Cam", ENGINEER = "Goblin Engineer", OPAL = "Mox Opal", BOARD = "Skateboard", CAULDRON = "Agatha's Soul Cauldron";
     private static final String KAPPA = "Kappa Cannoneer", DRAGON = "Phyrexian Dragon Engine";
     private static final int MOST_STEPS = 200, LIBRARY_TO_KEEP = 5;
 
@@ -133,9 +134,14 @@ final class WelderLoop {
         return welder == null || out == null || back == null || !count(ai) ? null : weld(ai, welder, out, back, choices, canCast);
     }
 
+    /** Goblin Welder, or a creature that has its ability from Agatha's Soul Cauldron. */
+    private static boolean welds(final Card c) {
+        return c.isCreature() && c.getSpellAbilities().anyMatch(WelderLoop::isWeld);
+    }
+
     private static Card readyWelder(final Player ai) {
         for (final Card c : ai.getCreaturesInPlay()) {
-            if (c.getName().equals(WELDER) && c.isUntapped() && !c.isSick()) {
+            if (c.isUntapped() && !c.isSick() && welds(c)) {
                 return c;
             }
         }
@@ -263,7 +269,8 @@ final class WelderLoop {
     }
 
     private static boolean isWeld(final SpellAbility sa) {
-        return sa.getHostCard() != null && sa.getHostCard().getName().equals(WELDER) && sa.getApi() == ApiType.TargetOnly && sa.getSubAbility() != null && sa.getSubAbility().usesTargeting();
+        return sa.getApi() == ApiType.TargetOnly && sa.isActivatedAbility() && sa.usesTargeting() && "Artifact".equals(sa.getParam("ValidTgts"))
+                && sa.getSubAbility() != null && sa.getSubAbility().usesTargeting() && "Graveyard".equals(sa.getSubAbility().getParam("TgtZone"));
     }
 
     private static SpellAbility tap(final Player ai, final Card opal) {
@@ -282,11 +289,24 @@ final class WelderLoop {
 
     private static SpellAbility deploy(final Player ai, final Card ready, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         final CardCollectionView table = in(ai, ZoneType.Battlefield), hand = in(ai, ZoneType.Hand), yard = in(ai, ZoneType.Graveyard);
-        final Card welder = named(table, WELDER);
+        Card welder = named(table, WELDER);
+        for (final Card c : ai.getCreaturesInPlay()) {
+            welder = welder == null && welds(c) ? c : welder;
+        }
+        if (ready == null) {
+            final SpellAbility brew = brew(ai, choices, canCast);
+            if (brew != null) {
+                return brew;
+            }
+        }
         if (welder == null) {
             final SpellAbility cast = cast(ai, named(hand, WELDER), choices, canCast);
             if (cast != null) {
                 return cast;
+            }
+            final SpellAbility cauldron = named(yard, WELDER) == null || named(table, CAULDRON) != null ? null : cast(ai, named(hand, CAULDRON), choices, canCast);
+            if (cauldron != null) {
+                return cauldron;
             }
         }
         if (named(table, CAM) == null && named(yard, CAM) == null && welder != null) {
@@ -324,6 +344,44 @@ final class WelderLoop {
         return null;
     }
 
+    /** Agatha's Soul Cauldron takes a Goblin Welder from a graveyard, for a creature that can use its ability now. */
+    private static SpellAbility brew(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        final Card cauldron = named(in(ai, ZoneType.Battlefield), CAULDRON);
+        Card dead = named(in(ai, ZoneType.Graveyard), WELDER);
+        for (final Player opponent : ai.getOpponents()) {
+            dead = dead == null ? named(opponent.getCardsIn(ZoneType.Graveyard), WELDER) : dead;
+        }
+        if (cauldron == null || cauldron.isTapped() || dead == null || student(ai) == null) {
+            return null;
+        }
+        for (final SpellAbility sa : choices) {
+            if (cauldron.equals(sa.getHostCard()) && sa.getApi() == ApiType.ChangeZone && sa.usesTargeting()) {
+                sa.setActivatingPlayer(ai);
+                sa.resetTargets();
+                if (sa.canPlay() && sa.canTarget(dead)) {
+                    sa.getTargets().add(dead);
+                    if (canCast.test(sa)) {
+                        RivalLog.time("takes " + dead.getName(), cauldron);
+                        return sa;
+                    }
+                }
+                sa.resetTargets();
+            }
+        }
+        return null;
+    }
+
+    /** The creature for the counter: one that can tap this turn, and that the attack misses least. */
+    private static Card student(final Player ai) {
+        Card best = null;
+        for (final Card c : ai.getCreaturesInPlay()) {
+            if (c.isUntapped() && !c.isSick() && !welds(c) && (best == null || c.getNetPower() < best.getNetPower())) {
+                best = c;
+            }
+        }
+        return best;
+    }
+
     private static SpellAbility cast(final Player ai, final Card c, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         if (c == null) {
             return null;
@@ -348,9 +406,18 @@ final class WelderLoop {
         if (c == null || !sa.isTrigger() || !ai.equals(sa.getActivatingPlayer())) {
             return false;
         }
+        if (c.getName().equals(CAULDRON) && sa.getApi() == ApiType.PutCounter && sa.usesTargeting()) {
+            final Card student = student(ai);
+            sa.resetTargets();
+            if (student == null || !sa.canTarget(student)) {
+                return false;
+            }
+            sa.getTargets().add(student);
+            return true;
+        }
         if (c.getName().equals(CAM) && sa.getApi() == ApiType.TapOrUntap) {
             for (final Card welder : ai.getCreaturesInPlay()) {
-                if (welder.getName().equals(WELDER) && welder.isTapped() && !welder.isSick()) {
+                if (welder.isTapped() && !welder.isSick() && welds(welder)) {
                     sa.resetTargets();
                     if (sa.canTarget(welder)) {
                         sa.getTargets().add(welder);

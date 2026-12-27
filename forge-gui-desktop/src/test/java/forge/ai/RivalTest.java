@@ -848,4 +848,25 @@ public class RivalTest extends AITest {
         }
         AssertJUnit.assertEquals(gameStateToString(game), 0, opponent.getCreaturesInPlay().size());
     }
+
+    @Test
+    public void soulCauldronTeachesTheWelderLoopToAnotherCreature() {
+        addCard("Agatha's Soul Cauldron", ai);
+        addCard("Emry, Lurker of the Loch", ai);
+        addCard("Sewer-veillance Cam", ai);
+        addCardToZone("Goblin Welder", ai, ZoneType.Graveyard);
+        addCardToZone("Legion Extruder", ai, ZoneType.Graveyard);
+        aiWinsInTurns(0);
+    }
+
+    @Test
+    public void soulCauldronIsCastForADeadWelder() {
+        addCards("Mountain", 2, ai);
+        hand("Agatha's Soul Cauldron");
+        addCard("Emry, Lurker of the Loch", ai);
+        addCard("Sewer-veillance Cam", ai);
+        addCardToZone("Goblin Welder", ai, ZoneType.Graveyard);
+        addCardToZone("Legion Extruder", ai, ZoneType.Graveyard);
+        aiWinsInTurns(0);
+    }
 }
