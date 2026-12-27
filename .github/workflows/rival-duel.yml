@@ -35,7 +35,7 @@ jobs:
           mkdir classes libs
           tr ':' '\n' < "$RUNNER_TEMP/cp" | grep '\.jar$' | xargs -I{} cp {} libs/
           for m in core game ai gui gui-desktop; do cp -r forge-$m/target/classes/. classes/; done
-          javac -d classes -cp "classes:libs/*" .github/RivalDuel.java .github/FiveDuel.java
+          javac -d classes -cp "classes:libs/*" .github/RivalDuel.java .github/FiveDuel.java .github/DeathWatch.java
           # the decks as they are, with the cards of the archetypes of this version
           git clone -q --depth 1 https://github.com/modometa/modometa-mtgo-data "$RUNNER_TEMP/data"
           git clone -q --depth 1 https://github.com/Badaro/MTGOFormatData "$RUNNER_TEMP/names"

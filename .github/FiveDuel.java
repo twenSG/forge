@@ -74,6 +74,8 @@ final class FiveDuel {
             game.setNoGUIUser();
             game.AI_FLAT_MONTE_CARLO = true;
             game.AI_FLAT_MONTE_CARLO_LITE = true;
+            final DeathWatch death = new DeathWatch(game);
+            game.subscribeToEvents(death);
             final long start = System.currentTimeMillis();
             final Future<?> run = one.submit(() -> match.startGame(game));
             String result = "none";
@@ -94,6 +96,11 @@ final class FiveDuel {
             for (final Player p : game.getRegisteredPlayers()) { life.append(' ').append(p.getLife()); }
             System.out.println("PAIR FIVE | " + names.get(a) + " | " + names.get(b) + " | " + result + " | turn " + game.getPhaseHandler().getTurn()
                     + " | life" + life + " | " + (System.currentTimeMillis() - start) / 1000 + "s");
+            if (!result.equals("none")) {
+                final String[] sides = {names.get(a), names.get(b)};
+                final int loser = result.equals("win") ? 1 : 0;
+                System.out.println("PAIR DEATH | " + sides[loser].split("\\|")[0] + " | " + sides[1 - loser].split("\\|")[0] + " | turn " + game.getPhaseHandler().getTurn() + " | " + death.describe());
+            }
         }
         System.out.flush();
         Runtime.getRuntime().halt(0);
