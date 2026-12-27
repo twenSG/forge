@@ -26,7 +26,7 @@ foreach ($i in 1..8) {
     $small = New-Object System.Drawing.Bitmap $picture, 800, ([int](800 * $screen.Height / $screen.Width))
     $small.Save("$Shots\$i.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
     $running = Get-Process Forge -ErrorAction SilentlyContinue
-    Write-Host "TEST after $($i * 15) s: $(if ($running) { "$([int]($running | Measure-Object WorkingSet64 -Sum).Sum / 1MB) MB, window '$(($running | Where-Object MainWindowTitle).MainWindowTitle)'" } else { 'not running' })"
+    Write-Host "TEST after $($i * 15) s: $(if ($running) { "$([int](($running | Measure-Object WorkingSet64 -Sum).Sum / 1MB)) MB, window '$(($running | Where-Object MainWindowTitle).MainWindowTitle)'" } else { 'not running' })"
 }
 Get-ChildItem "$env:APPDATA\Forge" | Format-Table Name, Length
 Get-ChildItem "$env:APPDATA\Forge\*.log" | ForEach-Object { Write-Host "== $_"; Get-Content $_ -Tail 60 }
