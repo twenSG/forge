@@ -43,6 +43,51 @@ final class EchoLine {
     /** The turn of the last Gamble that this class wanted: only that one looks for the missing half. */
     private static volatile int planned = -1;
 
+    private static final String WISH = "Burning Wish";
+    private static volatile int wished = -1;
+
+    private static SpellAbility wished(final Player ai, final SpellAbility wish) {
+        wished = ai.getGame().getPhaseHandler().getTurn();
+        return wish;
+    }
+
+    /** Burning Wish, Lion's Eye Diamond in response, Echo of Eons from the sideboard: eight mana, with one Diamond in it. */
+    private static boolean canWish(final Player ai) {
+        int mana = ai.getManaPool().totalMana();
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            mana += c.isUntapped() && !c.getManaAbilities().isEmpty() ? Math.max(1, mana(c.getName())) : 0;
+        }
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            mana += mana(c.getName());
+        }
+        return count(ai, ZoneType.Battlefield, LED) + count(ai, ZoneType.Hand, LED) > 0 && count(ai, ZoneType.Sideboard, ECHO) > 0 && mana >= Brain.number("wish.mana", 8);
+    }
+
+    /** The own Burning Wish is on the stack: now the hand may go. */
+    static SpellAbility respond(final Player ai, final SpellAbility top) {
+        return wished == ai.getGame().getPhaseHandler().getTurn() && top.getHostCard() != null && top.getHostCard().getName().equals(WISH) ? crack(ai) : null;
+    }
+
+    /** Burning Wish before its turn, and Veil of Summer that draws nothing and protects nothing. */
+    static boolean waits(final Player ai, final SpellAbility sa) {
+        final Card c = sa.getHostCard();
+        if (c == null || !sa.isSpell() || !c.isInZone(ZoneType.Hand) || !c.getName().equals("Veil of Summer") && !c.getName().equals(WISH) || !isDeck(ai)) {
+            return false;
+        }
+        if (c.getName().equals("Veil of Summer")) {
+            if (!ai.getGame().getStack().isEmpty()) {
+                return false;
+            }
+            for (final SpellAbility cast : ai.getGame().getStack().getSpellsCastThisTurn()) {
+                if (cast.getActivatingPlayer() != null && cast.getActivatingPlayer().isOpponentOf(ai) && (cast.getHostCard().getColor().hasBlue() || cast.getHostCard().getColor().hasBlack())) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return c.getName().equals(WISH) && ai.getGame().getPhaseHandler().getTurn() <= Brain.number("wish.turn", 8) && !Rival.isInDanger(ai);
+    }
+
     /** Echo of Eons or Lion's Eye Diamond is not there, but in the library. */
     private static boolean isMissing(final Player ai) {
         return wanted(ai) != null && count(ai, ZoneType.Library, wanted(ai)) > 0;
@@ -57,6 +102,14 @@ final class EchoLine {
 
     /** What Gamble or Urza's Saga looks for; null for the original choice. */
     static Card search(final Player ai, final ZoneType destination, final forge.game.card.CardCollectionView options) {
+        if (wished == ai.getGame().getPhaseHandler().getTurn() && ai.getCardsIn(ZoneType.Sideboard).contains(options.getFirst())) {
+            for (final Card c : options) {
+                if (c.getName().equals(ECHO)) {
+                    return c;
+                }
+            }
+            return null;
+        }
         final boolean saga = destination == ZoneType.Battlefield;
         if (!saga && planned != ai.getGame().getPhaseHandler().getTurn()) {
             return null;
@@ -82,6 +135,7 @@ final class EchoLine {
         if (!held && !dead && !jams) {
             return null;
         }
+        SpellAbility wish = null, cast = null;
         SpellAbility flashback = null, free = null, ritual = null, gamble = null, diamond = null;
         //not only the choices: Lion's Eye Diamond is a card that the original AI does not play
         for (final SpellAbility sa : ComputerUtilAbility.getSpellAbilities(ComputerUtilAbility.getAvailableCards(ai.getGame(), ai), ai)) {
@@ -90,7 +144,11 @@ final class EchoLine {
                 continue;
             }
             sa.setActivatingPlayer(ai);
-            if (jams && c.isInZone(ZoneType.Hand) && c.getName().equals(GAMBLE)) {
+            if (jams && c.isInZone(ZoneType.Hand) && c.getName().equals(WISH)) {
+                wish = wish == null && sa.canPlay() && canCast.test(sa) ? sa : wish;
+            } else if (jams && c.isInZone(ZoneType.Hand) && c.getName().equals(ECHO)) {
+                cast = cast == null && sa.canPlay() && canCast.test(sa) ? sa : cast;
+            } else if (jams && c.isInZone(ZoneType.Hand) && c.getName().equals(GAMBLE)) {
                 gamble = gamble == null && sa.canPlay() && canCast.test(sa) ? sa : gamble;
             } else if (jams && c.isInZone(ZoneType.Hand) && c.getName().equals(LED)) {
                 diamond = diamond == null && sa.canPlay() && canCast.test(sa) ? sa : diamond;
@@ -103,6 +161,9 @@ final class EchoLine {
             }
         }
         final int diamonds = count(ai, ZoneType.Battlefield, LED), more = count(ai, ZoneType.Hand, LED);
+        if (cast != null && ai.getManaPool().totalMana() >= 3) {
+            return cast; //the mana is there, and it does not wait
+        }
         if (gamble != null && isMissing(ai)) {
             if (diamond != null) {
                 return diamond; //the random discard cannot take it
@@ -111,7 +172,7 @@ final class EchoLine {
             return gamble;
         }
         if (!held && !dead) {
-            return null;
+            return wish != null && canWish(ai) ? free != null ? free : diamond != null ? diamond : ritual != null ? ritual : wished(ai, wish) : null;
         }
         free = diamond != null ? diamond : free;
         final boolean goes = diamonds + more > 0 || dead && flashback != null;

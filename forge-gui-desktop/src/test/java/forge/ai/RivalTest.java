@@ -1650,4 +1650,46 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals("The Tabernacle at Pendrell Vale",
                 Rival.putBack(ai, ZoneType.Battlefield, java.util.Arrays.asList(ZoneType.Library), ai.getCardsIn(ZoneType.Library)).getName());
     }
+
+    @Test
+    public void burningWishForEchoOfEons() {
+        addCards("Volcanic Island", 5, ai);
+        for (int i = 0; i < 12; i++) {
+            addCardToZone(i < 2 ? "Lion's Eye Diamond" : "Dark Ritual", ai, ZoneType.Library);
+        }
+        addCardToZone("Echo of Eons", ai, ZoneType.Library);
+        final Card echo = addCardToZone("Echo of Eons", ai, ZoneType.Sideboard);
+        addCardToZone("Tendrils of Agony", ai, ZoneType.Sideboard);
+        final Card led = addCard("Lion's Eye Diamond", ai);
+        final Card wish = hand("Burning Wish");
+        hand("Veil of Summer");
+        awake();
+        SpellAbility sa = Rival.withoutASureWin(ai, x -> ComputerUtilCost.canPayCost(x, ai, false));
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(wish, sa.getHostCard());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        AssertJUnit.assertFalse(led.isTapped());
+        final SpellAbility crack = Rival.goesOn(ai, game.getStack().peekAbility());
+        AssertJUnit.assertNotNull(crack);
+        AssertJUnit.assertEquals(led, crack.getHostCard());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, crack, null));
+        AssertJUnit.assertEquals(3, ai.getManaPool().totalMana());
+        game.getStack().resolveStack();
+        AssertJUnit.assertTrue(gameStateToString(game), echo.isInZone(ZoneType.Hand) || ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.getName().equals("Echo of Eons")));
+        sa = Rival.withoutASureWin(ai, x -> ComputerUtilCost.canPayCost(x, ai, false));
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Echo of Eons", sa.getHostCard().getName());
+    }
+
+    @Test
+    public void burningWishWaitsForTheBigTurn() {
+        addCards("Volcanic Island", 2, ai);
+        for (int i = 0; i < 6; i++) {
+            addCardToZone(i < 3 ? "Lion's Eye Diamond" : "Echo of Eons", ai, ZoneType.Library);
+        }
+        final Card wish = hand("Burning Wish");
+        AssertJUnit.assertTrue(Rival.waits(ai, wish.getFirstSpellAbility()));
+        final Card veil = hand("Veil of Summer");
+        AssertJUnit.assertTrue(Rival.waits(ai, veil.getFirstSpellAbility()));
+    }
 }

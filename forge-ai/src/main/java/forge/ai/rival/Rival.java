@@ -432,6 +432,12 @@ public final class Rival {
         if (!plays(ai) || ai.getGame().isSimulationCopy()) {
             return null;
         }
+        if (has("J") && guard(() -> EchoLine.isDeck(ai), false)) {
+            final SpellAbility diamond = guard(() -> EchoLine.respond(ai, top), null);
+            if (diamond != null) {
+                return diamond;
+            }
+        }
         final SpellAbility keeps = has("S") ? guard(() -> Unused.keeps(ai, top), null) : null;
         return keeps == null && hasPiles(ai) ? guard(() -> Piles.crack(ai, top), null) : keeps;
     }
@@ -609,7 +615,7 @@ public final class Rival {
                 return land;
             }
         }
-        if (has("J") && (destination == ZoneType.Hand || destination == ZoneType.Battlefield) && origin.contains(ZoneType.Library) && guard(() -> EchoLine.isDeck(ai), false)) {
+        if (has("J") && (destination == ZoneType.Hand || destination == ZoneType.Battlefield) && (origin.contains(ZoneType.Library) || origin.contains(ZoneType.Sideboard)) && guard(() -> EchoLine.isDeck(ai), false)) {
             final Card half = guard(() -> EchoLine.search(ai, destination, options), null);
             if (half != null) {
                 fromTheBrain = true;
@@ -778,6 +784,7 @@ public final class Rival {
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
         return waitsForCombat(ai, sa) || waitsForTheBrain(ai, sa)
+                || has("J") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> EchoLine.waits(ai, sa), false)
                 || has("D") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Defence.waits(ai, sa), false)
                 || has("n") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Progress.isMissing(ai, sa), false)
                 || !ai.getGame().isSimulationCopy() && hasWelderCam(ai) && guard(() -> WelderLoop.waits(ai, sa), false)
