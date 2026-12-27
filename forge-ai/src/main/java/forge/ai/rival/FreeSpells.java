@@ -59,4 +59,30 @@ final class FreeSpells {
         final boolean spells = CardLists.count(ai.getCardsIn(ZoneType.Hand), CardPredicates.NON_LANDS) > 1;
         return phase.isPlayerTurn(ai) && tapped && spells ? 5 : -5;
     }
+
+    private static final int WORTH_A_LAND = 20; //a card that only draws is about 12
+
+    /**
+     * How much a spell has to matter for a counterspell that returns an Island, or -1 for one that does not. The land comes
+     * back as the next land drop, so the price is a later land, and the spell that it would have paid for.
+     */
+    static int priceOfALand(final Player ai, final SpellAbility sa) {
+        if (sa.getPayCosts() == null || !sa.getPayCosts().hasSpecificCostType(CostReturn.class)) {
+            return -1;
+        }
+        final boolean own = ai.getGame().getPhaseHandler().isPlayerTurn(ai);
+        if (own && ai.getLandsPlayedThisTurn() == 0 && ai.getGame().getPhaseHandler().getPhase().isBefore(forge.game.phase.PhaseType.END_OF_TURN)) {
+            return WORTH_A_LAND - 5; //played again at once
+        }
+        int price = WORTH_A_LAND;
+        final int lands = ai.getLandsInPlay().size();
+        if (ai.getCardsIn(ZoneType.Hand).anyMatch(Card::isLand)) { //that one has to wait now
+            price += ai.getCardsIn(ZoneType.Hand).anyMatch(c -> !c.isLand() && !c.equals(sa.getHostCard()) && c.getCMC() == lands + 1) ? 20 : 5;
+        }
+        final boolean tapped = ai.getLandsInPlay().anyMatch(l -> l.isTapped() && l.getType().hasSubtype("Island"));
+        if (!tapped && ai.getCardsIn(ZoneType.Hand).anyMatch(c -> !c.isLand() && !c.equals(sa.getHostCard()) && c.getCMC() == lands && (own || c.isInstant()))) {
+            price += 10; //the mana is still wanted this turn
+        }
+        return price;
+    }
 }

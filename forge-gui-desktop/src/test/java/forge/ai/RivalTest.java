@@ -725,4 +725,28 @@ public class RivalTest extends AITest {
         AssertJUnit.assertNotNull(sa);
         AssertJUnit.assertEquals(ponder, sa.getHostCard());
     }
+
+    private SpellAbility dazeAgainst(final String spell) {
+        addCard("Island", ai);
+        final Card tapped = addCard("Underground Sea", ai);
+        tapped.setTapped(true);
+        hand("Daze");
+        hand("Swamp");
+        hand("Kaito, Bane of Nightmares"); //wants the third land
+        awake();
+        opponentCasts(spell);
+        return chosen();
+    }
+
+    @Test
+    public void dazeIsNotForPonder() {
+        AssertJUnit.assertNull(dazeAgainst("Ponder"));
+    }
+
+    @Test
+    public void dazeIsForACardThatMatters() {
+        final SpellAbility sa = dazeAgainst("Murktide Regent");
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Daze", sa.getHostCard().getName());
+    }
 }
