@@ -1333,4 +1333,32 @@ public class RivalTest extends AITest {
         System.out.println("TIME 100 copies with other cards: " + (System.nanoTime() - start) / 1000000 + " ms");
         AssertJUnit.assertEquals("Ponder", imagined(1).getPlayers().get(1).getCardsIn(ZoneType.Hand).getFirst().getName());
     }
+
+    @Test
+    public void echoOfEonsWithLionsEyeDiamond() {
+        final Object[] deck = {"Echo of Eons", 2, "Lion's Eye Diamond", 3, "Burning Wish", 4, "Gamble", 4, "Beseech the Mirror", 3, "Lotus Petal", 3, "Chrome Mox", 3,
+                "Mox Opal", 4, "Dark Ritual", 3, "Tendrils of Agony", 1, "Badlands", 4};
+        for (int i = 0; i < deck.length; i += 2) {
+            for (int n = 0; n < (Integer) deck[i + 1]; n++) { addCardToZone((String) deck[i], ai, ZoneType.Library); }
+        }
+        addCard("Badlands", ai);
+        hand("Echo of Eons");
+        hand("Lion's Eye Diamond");
+        hand("Dark Ritual");
+        hand("Veil of Summer");
+        awake();
+        final StringBuilder steps = new StringBuilder();
+        for (int i = 0; i < 12; i++) {
+            final SpellAbility sa = chosen();
+            if (sa == null) { break; }
+            steps.append(sa.getHostCard().getName()).append(sa.isSpell() ? "" : " (ability)").append("; ");
+            AssertJUnit.assertTrue(steps + gameStateToString(game), ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+            final boolean echo = sa.getHostCard().getName().equals("Echo of Eons");
+            while (!game.getStack().isEmpty()) { game.getStack().resolveStack(); }
+            if (echo) { break; }
+        }
+        AssertJUnit.assertTrue(steps.toString(), steps.toString().contains("Dark Ritual") && steps.toString().endsWith("Lion's Eye Diamond (ability); Echo of Eons; "));
+        AssertJUnit.assertEquals(steps.toString(), 7, ai.getCardsIn(ZoneType.Hand).size());
+        AssertJUnit.assertTrue(steps + " " + ai.getManaPool().totalMana(), ai.getManaPool().totalMana() >= 3);
+    }
 }

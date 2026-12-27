@@ -45,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDf");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfE");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -430,6 +430,12 @@ public final class Rival {
         }
         final SpellAbility keeps = has("S") ? guard(() -> Unused.keeps(ai, top), null) : null;
         return keeps == null && hasPiles(ai) ? guard(() -> Piles.crack(ai, top), null) : keeps;
+    }
+
+    /** The search for a storm turn found nothing: seven new cards with Echo of Eons. */
+    public static SpellAbility withoutASureWin(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        return has("E") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> EchoLine.isDeck(ai), false)
+                ? guard(() -> EchoLine.next(ai, choices, canCast), null) : null;
     }
 
     /** What to do before all else: Wasteland at the best moment, or Mishra's Bauble. Null for the original choice. */

@@ -2745,6 +2745,11 @@ public class AiController {
             }
         }
 
+        final SpellAbility echo = forge.ai.rival.Rival.withoutASureWin(player, saList, sa -> !isFailedCast(sa) && ComputerUtilCost.canPayCost(sa, player, false));
+        if (echo != null) {
+            return echo;
+        }
+
         if (!mustRespond && game.getStack().isEmpty()
                 && (game.getPhaseHandler().is(PhaseType.UPKEEP) || game.getPhaseHandler().is(PhaseType.DRAW))) {
             // Nothing to answer in an upkeep or draw step, whoever's turn it is: a spell waits for the main phase, the attack or
