@@ -590,4 +590,101 @@ public class RivalTest extends AITest {
         opponentBolts(4);
         AssertJUnit.assertNull(chosen());
     }
+
+    /** A Legacy list of 2026, without the cards that a test puts elsewhere. */
+    private void doomsdayDeck() {
+        for (final Card c : new forge.game.card.CardCollection(ai.getCardsIn(ZoneType.Library))) {
+            ai.getZone(ZoneType.Library).remove(c);
+        }
+        final Object[] deck = {"Doomsday", 3, "Thassa's Oracle", 1, "Street Wraith", 2, "Edge of Autumn", 1, "Lotus Petal", 3, "Lion's Eye Diamond", 1, "Dark Ritual", 3,
+                "Brainstorm", 4, "Ponder", 4, "Consider", 1, "Flow State", 3, "Force of Will", 4, "Daze", 3, "Thoughtseize", 3, "Polluted Delta", 4, "Underground Sea", 2,
+                "Undercity Sewers", 1, "Cavern of Souls", 1, "Island", 1, "Swamp", 1};
+        for (int i = 0; i < deck.length; i += 2) {
+            for (int n = 0; n < (Integer) deck[i + 1]; n++) {
+                addCardToZone((String) deck[i], ai, ZoneType.Library);
+            }
+        }
+        ai.shuffle(null);
+    }
+
+    private void aiWinsInTurns(final int turns) {
+        awake();
+        final int last = game.getPhaseHandler().getTurn() + turns;
+        final StringBuilder steps = new StringBuilder();
+        String before = "";
+        for (int i = 0; i < 600 && !game.isGameOver() && game.getPhaseHandler().getTurn() <= last; i++) {
+            game.getPhaseHandler().mainLoopStep();
+            final String now = game.getPhaseHandler().getTurn() + " " + game.getPhaseHandler().getPhase() + " hand=" + ai.getCardsIn(ZoneType.Hand) + " stack=" + game.getStack()
+                    + (ai.getCardsIn(ZoneType.Library).size() < 6 ? " library=" + ai.getCardsIn(ZoneType.Library) : "") + " life=" + ai.getLife() + " pool=" + ai.getManaPool().totalMana();
+            if (!now.equals(before)) {
+                steps.append(now).append('\n');
+            }
+            before = now;
+        }
+        AssertJUnit.assertTrue(steps.toString(), game.isGameOver() && game.getOutcome().getWinningLobbyPlayer() != null && game.getOutcome().getWinningLobbyPlayer().equals(ai.getLobbyPlayer()));
+    }
+
+    @Test
+    public void doomsdayWinsThisTurnWithACantrip() {
+        doomsdayDeck();
+        addCards("Underground Sea", 4, ai);
+        hand("Doomsday");
+        hand("Dark Ritual");
+        hand("Ponder");
+        aiWinsInTurns(0);
+    }
+
+    @Test
+    public void doomsdayPassesTheTurnAndWins() {
+        doomsdayDeck();
+        addCards("Underground Sea", 2, ai);
+        hand("Doomsday");
+        hand("Dark Ritual");
+        hand("Force of Will");
+        aiWinsInTurns(2);
+    }
+
+    @Test
+    public void doomsdayWinsWithBrainstorm() {
+        doomsdayDeck();
+        addCards("Underground Sea", 4, ai);
+        hand("Doomsday");
+        hand("Dark Ritual");
+        hand("Brainstorm");
+        hand("Force of Will");
+        aiWinsInTurns(0);
+    }
+
+    @Test
+    public void doomsdayStaysWithoutAWayToWin() {
+        doomsdayDeck();
+        addCards("Swamp", 3, ai);
+        final Card doomsday = hand("Doomsday");
+        hand("Street Wraith");
+        for (int i = 0; i < 2; i++) {
+            addCard("Archon of Cruelty", opponent);
+        }
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa == null || !sa.getHostCard().equals(doomsday) && !sa.getHostCard().getName().equals("Street Wraith"));
+    }
+
+    @Test
+    public void swordsAnswersTheAbilityOfThassasOracle() {
+        addCard("Plains", ai);
+        final Card swords = hand("Swords to Plowshares");
+        while (opponent.getCardsIn(ZoneType.Library).size() > 1) {
+            opponent.getZone(ZoneType.Library).remove(opponent.getCardsIn(ZoneType.Library).getFirst());
+        }
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, opponent);
+        game.getAction().moveToPlay(addCardToZone("Thassa's Oracle", opponent, ZoneType.Hand), null, new java.util.HashMap<>());
+        game.getTriggerHandler().runWaitingTriggers();
+        game.getStack().addAllTriggeredAbilitiesToStack();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(swords, sa.getHostCard());
+        AssertJUnit.assertEquals("Thassa's Oracle", sa.getTargets().getFirstTargetedCard().getName());
+        play(sa);
+        AssertJUnit.assertFalse(game.isGameOver());
+    }
 }

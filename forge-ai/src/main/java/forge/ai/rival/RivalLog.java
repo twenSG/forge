@@ -41,6 +41,12 @@ public final class RivalLog {
         }
     }
 
+    static void pile(final Card c, final int score) {
+        if (out != null && !c.getGame().isSimulationCopy()) {
+            out.accept("PILE    " + c.getName() + " " + score + " library " + c.getOwner().getCardsIn(forge.game.zone.ZoneType.Library).size());
+        }
+    }
+
     static void dig(final Card c, final boolean danger) {
         if (out != null) {
             out.accept("DIG     " + c.getName() + (danger ? " in danger" : ""));

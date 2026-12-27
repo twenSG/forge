@@ -99,6 +99,10 @@ public class RearrangeTopOfLibraryAi extends SpellAbilityAi {
         if (top == null) {
             return false;
         }
+        final Boolean rival = forge.ai.rival.Rival.shuffles(player, p);
+        if (rival != null) {
+            return rival;
+        }
 
         int minLandsToScryLandsAway = AiProfileUtil.getIntProperty(player, AiProps.SCRY_NUM_LANDS_TO_NOT_NEED_MORE);
         int uncastableCMCThreshold = AiProfileUtil.getIntProperty(player, AiProps.SCRY_IMMEDIATELY_UNCASTABLE_CMC_DIFF);

@@ -46,7 +46,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvx");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxz");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -180,6 +180,13 @@ public final class Rival {
         }
         if (hurts(ai, target)) {
             value += 15;
+        }
+        if (target.getApi() == ApiType.Counter && target.getTargets() != null && hasPiles(ai)) {
+            final SpellAbility own = target.getTargets().getFirstTargetedSpell();
+            if (own != null && own.getHostCard() != null && ai.equals(own.getActivatingPlayer())
+                    && (own.getHostCard().getName().equals("Doomsday") || own.getHostCard().getName().equals("Thassa's Oracle"))) {
+                value = 100;
+            }
         }
         if (target.getApi() == ApiType.DealDamage && target.getTargets() != null && target.getTargets().contains(ai) && ai.getLife() <= 6) {
             value += 30;
@@ -365,6 +372,10 @@ public final class Rival {
         if (!plays(ai) || ai.getGame().getStack().isEmpty() || ai.getGame().isSimulationCopy()) {
             return null;
         }
+        final SpellAbility stop = PARTS.contains("z") ? guard(() -> StopOracle.find(ai, choices, canCast), null) : null;
+        if (stop != null) {
+            return stop;
+        }
         final SpellAbility save = PARTS.contains("v") ? guard(() -> Growth.save(ai, choices, canCast), null) : null;
         if (save != null) {
             return save;
@@ -378,14 +389,44 @@ public final class Rival {
         if (!plays(ai) || ai.getGame().isSimulationCopy()) {
             return null;
         }
+        if (hasPiles(ai)) {
+            final SpellAbility step = guard(() -> Piles.next(ai, choices, canCast), null);
+            if (step != null) {
+                return step;
+            }
+        }
         final SpellAbility land = PARTS.contains("w") ? guard(() -> Timing.wasteland(ai, choices), null) : null;
         final SpellAbility look = land == null && PARTS.contains("u") ? guard(() -> Bauble.next(ai, choices, canCast), null) : land;
         return look == null && PARTS.contains("v") ? guard(() -> Growth.next(ai, choices, canCast), null) : look;
     }
 
-    /** Surveil: whether the card goes to the graveyard although the AI could use it. */
-    public static boolean millsForGrowth(final Player ai, final Card c) {
-        return PARTS.contains("v") && plays(ai) && guard(() -> Growth.discards(ai, c), false);
+    /** Surveil: whether the card goes to the graveyard, where the original AI wants the given result. */
+    public static boolean mills(final Player ai, final Card c, final boolean original) {
+        if (hasPiles(ai)) {
+            return guard(() -> Piles.mills(ai, c, original), original);
+        }
+        return original || PARTS.contains("v") && plays(ai) && guard(() -> Growth.discards(ai, c), false);
+    }
+
+    /** Whether the AI plays a Doomsday deck, which has its own rules ({@link Piles}). */
+    public static boolean hasPiles(final Player ai) {
+        return PARTS.contains("z") && plays(ai) && guard(() -> Piles.isDeck(ai), false);
+    }
+
+    /** The order for the top of the library, bottom first, or null for the original one. */
+    public static CardCollectionView order(final Player ai, final CardCollectionView cards, final SpellAbility source) {
+        return hasPiles(ai) && cards.getFirst().getOwner().equals(ai)
+                ? guard(() -> Piles.order(ai, cards, source != null && source.getHostCard().getName().equals("Doomsday")), null) : null;
+    }
+
+    /** Ponder: whether to shuffle, or null for the original choice. */
+    public static Boolean shuffles(final Player ai, final Player owner) {
+        return hasPiles(ai) && ai.equals(owner) ? guard(() -> Piles.shuffles(ai), null) : null;
+    }
+
+    /** The card for the hand, or null for the original choice. */
+    public static Card take(final Player ai, final SpellAbility sa, final Iterable<Card> options) {
+        return hasPiles(ai) && !sa.usesTargeting() ? guard(() -> Piles.take(ai, options), null) : null;
     }
 
     /** Of two lands that are as good, the one that could still be used. */
@@ -393,10 +434,16 @@ public final class Rival {
         return PARTS.contains("w") && land.isUntapped() && plays(ai) ? 10 : 0;
     }
 
-    /** The card that goes from the hand to the library, or null for the original choice. */
+    /** The card that goes from the hand to the library, or what Doomsday keeps. Null for the original choice. */
     public static Card putBack(final Player ai, final ZoneType destination, final List<ZoneType> origin, final CardCollectionView options) {
-        return PARTS.contains("b") && destination == ZoneType.Library && origin.size() == 1 && origin.contains(ZoneType.Hand) && plays(ai)
-                ? guard(() -> Timing.putBack(ai, options), null) : null;
+        if (destination != ZoneType.Library || !plays(ai) || options.isEmpty()) {
+            return null;
+        }
+        final boolean fromHand = origin.size() == 1 && origin.contains(ZoneType.Hand), doomsday = origin.contains(ZoneType.Library) && origin.contains(ZoneType.Graveyard);
+        if ((fromHand || doomsday) && hasPiles(ai)) {
+            return guard(() -> Piles.choose(ai, doomsday, options), null);
+        }
+        return PARTS.contains("b") && fromHand ? guard(() -> Timing.putBack(ai, options), null) : null;
     }
 
     /** Whether Force of Will or Daze may be used on a spell that costs less than they are usually kept for. */
@@ -411,12 +458,13 @@ public final class Rival {
 
     /** Whether the land stays in the hand so that City of Traitors stays in play. */
     public static boolean keepsLand(final Player ai, final Card land) {
-        return PARTS.contains("l") && plays(ai) && guard(() -> FadingLand.keepsLand(ai, land), false);
+        return PARTS.contains("l") && plays(ai) && guard(() -> FadingLand.keepsLand(ai, land), false) || hasPiles(ai) && guard(() -> Piles.keepsLand(ai, land), false);
     }
 
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
         return waitsForCombat(ai, sa)
+                || !ai.getGame().isSimulationCopy() && hasPiles(ai) && guard(() -> Piles.waits(ai, sa), false)
                 || PARTS.contains("x") && plays(ai) && guard(() -> ShutGraveyard.waits(ai, sa), false)
                 || PARTS.contains("u") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Bauble.waits(ai, sa), false)
                 || PARTS.contains("y") && plays(ai) && guard(() -> GraveyardAnswer.waits(ai, sa), false)

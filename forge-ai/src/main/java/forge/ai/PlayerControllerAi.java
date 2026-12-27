@@ -640,7 +640,7 @@ public class PlayerControllerAi extends PlayerController {
             toTop.addAll(topN);
         } else {
             for (Card c : topN) {
-                if (ComputerUtil.scryWillMoveCardToBottomOfLibrary(player, c) || forge.ai.rival.Rival.millsForGrowth(player, c)) {
+                if (forge.ai.rival.Rival.mills(player, c, ComputerUtil.scryWillMoveCardToBottomOfLibrary(player, c))) {
                     toGraveyard.add(c);
                 } else {
                     toTop.add(c);
@@ -696,6 +696,10 @@ public class PlayerControllerAi extends PlayerController {
                 }
             }
         } else if (destinationZone == ZoneType.Library) {
+            final CardCollectionView rivalOrder = forge.ai.rival.Rival.order(player, cards, source);
+            if (rivalOrder != null) {
+                return rivalOrder;
+            }
             // Doomsday: the five cards go on top in the order that draws through to the winner
             if (source != null && DoomsdayPile.isDoomsday(source.getHostCard())) {
                 try {

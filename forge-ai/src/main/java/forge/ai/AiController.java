@@ -4254,7 +4254,7 @@ public class AiController {
                 return rampPick;
             }
             final Card rivalPick = forge.ai.rival.Rival.putBack(player, destination, origin, fetchList);
-            if (rivalPick != null && deckPlan(player).combos.isEmpty()) {
+            if (rivalPick != null && (deckPlan(player).combos.isEmpty() || forge.ai.rival.Rival.hasPiles(player))) {
                 return rivalPick;
             }
             final Card forCombo = deckPlan(player).combos.choose(player, destination, origin, fetchList);

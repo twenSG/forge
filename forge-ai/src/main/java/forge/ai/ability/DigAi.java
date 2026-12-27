@@ -176,6 +176,10 @@ public class DigAi extends SpellAbilityAi {
 
     @Override
     public Card chooseSingleCard(Player ai, SpellAbility sa, Iterable<Card> valid, boolean isOptional, Player relatedPlayer, Map<String, Object> params) {
+        final Card rival = forge.ai.rival.Rival.take(ai, sa, valid);
+        if (rival != null) {
+            return rival;
+        }
         String logic = sa.getParamOrDefault("AILogic", "");
 
         if ("DigForCreature".equals(logic)) {
