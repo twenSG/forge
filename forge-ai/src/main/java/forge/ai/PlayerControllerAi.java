@@ -640,7 +640,7 @@ public class PlayerControllerAi extends PlayerController {
             toTop.addAll(topN);
         } else {
             for (Card c : topN) {
-                if (ComputerUtil.scryWillMoveCardToBottomOfLibrary(player, c)) {
+                if (ComputerUtil.scryWillMoveCardToBottomOfLibrary(player, c) || forge.ai.rival.Rival.millsForGrowth(player, c)) {
                     toGraveyard.add(c);
                 } else {
                     toTop.add(c);

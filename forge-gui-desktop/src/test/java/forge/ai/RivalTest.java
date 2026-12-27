@@ -429,4 +429,86 @@ public class RivalTest extends AITest {
         AssertJUnit.assertNotNull(next);
         AssertJUnit.assertEquals(bauble, next.getHostCard());
     }
+
+    private Card moonshadow(final int counters) {
+        final Card c = addCard("Moonshadow", ai);
+        c.setCounters(forge.game.card.CounterEnumType.M1M1, counters);
+        for (int i = 0; i < 4; i++) {
+            addCardToZone("Swamp", ai, ZoneType.Library);
+        }
+        return c;
+    }
+
+    @Test
+    public void fetchLandBeforeMoonshadowAttacks() {
+        final Card moonshadow = moonshadow(4);
+        addCards("Swamp", 2, ai);
+        final Card fetch = addCard("Polluted Delta", ai);
+        awake();
+        ai.addMaxLandPlays(game.getNextTimestamp(), -1);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(fetch, sa.getHostCard());
+        play(sa);
+        AssertJUnit.assertEquals(4, moonshadow.getNetPower());
+    }
+
+    @Test
+    public void streetWraithBeforeMoonshadowAttacks() {
+        final Card moonshadow = moonshadow(4);
+        final Card wraith = hand("Street Wraith");
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(wraith, sa.getHostCard());
+        play(sa);
+        AssertJUnit.assertEquals(4, moonshadow.getNetPower());
+    }
+
+    private Card opponentBolts(final int counters) {
+        final Card moonshadow = moonshadow(counters);
+        addCard("Wasteland", ai);
+        addCard("Swamp", ai);
+        addCard("Underground Sea", opponent);
+        awake();
+        opponentCasts("Lightning Bolt", moonshadow);
+        return moonshadow;
+    }
+
+    @Test
+    public void wastelandSavesMoonshadow() {
+        final Card moonshadow = opponentBolts(4);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Wasteland", sa.getHostCard().getName());
+        AssertJUnit.assertEquals("Underground Sea", sa.getTargets().getFirstTargetedCard().getName());
+        play(sa);
+        AssertJUnit.assertTrue(gameStateToString(game), moonshadow.isInPlay());
+    }
+
+    @Test
+    public void wastelandStaysIfItCannotSaveMoonshadow() {
+        opponentBolts(5);
+        AssertJUnit.assertNull(chosen());
+    }
+
+    @Test
+    public void twoLandsSaveMoonshadow() {
+        final Card moonshadow = opponentBolts(5);
+        addCard("Polluted Delta", ai);
+        final SpellAbility first = chosen();
+        AssertJUnit.assertNotNull(first);
+        AssertJUnit.assertEquals("Polluted Delta", first.getHostCard().getName());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, first, null));
+        while (game.getStack().size() > 1) {
+            game.getStack().addAllTriggeredAbilitiesToStack();
+            game.getStack().resolveStack();
+            game.getStack().addAllTriggeredAbilitiesToStack();
+        }
+        final SpellAbility second = chosen();
+        AssertJUnit.assertNotNull(gameStateToString(game), second);
+        AssertJUnit.assertEquals("Wasteland", second.getHostCard().getName());
+        play(second);
+        AssertJUnit.assertTrue(gameStateToString(game), moonshadow.isInPlay());
+    }
 }

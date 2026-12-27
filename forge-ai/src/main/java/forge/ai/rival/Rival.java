@@ -46,7 +46,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmu");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuv");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -359,6 +359,10 @@ public final class Rival {
         if (!plays(ai) || ai.getGame().getStack().isEmpty() || ai.getGame().isSimulationCopy()) {
             return null;
         }
+        final SpellAbility save = PARTS.contains("v") ? guard(() -> Growth.save(ai, choices, canCast), null) : null;
+        if (save != null) {
+            return save;
+        }
         final SpellAbility answer = PARTS.contains("y") ? guard(() -> GraveyardAnswer.find(ai, choices, canCast), null) : null;
         return answer == null && PARTS.contains("b") ? guard(() -> Timing.answer(ai, choices, canCast), null) : answer;
     }
@@ -369,7 +373,13 @@ public final class Rival {
             return null;
         }
         final SpellAbility land = PARTS.contains("w") ? guard(() -> Timing.wasteland(ai, choices), null) : null;
-        return land == null && PARTS.contains("u") ? guard(() -> Bauble.next(ai, choices, canCast), null) : land;
+        final SpellAbility look = land == null && PARTS.contains("u") ? guard(() -> Bauble.next(ai, choices, canCast), null) : land;
+        return look == null && PARTS.contains("v") ? guard(() -> Growth.next(ai, choices, canCast), null) : look;
+    }
+
+    /** Surveil: whether the card goes to the graveyard although the AI could use it. */
+    public static boolean millsForGrowth(final Player ai, final Card c) {
+        return PARTS.contains("v") && plays(ai) && guard(() -> Growth.discards(ai, c), false);
     }
 
     /** Of two lands that are as good, the one that could still be used. */

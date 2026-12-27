@@ -35,7 +35,7 @@ final class Bauble {
     }
 
     /** Tap and sacrifice it, look at a library, draw later. */
-    private static boolean isLook(final SpellAbility sa) {
+    static boolean isLook(final SpellAbility sa) {
         if (sa.getApi() != ApiType.PeekAndReveal || !sa.isActivatedAbility() || !sa.usesTargeting() || sa.getPayCosts() == null
                 || !sa.getPayCosts().hasSpecificCostType(CostSacrifice.class) || !sa.getPayCosts().getTotalMana().isZero()) {
             return false;
