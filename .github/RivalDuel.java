@@ -97,14 +97,15 @@ public class RivalDuel {
         int win = 0, loss = 0, none = 0;
         for (int pair = 0; System.currentTimeMillis() < end; pair++) {
             final String format = formats.get(random.nextInt(formats.size()));
+            MyRandom.setRandom(new Random(random.nextLong())); //the same decks for each version
             final Deck a = MetaDeckPack.get().getRandomDeck(format, true), b = MetaDeckPack.get().getRandomDeck(format, true);
             if (a == null || b == null || Boolean.getBoolean("answers") && (answers(a) < 8 || answers(b) < 8)) { continue; }
             final String need = System.getProperty("need");
-            if (need != null && a.getMain().toFlatList().stream().noneMatch(c -> c.getName().contains(need))) { continue; }
+            if (need != null && a.getMain().toFlatList().stream().noneMatch(c -> c.getName().replace("'", "").contains(need.replace('_', ' ')))) { continue; }
             if (Boolean.getBoolean("tempo") && (!tempo(a) || answers(b) < 6)) { continue; }
             final long games = random.nextLong();
             final StringBuilder text = new StringBuilder();
-            for (int side = 0; side < 2; side++) {
+            for (int side = 0; side < (Boolean.getBoolean("first") ? 1 : 2); side++) {
                 final int side0 = side;
                 final GameRules rules = new GameRules(GameType.Constructed);
                 final List<RegisteredPlayer> players = new ArrayList<>();
@@ -144,7 +145,7 @@ public class RivalDuel {
                 if (result.equals("win")) { win++; } else if (result.equals("loss")) { loss++; } else { none++; }
                 text.append(' ').append(result).append(' ').append((System.currentTimeMillis() - start) / 1000).append('s');
             }
-            System.out.println("PAIR " + format + " | " + MetaDeckPack.getArchetype(a) + " | " + MetaDeckPack.getArchetype(b) + " |" + text);
+            System.out.println("PAIR " + format + " #" + seed + "." + pair + " | " + MetaDeckPack.getArchetype(a) + " | " + MetaDeckPack.getArchetype(b) + " |" + text);
             System.out.println("SUM " + win + " " + loss + " " + none);
         }
         System.out.println("COUNTS " + counts);

@@ -46,7 +46,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbm");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmu");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -363,9 +363,13 @@ public final class Rival {
         return answer == null && PARTS.contains("b") ? guard(() -> Timing.answer(ai, choices, canCast), null) : answer;
     }
 
-    /** Wasteland at the best moment, or null. */
-    public static SpellAbility wasteland(final Player ai, final List<SpellAbility> choices) {
-        return PARTS.contains("w") && plays(ai) && !ai.getGame().isSimulationCopy() ? guard(() -> Timing.wasteland(ai, choices), null) : null;
+    /** What to do before all else: Wasteland at the best moment, or Mishra's Bauble. Null for the original choice. */
+    public static SpellAbility first(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        if (!plays(ai) || ai.getGame().isSimulationCopy()) {
+            return null;
+        }
+        final SpellAbility land = PARTS.contains("w") ? guard(() -> Timing.wasteland(ai, choices), null) : null;
+        return land == null && PARTS.contains("u") ? guard(() -> Bauble.next(ai, choices, canCast), null) : land;
     }
 
     /** Of two lands that are as good, the one that could still be used. */
@@ -396,7 +400,9 @@ public final class Rival {
 
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
-        return waitsForCombat(ai, sa) || PARTS.contains("y") && plays(ai) && guard(() -> GraveyardAnswer.waits(ai, sa), false)
+        return waitsForCombat(ai, sa)
+                || PARTS.contains("u") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Bauble.waits(ai, sa), false)
+                || PARTS.contains("y") && plays(ai) && guard(() -> GraveyardAnswer.waits(ai, sa), false)
                 || (PARTS.contains("w") && sa.isActivatedAbility() || PARTS.contains("b") && sa.isSpell()) && plays(ai) && !ai.getGame().isSimulationCopy()
                         && guard(() -> Timing.waits(ai, sa), false);
     }

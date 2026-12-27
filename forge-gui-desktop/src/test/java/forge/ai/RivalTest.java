@@ -349,4 +349,84 @@ public class RivalTest extends AITest {
         AssertJUnit.assertNotNull(next);
         AssertJUnit.assertEquals(fetch, next.getHostCard());
     }
+
+    private SpellAbility play(final SpellAbility sa) {
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        playUntilStackClear(game);
+        return chosen();
+    }
+
+    private SpellAbility baubleWithAFetchLand(final String top) {
+        addCards("Volcanic Island", 2, ai);
+        addCard("Scalding Tarn", ai);
+        for (int i = 0; i < 4; i++) {
+            addCardToZone("Island", ai, ZoneType.Library);
+        }
+        game.getAction().moveToLibrary(addCardToZone(top, ai, ZoneType.Hand), 0, null);
+        final Card bauble = addCard("Mishra's Bauble", ai);
+        awake();
+        ai.addMaxLandPlays(game.getNextTimestamp(), -1);
+        final SpellAbility look = chosen();
+        AssertJUnit.assertNotNull(look);
+        AssertJUnit.assertEquals(bauble, look.getHostCard());
+        AssertJUnit.assertEquals(ai, look.getTargets().getFirstTargetedPlayer());
+        return play(look);
+    }
+
+    @Test
+    public void baubleThenTheFetchLandShufflesABadCardAway() {
+        final SpellAbility sa = baubleWithAFetchLand("Emrakul, the Aeons Torn");
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Scalding Tarn", sa.getHostCard().getName());
+    }
+
+    @Test
+    public void baubleKeepsAGoodCardOnTop() {
+        final SpellAbility sa = baubleWithAFetchLand("Lightning Bolt");
+        AssertJUnit.assertTrue("" + sa, sa == null || !sa.getHostCard().getName().equals("Scalding Tarn"));
+    }
+
+    @Test
+    public void baubleIsCastAndUsedAtOnce() {
+        final Card bauble = hand("Mishra's Bauble");
+        awake();
+        final SpellAbility cast = chosen();
+        AssertJUnit.assertNotNull(cast);
+        AssertJUnit.assertTrue("" + cast, cast.isSpell() && cast.getHostCard().equals(bauble));
+        final SpellAbility look = play(cast);
+        AssertJUnit.assertNotNull(look);
+        AssertJUnit.assertEquals("Mishra's Bauble", look.getHostCard().getName());
+        AssertJUnit.assertEquals(opponent, look.getTargets().getFirstTargetedPlayer());
+        play(look);
+        AssertJUnit.assertEquals(1, countCardsWithName(game, "Mishra's Bauble", ZoneType.Graveyard));
+        final int cards = ai.getCardsIn(ZoneType.Hand).size();
+        playUntilPhase(game, PhaseType.DRAW);
+        AssertJUnit.assertEquals(cards + 1, ai.getCardsIn(ZoneType.Hand).size());
+    }
+
+    @Test
+    public void baubleStaysForUrzasSaga() {
+        addCard("Urza's Saga", ai);
+        final Card bauble = addCard("Mishra's Bauble", ai);
+        hand("Emrakul, the Aeons Torn");
+        hand("Emrakul, the Aeons Torn");
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa == null || !sa.getHostCard().equals(bauble));
+    }
+
+    @Test
+    public void channelerComesBeforeBauble() {
+        addCard("Mountain", ai);
+        final Card bauble = hand("Mishra's Bauble");
+        final Card channeler = hand("Dragon's Rage Channeler");
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(channeler, sa.getHostCard());
+        final SpellAbility next = play(sa);
+        AssertJUnit.assertNotNull(next);
+        AssertJUnit.assertEquals(bauble, next.getHostCard());
+    }
 }

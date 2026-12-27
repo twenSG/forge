@@ -2585,7 +2585,7 @@ public class AiController {
         if (yardAnswer != null) {
             return yardAnswer;
         }
-        final SpellAbility wasteland = forge.ai.rival.Rival.wasteland(player, saList);
+        final SpellAbility wasteland = forge.ai.rival.Rival.first(player, saList, sa -> !isFailedCast(sa) && ComputerUtilCost.canPayCost(sa, player, false));
         if (wasteland != null) {
             return wasteland;
         }

@@ -93,7 +93,7 @@ final class Timing {
 
     //---- Brainstorm, two lands back, then a fetch land
 
-    private static boolean isFetch(final SpellAbility sa) {
+    static boolean isFetch(final SpellAbility sa) {
         return sa.getApi() == ApiType.ChangeZone && sa.isActivatedAbility() && sa.getHostCard() != null && sa.getHostCard().isLand()
                 && sa.getParamOrDefault("Origin", "").equals("Library") && sa.getParamOrDefault("Destination", "").equals("Battlefield");
     }

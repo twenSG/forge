@@ -72,7 +72,7 @@ jobs:
           for i in 1 2 3; do
             mkdir -p "$RUNNER_TEMP/home$i"
             timeout $(( (${{ needs.build.outputs.minutes }} + 12) * 60 )) xvfb-run -a java $OPENS ${CONFIG//,-D/ -D} -Duser.home="$RUNNER_TEMP/home$i" -Xmx3500m -Dio.netty.tryReflectionSetAccessible=true \
-              -cp "../classes:../libs/*" RivalDuel $(( ${{ needs.build.outputs.seed }} * 10000 + ${{ matrix.n }} * 10 + i )) ${{ needs.build.outputs.minutes }} ${{ needs.build.outputs.play }} > "$RUNNER_TEMP/$i.log" 2>&1 &
+              -cp "../classes:../libs/*" RivalDuel $(( ${{ needs.build.outputs.seed }} * 10000 + ${{ matrix.n }} / ${#CONFIGS[@]} * 10 + i )) ${{ needs.build.outputs.minutes }} ${{ needs.build.outputs.play }} > "$RUNNER_TEMP/$i.log" 2>&1 &
           done
           wait
           for i in 1 2 3; do
