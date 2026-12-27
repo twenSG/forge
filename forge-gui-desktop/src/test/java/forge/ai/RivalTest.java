@@ -1142,26 +1142,13 @@ public class RivalTest extends AITest {
         }
     }
 
-    private String removes(final String... rules) {
-        AssertJUnit.assertTrue(rules.length == 0 || forge.ai.rival.Brain.use(brain(rules)));
-        addCard("Plains", ai);
-        hand("Swords to Plowshares");
-        addCard("Ocelot Pride", opponent);
-        addCard("Guide of Souls", opponent);
-        awake();
-        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
-        final SpellAbility sa = chosen();
-        return sa == null || sa.getTargets().getFirstTargetedCard() == null ? "nothing" : sa.getTargets().getFirstTargetedCard().getName();
-    }
-
     @Test
-    public void aRuleChoosesTheTargetA() {
-        AssertJUnit.assertEquals("Ocelot Pride", removes("rule target +200 card=Ocelot Pride"));
-    }
-
-    @Test
-    public void aRuleChoosesTheTargetB() {
-        AssertJUnit.assertEquals("Guide of Souls", removes("rule target +200 card=Guide of Souls", "rule target +300 card=Ocelot Pride; unknown=1"));
+    public void aRuleChangesTheValueOfATarget() {
+        final Card pride = addCard("Ocelot Pride", opponent), guide = addCard("Guide of Souls", opponent);
+        final int before = Rival.targetBonus(ai, pride), other = Rival.targetBonus(ai, guide);
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule target +200 card=Ocelot Pride; mylife>=10", "rule target +300 card=Guide of Souls; unknown=1")));
+        AssertJUnit.assertEquals(before + 200, Rival.targetBonus(ai, pride));
+        AssertJUnit.assertEquals(other, Rival.targetBonus(ai, guide));
     }
 
     @Test
