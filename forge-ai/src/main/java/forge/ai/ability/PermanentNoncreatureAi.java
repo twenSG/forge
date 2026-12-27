@@ -62,6 +62,9 @@ public class PermanentNoncreatureAi extends PermanentAi {
      * opposing permanent it reaches has one that is not a mana ability.
      */
     private static boolean hatesActivatedAbilitiesNobodyUses(final Player ai, final Card host) {
+        if (host.isPlaneswalker()) {
+            return false; // Karn, the Great Creator does more than that
+        }
         boolean hates = false;
         for (final StaticAbility st : host.getStaticAbilities()) {
             final String mode = st.getParamOrDefault("Mode", "");

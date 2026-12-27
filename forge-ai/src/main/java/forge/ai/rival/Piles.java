@@ -529,7 +529,7 @@ final class Piles {
         }
         if (isPile(ai)) {
             if (Timing.isFetch(sa)) {
-                return true;
+                return line(ai) != null; //without a way to win, the blue mana is worth more than the order
             }
             if (ai.getGame().getPhaseHandler().isPlayerTurn(ai)) {
                 return line(ai) != null;
@@ -549,9 +549,9 @@ final class Piles {
         }
     }
 
-    /** With a pile, a land that shuffles or surveils stays in the hand. */
+    /** With a pile, a land that shuffles or surveils stays in the hand, if there is a way to win without it. */
     static boolean keepsLand(final Player ai, final Card land) {
-        return isPile(ai) && kind(ai, land) == OTHER;
+        return isPile(ai) && kind(ai, land) == OTHER && line(ai) != null;
     }
 
     /** What Doomsday takes, or what Brainstorm puts back, one card at a time. Null for the original choice. */

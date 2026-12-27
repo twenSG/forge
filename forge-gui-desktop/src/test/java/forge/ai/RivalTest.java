@@ -929,4 +929,67 @@ public class RivalTest extends AITest {
         }
         AssertJUnit.assertTrue(steps + " steps", steps < mostSteps);
     }
+
+    @Test
+    public void pheliaDoesNotStayInTheHand() {
+        addCards("Plains", 2, ai);
+        final Card phelia = hand("Phelia, Exuberant Shepherd");
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(why(phelia), sa);
+        AssertJUnit.assertEquals(phelia, sa.getHostCard());
+    }
+
+    @Test
+    public void karnComesWithoutAnArtifactToStop() {
+        addCards("Wastes", 4, ai);
+        final Card karn = hand("Karn, the Great Creator");
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(why(karn), sa);
+        AssertJUnit.assertEquals(karn, sa.getHostCard());
+    }
+
+    private SpellAbility stifleAgainst(final String land, final int otherLands, final Card target) {
+        final Card c = addCard(land, opponent);
+        addCards("Island", otherLands, opponent);
+        hand("Stifle");
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, opponent);
+        for (final SpellAbility sa : c.getSpellAbilities()) {
+            if (!sa.isManaAbility()) {
+                sa.setActivatingPlayer(opponent);
+                if (target != null) { sa.getTargets().add(target); }
+                game.getAction().sacrifice(new forge.game.card.CardCollection(c), sa, false, null);
+                game.getStack().add(sa);
+                break;
+            }
+        }
+        AssertJUnit.assertFalse(game.getStack().isEmpty());
+        return chosen();
+    }
+
+    @Test
+    public void stifleStopsAnEarlyFetchLand() {
+        addCard("Island", ai);
+        final SpellAbility sa = stifleAgainst("Flooded Strand", 1, null);
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Stifle", sa.getHostCard().getName());
+    }
+
+    @Test
+    public void stifleIsNotForALateFetchLand() {
+        addCard("Island", ai);
+        AssertJUnit.assertNull(stifleAgainst("Flooded Strand", 6, null));
+    }
+
+    @Test
+    public void stifleSavesALandFromWasteland() {
+        addCard("Island", ai);
+        final SpellAbility sa = stifleAgainst("Wasteland", 1, addCard("Tundra", ai));
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Stifle", sa.getHostCard().getName());
+    }
 }

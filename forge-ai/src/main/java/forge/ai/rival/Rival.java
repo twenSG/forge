@@ -46,7 +46,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWn");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFS");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -172,6 +172,10 @@ public final class Rival {
     private static Boolean counters(final Player ai, final SpellAbility counter, final SpellAbility target) {
         final Card spell = target.getHostCard();
         int value = importance(ai, spell);
+        if (!target.isSpell() && PARTS.contains("S") && Unused.isWorthStifle(ai, target)) {
+            RivalLog.counter(ai, spell, 100, ABILITY_FROM, true);
+            return true;
+        }
         if (!target.isSpell() && PARTS.contains("o")) {
             //Consign to Memory waits for a trigger that matters, such as that of Balustrade Spy
             final boolean result = value >= ABILITY_FROM && isBig(target) || hurts(ai, target);
@@ -313,7 +317,11 @@ public final class Rival {
      * mana for a counterspell stays, unless the AI is about to lose.
      */
     public static SpellAbility dig(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
-        return PARTS.contains("g") && plays(ai) && !ai.getGame().isSimulationCopy() ? guard(() -> digs(ai, choices, canCast), null) : null;
+        if (!plays(ai) || ai.getGame().isSimulationCopy()) {
+            return null;
+        }
+        final SpellAbility unused = PARTS.contains("F") ? guard(() -> Unused.next(ai, choices, canCast), null) : null;
+        return unused == null && PARTS.contains("g") ? guard(() -> digs(ai, choices, canCast), null) : unused;
     }
 
     private static SpellAbility digs(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
