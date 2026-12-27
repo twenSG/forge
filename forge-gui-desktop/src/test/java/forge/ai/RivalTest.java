@@ -1221,4 +1221,85 @@ public class RivalTest extends AITest {
     public void consignKeepsAWarpedCreature() {
         riddlerStays("Consign to Memory", 3, true);
     }
+
+    @Test
+    public void swordsAnswersASmallCreatureUnderPressure() {
+        addCard("Plains", ai);
+        final Card swords = hand("Swords to Plowshares");
+        ai.setLife(9, null);
+        addCard("Ocelot Pride", opponent);
+        addCard("Voice of Victory", opponent);
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(why(swords), sa);
+        AssertJUnit.assertEquals(swords, sa.getHostCard());
+        AssertJUnit.assertNotNull(sa.getTargets().getFirstTargetedCard());
+    }
+
+    @Test
+    public void wrathOfTheSkiesComesInTime() {
+        addCards("Plains", 4, ai);
+        final Card wrath = hand("Wrath of the Skies");
+        addCard("Ocelot Pride", opponent);
+        addCard("Guide of Souls", opponent);
+        addCard("Amped Raptor", opponent);
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(why(wrath), sa);
+        AssertJUnit.assertEquals(wrath, sa.getHostCard());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        while (!game.getStack().isEmpty()) {
+            game.getStack().resolveStack();
+        }
+        game.getAction().checkStateEffects(true);
+        AssertJUnit.assertTrue(gameStateToString(game), opponent.getCreaturesInPlay().isEmpty());
+    }
+
+    private Card resolvesCommand() {
+        addCards("Wastes", 5, ai);
+        final Card command = hand("Kozilek's Command");
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(why(command), sa);
+        AssertJUnit.assertEquals(command, sa.getHostCard());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        while (!game.getStack().isEmpty()) {
+            game.getStack().resolveStack();
+        }
+        return command;
+    }
+
+    @Test
+    public void kozileksCommandExilesACreature() {
+        final Card raptor = addCard("Amped Raptor", opponent);
+        resolvesCommand();
+        AssertJUnit.assertTrue(gameStateToString(game), raptor.isInZone(ZoneType.Exile) || !raptor.isInPlay());
+        AssertJUnit.assertEquals(1, ai.getCardsIn(ZoneType.Hand).size());
+    }
+
+    @Test
+    public void kozileksCommandMakesTokens() {
+        resolvesCommand();
+        AssertJUnit.assertEquals(gameStateToString(game), 3, ai.getCreaturesInPlay().size());
+        AssertJUnit.assertEquals(1, ai.getCardsIn(ZoneType.Hand).size());
+    }
+
+    @Test
+    public void karakasGoesBeforeMaritLage() {
+        addCard("Dark Depths", ai).setCounters(forge.game.card.CounterEnumType.ICE, 10);
+        addCard("Thespian's Stage", ai);
+        addCards("Forest", 3, ai);
+        final Card wasteland = addCard("Wasteland", ai), karakas = addCard("Karakas", opponent);
+        awake();
+        SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(wasteland, sa.getHostCard());
+        AssertJUnit.assertEquals(karakas, sa.getTargets().getFirstTargetedCard());
+        wasteland.setTapped(true);
+        sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa == null || sa.getApi() != forge.game.ability.ApiType.Clone);
+    }
 }

@@ -1142,7 +1142,8 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public int chooseNumber(SpellAbility sa, String title, int min, int max) {
-        return brains.chooseNumber(sa, title, min, max);
+        final int rival = forge.ai.rival.Rival.number(player, sa, max);
+        return rival >= min && rival <= max ? rival : brains.chooseNumber(sa, title, min, max);
     }
 
     @Override

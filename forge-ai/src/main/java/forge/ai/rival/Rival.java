@@ -44,7 +44,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZ");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZD");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -344,7 +344,8 @@ public final class Rival {
             return null;
         }
         final SpellAbility unused = has("F") ? guard(() -> Unused.next(ai, choices, canCast), null) : null;
-        return unused == null && has("g") ? guard(() -> digs(ai, choices, canCast), null) : unused;
+        final SpellAbility answer = unused == null && has("D") ? guard(() -> Defence.last(ai, choices, canCast), null) : unused;
+        return answer == null && has("g") ? guard(() -> digs(ai, choices, canCast), null) : answer;
     }
 
     private static SpellAbility digs(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
@@ -457,6 +458,13 @@ public final class Rival {
                 return step;
             }
         }
+        if (has("D")) {
+            final SpellAbility karakas = guard(() -> Defence.karakas(ai, choices), null);
+            final SpellAbility sweeper = karakas == null ? guard(() -> Defence.sweeper(ai, choices, canCast), null) : karakas;
+            if (sweeper != null) {
+                return sweeper;
+            }
+        }
         final SpellAbility warp = has("S") ? guard(() -> Unused.warps(ai, choices, canCast), null) : null;
         if (warp != null) {
             return warp;
@@ -491,6 +499,11 @@ public final class Rival {
     /** The creature type to name, or null for the original choice. */
     public static String type(final Player ai, final SpellAbility sa) {
         return hasPiles(ai) ? guard(() -> Piles.type(sa), null) : null;
+    }
+
+    /** A number to choose for an own spell, or -1 for the original choice. */
+    public static int number(final Player ai, final SpellAbility sa, final int max) {
+        return has("D") && plays(ai) ? guard(() -> Defence.energy(ai, sa, max), -1) : -1;
     }
 
     private static boolean hasKarn(final Player ai) {
@@ -621,6 +634,7 @@ public final class Rival {
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
         return waitsForCombat(ai, sa) || waitsForTheBrain(ai, sa)
+                || has("D") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Defence.waits(ai, sa), false)
                 || has("n") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Progress.isMissing(ai, sa), false)
                 || !ai.getGame().isSimulationCopy() && hasWelderCam(ai) && guard(() -> WelderLoop.waits(ai, sa), false)
                 || !ai.getGame().isSimulationCopy() && hasPiles(ai) && guard(() -> Piles.waits(ai, sa), false)
