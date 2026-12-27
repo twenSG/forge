@@ -71,6 +71,13 @@ public final class RivalLearning {
         }
     }
 
+    /** For tests of a match between AIs: what each has seen of the other. */
+    public static void remembers(final Game game) {
+        for (final Player p : game.getRegisteredPlayers()) {
+            DeckReader.remember(p);
+        }
+    }
+
     @Subscribe
     public void receiveGameEvent(final GameEvent event) {
         if (finished || Rival.isOff()) {

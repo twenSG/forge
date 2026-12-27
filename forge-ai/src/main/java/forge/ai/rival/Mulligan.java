@@ -21,6 +21,8 @@ final class Mulligan {
     private static final Set<String> RITUALS = new HashSet<>(Arrays.asList("Dark Ritual", "Rite of Flame", "Cabal Ritual", "Seething Song", "Grim Monolith"));
     private static final Set<String> FINDS = new HashSet<>(Arrays.asList("Echo of Eons", "Burning Wish", "Beseech the Mirror", "Infernal Tutor", "Gamble",
             "Wishclaw Talisman", "Peer into the Abyss", "Brainstorm", "Ponder", "Urza's Saga", "Galvanic Relay"));
+    private static final Set<String> HATE = new HashSet<>(Arrays.asList("Leyline of the Void", "Rest in Peace", "Grafdigger's Cage", "Endurance", "Surgical Extraction",
+            "Faerie Macabre", "Tormod's Crypt", "Soul-Guide Lantern", "Nihil Spellbomb", "Ghost Vacuum"));
     /** For tests: only this player. */
     private static final String ONLY = System.getProperty("rival.only");
 
@@ -54,6 +56,10 @@ final class Mulligan {
             final int mana = lands + free + rituals;
             return mana >= 2 && lands + free >= 1 && lands <= size - 2 && finds >= 1 || size <= 5 && mana >= 2 ? Boolean.TRUE : mode >= 3 ? Boolean.FALSE : null;
         }
+        //game two or three against a deck that needs its graveyard: the card that stops it is worth a slower hand
+        if (Brain.number("keep.hate", 1) > 0 && lands >= 1 && lands <= size - 1 && stopsTheGraveyard(ai, hand)) {
+            return Boolean.TRUE;
+        }
         final int sources = lands + (free > 0 ? 1 : 0);
         if (size == 5) {
             return lands >= 1 && sources >= 2 && spells >= 1 && isPlayable(hand, sources) ? Boolean.TRUE : null;
@@ -62,6 +68,17 @@ final class Mulligan {
             return Boolean.TRUE;
         }
         return null;
+    }
+
+    private static boolean stopsTheGraveyard(final Player ai, final CardCollectionView hand) {
+        final Player opponent = ai.getSingleOpponent();
+        if (opponent == null || !DeckReader.isKnown(opponent)) {
+            return false;
+        }
+        final DeckReader.Reading reading = DeckReader.read(opponent);
+        final String deck = reading.archetype == null ? "" : reading.archetype.name;
+        return (deck.contains("Hogaak") || deck.contains("Dredge") || deck.contains("Reanimator") || deck.contains("Oops"))
+                && hand.anyMatch(c -> HATE.contains(c.getName()));
     }
 
     /** Two of the spells (one, if there is only one) cost no more than that and have a land for their colors. */

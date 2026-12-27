@@ -86,7 +86,13 @@ final class FiveDuel {
             players.add(new RegisteredPlayer((Deck) a.copyTo(a.getName())).setPlayer(GamePlayerUtil.createAiPlayer("A", 0, 0, null, "Rival")));
             players.add(new RegisteredPlayer((Deck) b.copyTo(b.getName())).setPlayer(GamePlayerUtil.createAiPlayer("B", 1, 0, null, "Rival")));
             MyRandom.setRandom(new Random(random.nextLong()));
-            final Match match = new Match(new GameRules(GameType.Constructed), players, "Duel");
+            final GameRules rules = new GameRules(GameType.Constructed);
+            final boolean bo3 = Boolean.getBoolean("bo3"); //best of three with sideboards
+            rules.setGamesPerMatch(bo3 ? 3 : 1);
+            rules.setAISideboardingEnabled(bo3);
+            final Match match = new Match(rules, players, "Duel");
+            int won = 0, lostGames = 0;
+            for (int number = 1; number <= (bo3 ? 3 : 1) && won < (bo3 ? 2 : 1) && lostGames < (bo3 ? 2 : 1); number++) {
             final Game game = match.createGame();
             game.setNoGUIUser();
             game.AI_FLAT_MONTE_CARLO = true;
@@ -130,7 +136,18 @@ final class FiveDuel {
             if (!result.equals("none")) {
                 final String[] sides = {names.get(a), names.get(b)};
                 final int loser = result.equals("win") ? 1 : 0;
+                if (loser == 1) { won++; } else { lostGames++; }
+                if (bo3) {
+                    int k = 0;
+                    for (final Player p : game.getRegisteredPlayers()) {
+                        System.out.println("PAIR HANDB | " + sides[k].split("\\|")[0] + " | " + sides[1 - k].split("\\|")[0] + " | game " + number + " | " + (loser == k ? "loss" : "win") + " | " + death.hands.get(p));
+                        k++;
+                    }
+                    forge.ai.rival.RivalLearning.remembers(game);
+                    if (won == 2 || lostGames == 2) { System.out.println("PAIR MATCH | " + sides[0].split("\\|")[0] + " | " + sides[1].split("\\|")[0] + " | " + (won == 2 ? "win" : "loss")); }
+                }
                 System.out.println("PAIR DEATH | " + sides[loser].split("\\|")[0] + " | " + sides[1 - loser].split("\\|")[0] + " | turn " + game.getPhaseHandler().getTurn() + " | " + death.describe());
+            }
             }
         }
         System.out.flush();
