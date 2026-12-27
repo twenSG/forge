@@ -221,7 +221,7 @@ final class Defence {
 
     //---- Marit Lage
 
-    private static Card karakas(final Player ai) {
+    static Card karakas(final Player ai) {
         for (final Player opponent : ai.getOpponents()) {
             for (final Card c : opponent.getLandsInPlay()) {
                 if (c.getName().equals(KARAKAS)) {

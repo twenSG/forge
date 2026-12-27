@@ -1604,4 +1604,50 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals("Echo of Eons", found.getName());
         AssertJUnit.assertNull("only for its own Gamble", Rival.putBack(ai, ZoneType.Hand, java.util.Arrays.asList(ZoneType.Library), ai.getCardsIn(ZoneType.Library)));
     }
+
+    @Test
+    public void maritLageComesOnTopOfWasteland() {
+        addCards("Forest", 2, ai);
+        final Card stage = addCard("Thespian's Stage", ai);
+        final Card depths = addCard("Dark Depths", ai);
+        depths.setCounters(forge.game.card.CounterType.getType("ICE"), 10);
+        final SpellAbility waste = addCard("Wasteland", opponent).getSpellAbilities().stream().filter(sa -> !sa.isManaAbility() && sa.usesTargeting()).findFirst().get();
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, opponent);
+        waste.setActivatingPlayer(opponent);
+        waste.getTargets().add(depths);
+        game.getStack().add(waste);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(stage, sa.getHostCard());
+        AssertJUnit.assertEquals(depths, sa.getTargetCard());
+    }
+
+    @Test
+    public void lifeFromTheLoamTakesTheBestLands() {
+        addCards("Forest", 2, ai);
+        final Card loam = hand("Life from the Loam");
+        final Card wasteland = addCardToZone("Wasteland", ai, ZoneType.Graveyard);
+        addCardToZone("Forest", ai, ZoneType.Graveyard);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(loam, sa.getHostCard());
+        AssertJUnit.assertTrue(sa.getTargets().contains(wasteland));
+    }
+
+    @Test
+    public void cropRotationFindsTheTabernacle() {
+        addCards("Forest", 3, ai);
+        final Card rotation = hand("Crop Rotation");
+        addCardToZone("The Tabernacle at Pendrell Vale", ai, ZoneType.Library);
+        addCardToZone("Wasteland", ai, ZoneType.Library);
+        addCards("Llanowar Elves", 4, opponent);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(rotation, sa.getHostCard());
+        AssertJUnit.assertEquals("The Tabernacle at Pendrell Vale",
+                Rival.putBack(ai, ZoneType.Battlefield, java.util.Arrays.asList(ZoneType.Library), ai.getCardsIn(ZoneType.Library)).getName());
+    }
 }

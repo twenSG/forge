@@ -45,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJ");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJL");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -411,6 +411,10 @@ public final class Rival {
         if (!plays(ai) || ai.getGame().getStack().isEmpty() || ai.getGame().isSimulationCopy()) {
             return null;
         }
+        final SpellAbility lage = has("L") ? guard(() -> LandsLine.answer(ai, ai.getGame().getStack().peekAbility(), choices, canCast), null) : null;
+        if (lage != null) {
+            return lage;
+        }
         final SpellAbility stop = has("z") ? guard(() -> StopOracle.find(ai, choices, canCast), null) : null;
         if (stop != null) {
             return stop;
@@ -495,6 +499,10 @@ public final class Rival {
         final SpellAbility warp = has("S") ? guard(() -> Unused.warps(ai, choices, canCast), null) : null;
         if (warp != null) {
             return warp;
+        }
+        final SpellAbility lands = has("L") ? guard(() -> LandsLine.next(ai, choices, canCast), null) : null;
+        if (lands != null) {
+            return lands;
         }
         final SpellAbility land = has("w") ? guard(() -> Timing.wasteland(ai, choices), null) : null;
         final SpellAbility look = land == null && has("u") ? guard(() -> Bauble.next(ai, choices, canCast), null) : land;
@@ -590,11 +598,21 @@ public final class Rival {
             return wanted;
         }
         if (has("A") && destination == ZoneType.Battlefield && origin.contains(ZoneType.Hand)) {
-            return guard(() -> FreeEngine.choose(ai, options), null);
+            final Card engine = guard(() -> FreeEngine.choose(ai, options), null);
+            fromTheBrain = engine != null;
+            return engine;
+        }
+        if (has("L") && destination == ZoneType.Battlefield && origin.contains(ZoneType.Library)) {
+            final Card land = guard(() -> LandsLine.search(ai, options), null);
+            if (land != null) {
+                fromTheBrain = true; //also with the plan of the original AI for Dark Depths
+                return land;
+            }
         }
         if (has("J") && (destination == ZoneType.Hand || destination == ZoneType.Battlefield) && origin.contains(ZoneType.Library) && guard(() -> EchoLine.isDeck(ai), false)) {
             final Card half = guard(() -> EchoLine.search(ai, destination, options), null);
             if (half != null) {
+                fromTheBrain = true;
                 return half;
             }
         }

@@ -71,7 +71,8 @@ final class Timing {
         final Player opponent = phase.getPlayerTurn();
         final int lands = opponent.getLandsInPlay().size();
         final int own = CardLists.count(ai.getLandsInPlay(), c -> !c.getManaAbilities().isEmpty()) - 1;
-        if (lands > 4 || own < 2 || Rival.has("D") && own < 3 && lands > 2 || lands > own + 1 || lands > 2 && !ai.getCreaturesInPlay().anyMatch(c -> c.getNetCombatDamage() > 0)) {
+        final boolean loam = Rival.has("L") && LandsLine.hasLoam(ai);
+        if (loam ? lands > 6 || own < 2 : lands > 4 || own < 2 || Rival.has("D") && own < 3 && lands > 2 || lands > own + 1 || lands > 2 && !ai.getCreaturesInPlay().anyMatch(c -> c.getNetCombatDamage() > 0)) {
             return null;
         }
         for (final SpellAbility sa : choices) {
