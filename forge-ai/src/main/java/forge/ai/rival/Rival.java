@@ -46,13 +46,17 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSK");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZ");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
     private static volatile int failures;
 
     private Rival() {
+    }
+
+    static boolean has(final String part) {
+        return PARTS.contains(part);
     }
 
     public static boolean plays(final Player ai) {

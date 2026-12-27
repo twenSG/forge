@@ -35,10 +35,58 @@ final class Piles {
     private static final int[] PILE = {ORACLE, WRAITH, EDGE, PETAL, BRAINSTORM, CONSIDER, PONDER, CAVERN, LED, LAND_U, LAND_D, FORCE, DAZE};
     private static final int CARDS = 5;
     private static final int MOST_STEPS = 40000;
-    /** Worth more than a Force of Will in the hand, and less than a turn. */
-    private static final int SAFE = 400;
-    /** A Force of Will and a blue card for it are in the hand when Thassa's Oracle comes. */
-    private static final int PROTECTED = 300;
+    /** What the deck of the opponent can do, and so what a line is worth. */
+    private static final class Fear {
+        /** Not known, or all of it a little. */
+        static final Fear SOME = new Fear(400, 300, 30, 2500);
+
+        /** Thassa's Oracle cannot be countered; a Force of Will and a blue card for it; for each card less in the library; for a turn. */
+        final int safe, shield, empty, turn;
+
+        Fear(final int safe0, final int shield0, final int empty0, final int turn0) {
+            safe = safe0;
+            shield = shield0;
+            empty = empty0;
+            turn = turn0;
+        }
+
+        String key() {
+            return "," + safe + "," + shield + "," + empty + "," + turn;
+        }
+    }
+
+    private static final String[] COUNTERS = {"Force of Will", "Daze", "Force of Negation", "Flusterstorm", "Counterspell", "Pyroblast", "Red Elemental Blast"};
+    private static final String[] REMOVAL = {"Swords to Plowshares", "Fatal Push", "Lightning Bolt", "Solitude", "Prismatic Ending", "Unholy Heat"};
+
+    private static Fear fear(final Player ai) {
+        if (!Rival.has("Z")) {
+            return Fear.SOME;
+        }
+        final Player opponent = ai.getSingleOpponent();
+        final DeckReader.Reading reading = opponent == null ? DeckReader.Reading.NOTHING : DeckReader.read(opponent);
+        if (reading.archetype == null || reading.confidence < 50) {
+            return Fear.SOME;
+        }
+        final boolean counters = plays(reading, COUNTERS), removal = plays(reading, REMOVAL);
+        //with an empty library Thassa's Oracle wins even without itself in play
+        final int empty = removal ? 200 : 20;
+        if (!counters) {
+            return new Fear(40, 60, empty, 2500);
+        }
+        //a turn to be protected, if the opponent does nothing with it
+        return new Fear(500, 400, empty, damage(ai) <= LIFE_BUFFER + 1 && !opponent.getCardsIn(ZoneType.Hand).isEmpty() ? 350 : 2500);
+    }
+
+    private static boolean plays(final DeckReader.Reading reading, final String[] names) {
+        for (final String name : names) {
+            final int[] entry = reading.archetype.cards.get(name);
+            if (entry != null && entry[0] >= 40) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static final int LIFE_BUFFER = 3; //a surprise during the turn of the opponent
 
     /** What to take next for a Doomsday or Brainstorm that resolves, by player. */
@@ -129,10 +177,12 @@ final class Piles {
     private static final class Search {
         final Map<String, Line> done = new HashMap<>();
         final int mostPasses, damage;
+        final Fear fear;
         int steps;
         Line best;
 
-        Search(final int mostPasses0, final int damage0) {
+        Search(final int mostPasses0, final int damage0, final Fear fear0) {
+            fear = fear0;
             mostPasses = mostPasses0;
             damage = damage0;
         }
@@ -167,7 +217,7 @@ final class Piles {
                 if (safe.v > 0 && safe.payBlue()) {
                     safe.v--;
                     safe.hand[ORACLE]--;
-                    best = new Line(score(safe) + SAFE, ORACLE, NOTHING, null);
+                    best = new Line(score(safe) + fear.safe, ORACLE, NOTHING, null);
                     return;
                 }
                 final State end = s.copy();
@@ -344,10 +394,10 @@ final class Piles {
             }
         }
 
-        private static int score(final State s) {
+        private int score(final State s) {
             final boolean blue = s.hand[FORCE] > 1 || s.hand[ORACLE] + s.hand[DAZE] + s.hand[BLUE] + s.hand[BRAINSTORM] + s.hand[PONDER] + s.hand[CONSIDER] > 0;
-            return 10000 - 2500 * s.passes + (s.hand[FORCE] > 0 && blue ? PROTECTED : 0) + 60 * s.hand[DAZE] + 10 * Math.min(15, s.life)
-                    + 5 * (s.u + s.b + s.d + s.petals) + 30 * (2 - s.library());
+            return 10000 - fear.turn * s.passes + (s.hand[FORCE] > 0 && blue ? fear.shield : 0) + 60 * s.hand[DAZE] + 10 * Math.min(15, s.life)
+                    + 5 * (s.u + s.b + s.d + s.petals) + fear.empty * (2 - s.library());
         }
     }
 
@@ -365,12 +415,13 @@ final class Piles {
         return next;
     }
 
-    /** The line with the fewest turns, or null. */
-    private static Line line(final State s, final int mostPasses, final int damage) {
+    /** The line with the fewest turns, or null. If time does not matter much, one more turn may be better. */
+    private static Line line(final State s, final int mostPasses, final int damage, final Fear fear) {
         for (int passes = 0; passes <= mostPasses; passes++) {
-            final Line line = new Search(passes, damage).find(s);
+            final Line line = new Search(passes, damage, fear).find(s);
             if (line != null) {
-                return line;
+                final Line slow = fear.turn < 1000 && passes < mostPasses ? new Search(passes + 1, damage, fear).find(s) : null;
+                return slow != null && slow.score > line.score ? slow : line;
             }
         }
         return null;
@@ -526,11 +577,12 @@ final class Piles {
             return null;
         }
         final int damage = damage(ai);
-        final String key = s.key() + damage;
+        final Fear fear = fear(ai);
+        final String key = s.key() + damage + fear.key();
         if (KNOWN.containsKey(key)) {
             return KNOWN.get(key);
         }
-        final Line line = line(s, patience(s), damage);
+        final Line line = line(s, patience(s), damage, fear);
         if (KNOWN.size() > 50) {
             KNOWN.clear();
         }
@@ -699,12 +751,13 @@ final class Piles {
     private static List<Card> back(final Player ai, final CardCollectionView options) {
         final State s = now(ai, false);
         final int damage = damage(ai);
+        final Fear fear = fear(ai);
         int best = 0;
         List<Card> result = null;
         for (int top = 0; top < KINDS; top++) {
             for (int below = 0; below < KINDS; below++) {
                 final State next = putBack(s, top, below);
-                final Line line = next == null ? null : line(next, 4, damage);
+                final Line line = next == null ? null : line(next, 4, damage, fear);
                 if (line != null && line.score > best) {
                     final Card a = first(ai, options, below, null), b = a == null ? null : first(ai, options, top, a);
                     if (b != null) {
@@ -729,7 +782,7 @@ final class Piles {
     private static Card pick(final Player ai, final CardCollectionView options) {
         List<Integer> pile = PILES.get(ai);
         if (pile == null) {
-            final Line line = line(now(ai, true), 4, damage(ai));
+            final Line line = line(now(ai, true), 4, damage(ai), fear(ai));
             pile = line == null ? new ArrayList<>(Arrays.asList(WRAITH, WRAITH, ORACLE)) : line.pile();
             PILES.put(ai, pile);
         }
