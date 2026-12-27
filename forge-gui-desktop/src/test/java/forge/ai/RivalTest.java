@@ -1342,6 +1342,7 @@ public class RivalTest extends AITest {
             for (int n = 0; n < (Integer) deck[i + 1]; n++) { addCardToZone((String) deck[i], ai, ZoneType.Library); }
         }
         addCard("Badlands", ai);
+        addCards("Reality Smasher", 2, opponent); //no time to wait
         hand("Echo of Eons");
         hand("Lion's Eye Diamond");
         hand("Dark Ritual");

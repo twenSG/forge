@@ -67,7 +67,9 @@ final class EchoLine {
         }
         final int diamonds = count(ai, ZoneType.Battlefield, LED), more = count(ai, ZoneType.Hand, LED);
         final boolean goes = diamonds + more > 0 || dead && flashback != null;
-        if (!goes) {
+        //once it has begun, there is nothing to wait for
+        final boolean begun = ai.getManaPool().totalMana() > 0 || ai.getGame().getStack().getSpellsCastThisTurn().size() > 1;
+        if (!goes || !begun && !isTime(ai)) {
             return null;
         }
         if (free != null) {
@@ -80,6 +82,80 @@ final class EchoLine {
             return flashback; //without another Diamond, which the new hand can use
         }
         return diamonds > 0 && (held || dead) ? crack(ai) : null;
+    }
+
+    //---- now, or one turn later
+
+    private static final int SAMPLES = 300;
+
+    /** The mana of a card in a storm turn, less its cost. */
+    private static int mana(final String name) {
+        switch (name) {
+            case LED: return 3;
+            case "Dark Ritual": case "Seething Song": return 2;
+            case "Cabal Ritual": case "Rite of Flame": case "Lotus Petal": case "Chrome Mox": case "Simian Spirit Guide": case "Elvish Spirit Guide": return 1;
+            default: return 0;
+        }
+    }
+
+    private static boolean goesOn(final String name) {
+        switch (name) {
+            case ECHO: case "Burning Wish": case "Beseech the Mirror": case "Infernal Tutor": case "Gamble": case "Wishclaw Talisman": case "Peer into the Abyss": return true;
+            default: return false;
+        }
+    }
+
+    /** Percent of the new hands that go on: a card that finds or draws more, and the mana for it. */
+    static int chance(final Player ai, final int manaNow, final int cards) {
+        final java.util.List<String> pool = new java.util.ArrayList<>();
+        for (final ZoneType zone : new ZoneType[] {ZoneType.Library, ZoneType.Hand, ZoneType.Graveyard}) {
+            for (final Card c : ai.getCardsIn(zone)) {
+                pool.add(c.getName());
+            }
+        }
+        if (pool.size() < cards) {
+            return 0;
+        }
+        final java.util.Random random = new java.util.Random(ai.getGame().getPhaseHandler().getTurn() * 31L + pool.size());
+        int good = 0;
+        for (int i = 0; i < SAMPLES; i++) {
+            int mana = manaNow, artifacts = 0;
+            boolean more = false, opal = false;
+            for (int j = 0; j < cards; j++) {
+                java.util.Collections.swap(pool, j, j + random.nextInt(pool.size() - j));
+                final String name = pool.get(j);
+                mana += mana(name);
+                more |= goesOn(name);
+                opal |= name.equals("Mox Opal");
+                artifacts += name.equals("Lotus Petal") || name.equals(LED) || name.equals("Chrome Mox") || name.equals("Mox Opal") ? 1 : 0;
+            }
+            good += more && mana + (opal && artifacts >= 3 ? 1 : 0) >= Brain.number("storm.mana", 5) ? 1 : 0;
+        }
+        return 100 * good / SAMPLES;
+    }
+
+    /**
+     * Whether to go now. One turn later there is a land and a card more, but the opponent has a turn: to win, to find an
+     * answer or to attack the hand. With few lands and a quiet board, waiting is worth more; under pressure it is not.
+     */
+    private static boolean isTime(final Player ai) {
+        int ready = 0;
+        for (final Card c : ai.getLandsInPlay()) {
+            ready += c.isUntapped() && !c.getManaAbilities().isEmpty() ? 1 : 0;
+        }
+        int damage = 0, answers = 0;
+        for (final Player opponent : ai.getOpponents()) {
+            for (final Card c : opponent.getCreaturesInPlay()) {
+                damage += Math.max(0, c.getNetCombatDamage());
+            }
+            answers = Math.max(answers, Math.min(3, opponent.getCardsIn(ZoneType.Hand).size() / 2));
+        }
+        if (2 * damage >= ai.getLife()) {
+            return true;
+        }
+        final int now = chance(ai, ready, 7), later = Math.max(now, chance(ai, ready + 1, 7));
+        final int risk = Brain.number("storm.risk", 12) + Brain.number("storm.answer", 3) * answers + 100 * damage / Math.max(1, ai.getLife());
+        return 100 * now >= later * (100 - Math.min(90, risk));
     }
 
     private static SpellAbility crack(final Player ai) {
