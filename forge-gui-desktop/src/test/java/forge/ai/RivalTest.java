@@ -1527,4 +1527,16 @@ public class RivalTest extends AITest {
         AssertJUnit.assertNotNull(why(emrakul), sa);
         AssertJUnit.assertEquals(emrakul, sa.getHostCard());
     }
+
+    @Test
+    public void theOneRingDrawsMoreThanSeven() {
+        fillLibrary(ai, 30);
+        for (int i = 0; i < 6; i++) {
+            hand("Kozilek's Command");
+        }
+        AssertJUnit.assertTrue(Rival.drawsWithTheRing(ai, 2));
+        AssertJUnit.assertFalse("the hand is much too large", Rival.drawsWithTheRing(ai, 6));
+        ai.setLife(9, null);
+        AssertJUnit.assertFalse("too little life", Rival.drawsWithTheRing(ai, 2));
+    }
 }

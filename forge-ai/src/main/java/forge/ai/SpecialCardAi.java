@@ -1867,6 +1867,7 @@ public class SpecialCardAi {
             AiController aic = ((PlayerControllerAi) ai.getController()).getAi();
             int lifeInDanger = aic.getIntProperty(AiProps.AI_IN_DANGER_THRESHOLD);
             int numCtrs = sa.getHostCard().getCounters(CounterType.getType("BURDEN"));
+            if (forge.ai.rival.Rival.drawsWithTheRing(ai, numCtrs)) { return new AiAbilityDecision(100, AiPlayDecision.WillPlay); }
 
             if (ai.getLife() > numCtrs + 1 && ai.getLife() > lifeInDanger
                     && ai.getMaxHandSize() >= ai.getCardsIn(ZoneType.Hand).size() + numCtrs + 1) {
