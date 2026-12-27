@@ -33,6 +33,7 @@ private final Map<Player, List<Object[]>> open = new HashMap<>();
             for (final Card c : p.getCardsIn(ZoneType.Hand)) { lands += c.isLand() ? 1 : 0; }
             s.append(" | ").append(p.getCardsIn(ZoneType.Hand).size()).append(" | ").append(lands).append(" | ");
             for (final Card c : p.getCardsIn(ZoneType.Hand)) { s.append(c.getName()).append("; "); }
+            for (final Card c : p.getCardsIn(ZoneType.Battlefield)) { s.append(c.getName()).append("; "); } //a Leyline from the opening hand
             hands.put(p, s.toString());
         }
     }
