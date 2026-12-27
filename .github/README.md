@@ -10,9 +10,9 @@ Rival is an AI opponent for Magic: The Gathering that knows the metagame, plays 
 
 | Device | File | How to install |
 |---|---|---|
-| Windows | [forge-windows-setup.exe](https://github.com/twenSG/forge/releases/tag/windows) | Open it. If Windows shows a blue warning: **More info > Run anyway** (the program has no paid signature). Java is included. |
-| Android, AYN Thor | [forge-thor.apk](https://github.com/twenSG/forge/releases/tag/android) | Open it on the device. |
-| iPhone, iPad | [forge-ios-unsigned.ipa](https://github.com/twenSG/forge/releases/tag/ios) | Install it with Sideloadly or AltStore and your own Apple account. With a free account, sign it again every 7 days. |
+| Windows | [forge-windows-setup.exe](https://github.com/twenSG/forge-rival/releases/tag/windows) | Open it. If Windows shows a blue warning: **More info > Run anyway** (the program has no paid signature). Java is included. |
+| Android, AYN Thor | [forge-thor.apk](https://github.com/twenSG/forge-rival/releases/tag/android) | Open it on the device. |
+| iPhone, iPad | [forge-ios-unsigned.ipa](https://github.com/twenSG/forge-rival/releases/tag/ios) | Install it with Sideloadly or AltStore and your own Apple account. With a free account, sign it again every 7 days. |
 
 Install a new version on top of the old one. If you delete the app first, your decks and results are lost.
 

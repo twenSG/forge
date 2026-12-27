@@ -41,7 +41,7 @@ import java.util.zip.ZipFile;
  */
 public final class MetaDeckPack {
     private static final String FILE_NAME = "meta-decks.zip";
-    private static final String DOWNLOAD_URL = "https://github.com/twenSG/forge/raw/refs/heads/meta-decks/" + FILE_NAME;
+    private static final String DOWNLOAD_URL = "https://github.com/twenSG/forge-rival/raw/refs/heads/meta-decks/" + FILE_NAME;
     private static final String INDEX = "index.txt";
     private static final String ARCHETYPES = "rival.txt", CARD_VALUES = "rival-cards.txt", PILOTS = "ai-pilots.txt", COMBOS = "more-combos.txt";
     /** The AI plays a deck badly or well if it wins less or more of its games against other AIs, in percent. */
