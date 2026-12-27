@@ -17,9 +17,7 @@ public final class DeathWatch {
     private final Map<Player, String> last = new HashMap<>();
     /** Library to graveyard or exile, and poison: by what. */
     private final Map<Player, Map<String, Integer>> milled = new HashMap<>(), poison = new HashMap<>();
-    private Player open;
-    private String openKey;
-    private int openAmount;
+private final Map<Player, List<Object[]>> open = new HashMap<>();
 
     DeathWatch(final Game game0) { game = game0; }
 
@@ -34,7 +32,8 @@ public final class DeathWatch {
     }
 
     private void flush() {
-        if (open != null) { add(open, openKey, openAmount); open = null; }
+        open.forEach((p, l) -> l.forEach(x -> add(p, (String) x[0], (Integer) x[1])));
+        open.clear();
     }
 
     private void count(final Map<Player, Map<String, Integer>> in, final Player p) {
@@ -57,16 +56,13 @@ public final class DeathWatch {
     public void receive(final GameEvent event) {
         try {
             if (event instanceof GameEventPlayerLivesChanged) {
-                flush();
                 final GameEventPlayerLivesChanged e = (GameEventPlayerLivesChanged) event;
                 if (e.newLives() >= e.oldLives()) { return; }
-                open = find(e.player().getId());
-                openAmount = e.oldLives() - e.newLives();
-                openKey = "own:cost";
+                final Player p = find(e.player().getId());
                 final SpellAbility sa = game.getStack().isResolving() ? game.getStack().peekAbility() : null;
-                if (sa != null && sa.getHostCard() != null) {
-                    openKey = (open.equals(sa.getActivatingPlayer()) ? "own:" : "") + sa.getHostCard().getName();
-                }
+                final String by = sa == null || sa.getHostCard() == null ? "own:cost" : (p.equals(sa.getActivatingPlayer()) ? "own:" : "") + sa.getHostCard().getName();
+                //damage comes as an event of its own after this one, which says from what
+                open.computeIfAbsent(p, k -> new ArrayList<>()).add(new Object[] {by, e.oldLives() - e.newLives()});
             } else if (event instanceof GameEventCardChangeZone) {
                 final GameEventCardChangeZone e = (GameEventCardChangeZone) event;
                 if (e.from() == null || e.to() == null || e.from().zoneType() != ZoneType.Library || e.to().zoneType() != ZoneType.Graveyard && e.to().zoneType() != ZoneType.Exile) { return; }
@@ -75,13 +71,16 @@ public final class DeathWatch {
                 count(poison, find(((GameEventPlayerPoisoned) event).receiver().getId()));
             } else if (event instanceof GameEventPlayerDamaged) {
                 final GameEventPlayerDamaged e = (GameEventPlayerDamaged) event;
-                final CardView source = e.source();
-                if (open != null && source != null) {
-                    final Card c = game.findByView(source);
-                    final boolean own = c != null && open.equals(c.getController());
-                    add(open, (own ? "own:" : "") + source.getName() + (c != null && c.isToken() ? " token" : ""), e.amount());
-                    open = null;
+                final Player p = find(e.target().getId());
+                final List<Object[]> changes = open.getOrDefault(p, new ArrayList<>());
+                for (final Iterator<Object[]> i = changes.iterator(); i.hasNext();) {
+                    if ((Integer) i.next()[1] == e.amount()) { i.remove(); break; }
                 }
+                final Card c = e.source() == null ? null : game.findByView(e.source());
+                final boolean own = c != null && p.equals(c.getController());
+                add(p, (own ? "own:" : "") + (c == null ? "?" : c.getName()) + (c != null && c.isToken() ? " token" : ""), e.amount());
+            } else if (event instanceof GameEventTurnPhase) {
+                flush();
             }
         } catch (final RuntimeException e) {
             System.out.println("ERROR DeathWatch " + e);
@@ -101,12 +100,12 @@ public final class DeathWatch {
                 if (o != p && o.getOutcome() != null && o.getOutcome().altWinSourceName != null) { reason += ":" + o.getOutcome().altWinSourceName; }
             }
             final StringBuilder hand = new StringBuilder();
-            for (final Card c : p.getCardsIn(ZoneType.Hand)) { hand.append(hand.length() == 0 ? "" : ", ").append(c.getName()); }
+            for (final Card c : p.getCardsIn(ZoneType.Hand)) { hand.append(hand.length() == 0 ? "" : "; ").append(c.getName()); }
             int lands = 0;
             for (final Card c : p.getCardsIn(ZoneType.Battlefield)) { if (c.isLand()) { lands++; } }
             final StringBuilder cards = new StringBuilder();
             for (final Map.Entry<String, Integer> e : lost.getOrDefault(p, new TreeMap<>()).entrySet()) {
-                cards.append(cards.length() == 0 ? "" : ", ").append(e.getKey()).append(':').append(e.getValue());
+                cards.append(cards.length() == 0 ? "" : "; ").append(e.getKey()).append(':').append(e.getValue());
             }
             return reason + " | " + last.get(p) + " | " + cards + " | lands " + lands + " hand " + hand;
         }
