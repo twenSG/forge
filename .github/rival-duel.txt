@@ -1,5 +1,5 @@
-minutes=40
-seed=800
-jobs=[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
-opts=-Dneed=Moonshadow,-Dfirst=true,-Drival.parts=ctdpgakhyolwbmu -Dneed=Moonshadow,-Dfirst=true,-Drival.parts=ctdpgakhyolwbmuvx
-play=Rival Hardest on Legacy Modern Standard
+minutes=12
+seed=900
+jobs=[1,2,3,4,5,6]
+opts=-Dlearn=true,-Dfail=true -Dlearn=true
+play=Rival Hardest on Legacy Modern Pauper Standard Pioneer Vintage
