@@ -100,7 +100,7 @@ private final Map<Player, List<Object[]>> open = new HashMap<>();
                 if (o != p && o.getOutcome() != null && o.getOutcome().altWinSourceName != null) { reason += ":" + o.getOutcome().altWinSourceName; }
             }
             final StringBuilder hand = new StringBuilder();
-            for (final Card c : p.getCardsIn(ZoneType.Hand)) { hand.append(hand.length() == 0 ? "" : "; ").append(c.getName()); }
+            for (final Card c : p.getCardsIn(ZoneType.Hand)) { hand.append(hand.length() == 0 ? "" : "; ").append(c.getName()).append(p.isCardInPlay(c.getName()) ? "*" : ""); }
             int lands = 0;
             for (final Card c : p.getCardsIn(ZoneType.Battlefield)) { if (c.isLand()) { lands++; } }
             final StringBuilder cards = new StringBuilder();
