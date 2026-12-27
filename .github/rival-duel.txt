@@ -1,5 +1,5 @@
 minutes=24
-seed=1570
+seed=1580
 jobs=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]
-opts=-Dfive=true,-Donly=Azorius_Tempo+Mystic_Forge_Combo+Beanstalk_Control+Lands,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZ -Dfive=true,-Donly=Azorius_Tempo+Mystic_Forge_Combo+Beanstalk_Control+Lands,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZD
-play=Rival Rival on Legacy
+opts=-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZD -Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDf
+play=Rival Hardest on Legacy
