@@ -55,7 +55,7 @@ final class FiveDuel {
         types.forEach((k, v) -> sizes.append(k).append(' ').append(v.size()).append("; "));
         System.out.println("PAIR decks " + field.size() + ": " + sizes + "missing cards " + missing);
         final String only = System.getProperty("only");
-        if (only != null) { types.keySet().removeIf(k -> !Arrays.asList(only.replace('_', ' ').split(";")).contains(k)); }
+        if (only != null) { types.keySet().removeIf(k -> !Arrays.asList(only.replace('_', ' ').split("\\+")).contains(k)); }
         final int[] logs = {0};
         RivalLog.to(s -> { if (logs[0]++ < 40) { System.out.println("LOG " + s); } });
         final Random random = new Random(seed);
