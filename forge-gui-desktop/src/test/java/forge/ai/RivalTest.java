@@ -1087,4 +1087,30 @@ public class RivalTest extends AITest {
         }
         AssertJUnit.assertTrue(before, game.isGameOver() && before.contains("Force of Will") && before.contains("Daze"));
     }
+
+    @Test
+    public void doomsdayWinsWithLionsEyeDiamond() {
+        doomsdayDeck();
+        addCards("Underground Sea", 3, ai); //all for Doomsday, and then no mana for Thassa's Oracle without the Diamond
+        hand("Doomsday");
+        hand("Street Wraith");
+        hand("Street Wraith");
+        hand("Lion's Eye Diamond");
+        aiWinsInTurns(0);
+    }
+
+    @Test
+    public void doomsdayDoesNotPlanWithACardThatIsGone() {
+        doomsdayDeck();
+        for (final Card c : new forge.game.card.CardCollection(ai.getCardsIn(ZoneType.Library))) {
+            if (c.getName().equals("Lion's Eye Diamond") || c.getName().equals("Cavern of Souls") || c.getName().equals("Lotus Petal")) {
+                ai.getZone(ZoneType.Library).remove(c);
+            }
+        }
+        addCards("Underground Sea", 3, ai);
+        hand("Doomsday");
+        hand("Force of Will");
+        hand("Ponder");
+        aiWinsInTurns(4);
+    }
 }

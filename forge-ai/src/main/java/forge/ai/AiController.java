@@ -2522,6 +2522,10 @@ public class AiController {
             if (ringsTap != null && !isFailedCast(ringsTap)) {
                 return ringsTap;
             }
+            final SpellAbility rivalGoesOn = forge.ai.rival.Rival.goesOn(player, top);
+            if (rivalGoesOn != null && !isFailedCast(rivalGoesOn)) {
+                return rivalGoesOn;
+            }
             // Thassa's Oracle trigger on the stack: Demonic Consultation exiles the library in response, the Oracle wins
             final SpellAbility consultation = ConsultationWin.response(player);
             if (consultation != null && !isFailedCast(consultation)) {

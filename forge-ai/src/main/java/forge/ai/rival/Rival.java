@@ -398,6 +398,11 @@ public final class Rival {
         return answer == null && PARTS.contains("b") ? guard(() -> Timing.answer(ai, choices, canCast), null) : answer;
     }
 
+    /** What to do with an own spell or ability on the stack, or null for nothing. */
+    public static SpellAbility goesOn(final Player ai, final SpellAbility top) {
+        return !ai.getGame().isSimulationCopy() && hasPiles(ai) ? guard(() -> Piles.crack(ai, top), null) : null;
+    }
+
     /** What to do before all else: Wasteland at the best moment, or Mishra's Bauble. Null for the original choice. */
     public static SpellAbility first(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         if (!plays(ai) || ai.getGame().isSimulationCopy()) {

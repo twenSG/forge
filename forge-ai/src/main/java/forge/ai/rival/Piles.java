@@ -27,10 +27,12 @@ import forge.game.zone.ZoneType;
  */
 final class Piles {
     private static final int ORACLE = 0, WRAITH = 1, EDGE = 2, PETAL = 3, RITUAL = 4, BRAINSTORM = 5, PONDER = 6, CONSIDER = 7;
-    private static final int LAND_U = 8, LAND_B = 9, LAND_D = 10, FORCE = 11, DAZE = 12, DOOMSDAY = 13, BLUE = 14, OTHER = 15, CAVERN = 16, KINDS = 17;
+    private static final int LAND_U = 8, LAND_B = 9, LAND_D = 10, FORCE = 11, DAZE = 12, DOOMSDAY = 13, BLUE = 14, OTHER = 15, CAVERN = 16, LED = 17, KINDS = 18;
     private static final int PASS = 20, FETCH = 21;
+    /** Added to a step: Lion's Eye Diamond answers it, so the hand is gone before the card is drawn. */
+    private static final int WITH_LED = 100;
     /** What may go into a pile, the most useful first. */
-    private static final int[] PILE = {ORACLE, WRAITH, EDGE, PETAL, BRAINSTORM, CONSIDER, PONDER, CAVERN, LAND_U, LAND_D, FORCE, DAZE};
+    private static final int[] PILE = {ORACLE, WRAITH, EDGE, PETAL, BRAINSTORM, CONSIDER, PONDER, CAVERN, LED, LAND_U, LAND_D, FORCE, DAZE};
     private static final int CARDS = 5;
     private static final int MOST_STEPS = 40000;
     /** Worth more than a Force of Will in the hand, and less than a turn. */
@@ -53,7 +55,7 @@ final class Piles {
         /** Mana now: blue, black, both, other, Lotus Petals in play. Then the lands, for the next turn. */
         int u, b, d, c, petals, landsU, landsB, landsD, landsC;
         /** Cavern of Souls: mana for Thassa's Oracle only, which nobody can counter then. */
-        int v, landsV;
+        int v, landsV, leds;
         int life, fetches, passes, unknown;
         boolean pending, drop;
         int[] known = {}; //the library, top first; below it are the unknown cards
@@ -83,9 +85,18 @@ final class Piles {
             return true;
         }
 
+        /** Lion's Eye Diamond for blue mana. */
+        State cracked() {
+            final State s = copy();
+            s.leds--;
+            s.u += 3;
+            s.hand = new int[KINDS];
+            return s;
+        }
+
         String key() {
             return Arrays.toString(hand) + Arrays.toString(options) + Arrays.toString(known) + u + "," + b + "," + d + "," + c + "," + petals + ","
-                    + landsU + "," + landsB + "," + landsD + "," + landsC + "," + life + "," + fetches + "," + passes + "," + unknown + pending + drop + v + "," + landsV;
+                    + landsU + "," + landsB + "," + landsD + "," + landsC + "," + life + "," + fetches + "," + passes + "," + unknown + pending + drop + v + "," + landsV + "," + leds;
         }
     }
 
@@ -214,11 +225,18 @@ final class Piles {
             if (library == 0) {
                 return;
             }
+            if (s.hand[LED] > 0) {
+                final State next = s.copy();
+                next.hand[LED]--;
+                next.leds++;
+                go(next, LED);
+                return; //it costs nothing, and nothing forces the AI to use it
+            }
             if (s.hand[WRAITH] > 0 && s.life > 2) {
                 final State next = s.copy();
                 next.hand[WRAITH]--;
                 next.life -= 2;
-                draw(next, WRAITH);
+                draws(next, WRAITH);
             }
             final int lands = s.landsU + s.landsB + s.landsD + s.landsC + s.landsV;
             if (s.hand[EDGE] > 0 && lands > 0) {
@@ -230,19 +248,22 @@ final class Piles {
                 else if (next.landsD > 0) { next.landsD--; if (allUntapped) { next.d = Math.max(0, next.d - 1); } }
                 else if (next.landsU > 0) { next.landsU--; if (allUntapped) { next.u = Math.max(0, next.u - 1); } }
                 else { next.landsV--; next.v = Math.min(next.v, next.landsV); }
-                draw(next, EDGE);
+                draws(next, EDGE);
             }
             for (final int cantrip : new int[] {PONDER, CONSIDER}) {
                 final State next = s.copy();
                 if (s.hand[cantrip] > 0 && next.payBlue()) {
                     next.hand[cantrip]--;
-                    draw(next, cantrip);
+                    draws(next, cantrip);
                 }
             }
             final State storm = s.copy();
             if (s.hand[BRAINSTORM] > 0 && library >= 3 && storm.payBlue()) {
                 storm.hand[BRAINSTORM]--;
-                brainstorm(storm);
+                brainstorm(storm.copy(), BRAINSTORM);
+                if (storm.leds > 0) {
+                    brainstorm(storm.cracked(), BRAINSTORM + WITH_LED);
+                }
             }
             if (s.passes < mostPasses && s.life > damage) {
                 final State next = s.copy();
@@ -255,6 +276,14 @@ final class Piles {
                 next.v = s.landsV;
                 next.drop = true;
                 draw(next, PASS);
+            }
+        }
+
+        private void draws(final State s, final int step) {
+            final State cracked = s.leds > 0 ? s.cracked() : null;
+            draw(s, step);
+            if (cracked != null) {
+                draw(cracked, step + WITH_LED);
             }
         }
 
@@ -276,19 +305,19 @@ final class Piles {
             }
         }
 
-        private void brainstorm(final State s) {
+        private void brainstorm(final State s, final int step) {
             final int fromKnown = Math.min(3, s.known.length);
             for (int i = 0; i < fromKnown; i++) {
                 s.hand[s.known[i]]++;
             }
             s.known = Arrays.copyOfRange(s.known, fromKnown, s.known.length);
-            take(s, 3 - fromKnown, NOTHING, 0);
+            take(s, 3 - fromKnown, NOTHING, 0, step);
         }
 
         /** The unknown cards of a Brainstorm, in any order, then two cards back. */
-        private void take(final State s, final int more, final int[] picks, final int from) {
+        private void take(final State s, final int more, final int[] picks, final int from, final int step) {
             if (more == 0) {
-                back(s, picks);
+                back(s, picks, step);
                 return;
             }
             for (int i = from; i < PILE.length; i++) {
@@ -299,17 +328,17 @@ final class Piles {
                     next.hand[PILE[i]]++;
                     final int[] all = Arrays.copyOf(picks, picks.length + 1);
                     all[picks.length] = PILE[i];
-                    take(next, more - 1, all, i);
+                    take(next, more - 1, all, i, step);
                 }
             }
         }
 
-        private void back(final State s, final int[] picks) {
+        private void back(final State s, final int[] picks, final int step) {
             for (int top = 0; top < KINDS; top++) {
                 for (int below = 0; below < KINDS; below++) {
                     final State next = putBack(s, top, below);
                     if (next != null) {
-                        go(next, BRAINSTORM, picks);
+                        go(next, step, picks);
                     }
                 }
             }
@@ -362,6 +391,7 @@ final class Piles {
             case "Force of Will": return FORCE;
             case "Daze": return DAZE;
             case "Doomsday": return DOOMSDAY;
+            case "Lion's Eye Diamond": return LED;
             default: break;
         }
         if (!c.isLand()) {
@@ -423,6 +453,8 @@ final class Piles {
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
             if (c.getName().equals("Lotus Petal")) {
                 s.petals++;
+            } else if (c.getName().equals("Lion's Eye Diamond")) {
+                s.leds += c.isUntapped() ? 1 : 0;
             } else if (isCavern(c)) {
                 s.landsV++;
                 s.v += c.isUntapped() ? 1 : 0;
@@ -535,6 +567,31 @@ final class Piles {
         return null;
     }
 
+    /** The card that Lion's Eye Diamond answers. */
+    private static final Map<Player, Card> CRACKS = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+
+    /** The own cantrip is on the stack: now Lion's Eye Diamond, before it draws. */
+    static SpellAbility crack(final Player ai, final SpellAbility top) {
+        final Card c = CRACKS.get(ai);
+        if (c == null || top.getHostCard() == null || !top.getHostCard().getName().equals(c.getName()) || ai.getGame().getStack().size() != 1) {
+            return null;
+        }
+        for (final Card led : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (!led.getName().equals("Lion's Eye Diamond")) {
+                continue;
+            }
+            for (final SpellAbility sa : led.getManaAbilities()) {
+                sa.setActivatingPlayer(ai);
+                if (sa.canPlay()) {
+                    sa.getManaPart().setExpressChoice("U");
+                    CRACKS.remove(ai);
+                    return sa;
+                }
+            }
+        }
+        return null;
+    }
+
     /** The next step in an own main phase, or null. */
     static SpellAbility next(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
@@ -544,6 +601,7 @@ final class Piles {
         PILES.remove(ai);
         BACK.remove(ai);
         SERVED.remove(ai);
+        CRACKS.remove(ai);
         final Line line = line(ai);
         if (line == null || line.step == PASS) {
             return null;
@@ -553,10 +611,13 @@ final class Piles {
             return cavern;
         }
         for (final SpellAbility sa : choices) {
-            if (isStep(ai, sa, line.step)) {
+            if (isStep(ai, sa, line.step % WITH_LED)) {
                 sa.setActivatingPlayer(ai);
                 if (sa.canPlay() && canCast.test(sa)) {
                     RivalLog.pile(sa.getHostCard(), line.score);
+                    if (line.step >= WITH_LED) {
+                        CRACKS.put(ai, sa.getHostCard());
+                    }
                     return sa;
                 }
             }
@@ -687,7 +748,7 @@ final class Piles {
 
     private static final Map<Player, Integer> SERVED = java.util.Collections.synchronizedMap(new WeakHashMap<>());
     /** Below the cards that the line draws. */
-    private static final int[] REST = {ORACLE, FORCE, WRAITH, PETAL, BRAINSTORM, DAZE, LAND_D, LAND_U, BLUE, OTHER, DOOMSDAY, RITUAL};
+    private static final int[] REST = {ORACLE, FORCE, WRAITH, PETAL, LED, BRAINSTORM, DAZE, LAND_D, LAND_U, BLUE, OTHER, DOOMSDAY, RITUAL};
 
     /** The order for the top of the library, bottom first, or null for the original one. */
     static CardCollectionView order(final Player ai, final CardCollectionView cards, final boolean doomsday) {
@@ -772,6 +833,7 @@ final class Piles {
             case DOOMSDAY: return same == 0 ? 100 : 35;
             case RITUAL: return same == 0 ? 80 : 40;
             case PETAL: return 65;
+            case LED: return 40;
             case FORCE: return same == 0 ? 78 : 50;
             case DAZE: return 50;
             case BRAINSTORM: case PONDER: case CONSIDER: return 60;
