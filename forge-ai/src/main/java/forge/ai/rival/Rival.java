@@ -80,6 +80,24 @@ public final class Rival {
     static void failed(final Throwable e) {
         failures++;
         Logger.error(e, "Rival failed (" + failures + "), the original AI decides");
+        if (failures >= MAX_FAILURES && !Brain.getName().isEmpty()) {
+            //perhaps only the rules from the network are bad: once more without them
+            final String name = Brain.getName();
+            Brain.forget();
+            failures = 0;
+            try {
+                badBrain.accept(name);
+            } catch (final RuntimeException again) {
+                Logger.warn(again, "Could not note the bad rules");
+            }
+        }
+    }
+
+    private static volatile java.util.function.Consumer<String> badBrain = name -> { };
+
+    /** Is told the name of a brain file with which Rival failed. */
+    public static void onBadBrain(final java.util.function.Consumer<String> listener) {
+        badBrain = listener;
     }
 
     /** Since the app started. */

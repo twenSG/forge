@@ -458,6 +458,7 @@ public final class FModel {
         forge.ai.rival.DeckReader.configure(forge.deck.MetaDeckPack::getArchetypeCards);
         forge.ai.rival.Lessons.startWith(forge.deck.MetaDeckPack::getCardValues);
         forge.ai.rival.Lessons.keepIn(new File(ForgeConstants.USER_DIR, "rival.txt"));
+        forge.deck.BrainUpdate.start();
         // decks built for the AI keep the AI:RemoveDeck:All cards that Flat MC plays, while it is on
         forge.card.CardAiHints.setKeptForFlatMc(name -> getPreferences().getPrefBoolean(FPref.MATCH_AI_FLAT_MONTE_CARLO)
                 && AiCardLists.isFlatMcPlayable(name));

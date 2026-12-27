@@ -27,9 +27,13 @@ public final class RivalPage {
         for (final String lesson : lessons) {
             text.append('\n').append(lesson);
         }
+        final String rules = forge.ai.rival.Brain.getName();
+        text.append("\n\n").append(Forge.getLocalizer().getMessage("lblRivalRules", rules.isEmpty() ? "-" : rules));
+        final boolean tester = forge.deck.BrainUpdate.isTester();
         final String title = Forge.getLocalizer().getMessage("lblRival");
         FOptionPane.showOptionDialog(text.toString(), title, null,
-                ImmutableList.of(Forge.getLocalizer().getMessage("lblOK"), Forge.getLocalizer().getMessage("lblMyResults"), Forge.getLocalizer().getMessage("lblRivalReset")), 0, result -> {
+                ImmutableList.of(Forge.getLocalizer().getMessage("lblOK"), Forge.getLocalizer().getMessage("lblMyResults"), Forge.getLocalizer().getMessage("lblRivalReset"),
+                        Forge.getLocalizer().getMessage(tester ? "lblRivalStable" : "lblRivalTester")), 0, result -> {
                     if (result != null && result == 1) {
                         showResults();
                     } else if (result != null && result == 2) {
@@ -38,6 +42,8 @@ public final class RivalPage {
                                 Lessons.reset();
                             }
                         });
+                    } else if (result != null && result == 3) {
+                        forge.deck.BrainUpdate.setTester(!tester);
                     }
                 });
     }
