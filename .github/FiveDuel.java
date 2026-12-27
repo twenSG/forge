@@ -1,0 +1,101 @@
+import java.io.File;
+import java.util.*;
+import java.util.concurrent.*;
+
+import forge.ai.rival.Lessons;
+import forge.ai.rival.RivalLog;
+import forge.deck.*;
+import forge.deck.io.DeckSerializer;
+import forge.game.*;
+import forge.game.player.*;
+import forge.model.FModel;
+import forge.player.GamePlayerUtil;
+import forge.util.*;
+
+/**
+ * How well Rival plays each of the top 20 Legacy decks: a 5-0 deck of the archetype against a random 5-0 deck, Rival on both sides.
+ * Each archetype gets the same number of games. fiveDecks.py writes the decks. Started by RivalDuel with -Dfive=true.
+ */
+final class FiveDuel {
+    private static final Set<String> SKIP = new HashSet<>(Arrays.asList("Other", "Oops", "Energy other", "Dredge other"));
+
+    static void run(final long seed, final long end) throws Exception {
+        Lessons.keepIn(null);
+        final Map<String, List<Deck>> types = new TreeMap<>();
+        final List<Deck> field = new ArrayList<>();
+        final Map<Deck, String> names = new IdentityHashMap<>();
+        final Map<String, Integer> missing = new TreeMap<>();
+        String title = null;
+        List<String> lines = new ArrayList<>();
+        final List<String> file = FileUtil.readFile(new File("../forge-gui/res/lists/five.txt"));
+        file.add("=end|-|-");
+        for (final String line : file) {
+            if (!line.startsWith("=")) { lines.add(line); continue; }
+            if (title != null) {
+                boolean good = true;
+                boolean cards = false;
+                for (final String l : lines) {
+                    if (l.startsWith("[")) { cards = !l.equals("[metadata]"); continue; }
+                    if (!cards || l.isEmpty()) { continue; }
+                    final String card = l.substring(l.indexOf(' ') + 1);
+                    if (FModel.getMagicDb().getCommonCards().getCard(card) == null) { good = false; missing.merge(card, 1, Integer::sum); }
+                }
+                final Deck deck = good ? DeckSerializer.fromSections(FileSection.parseSections(lines)) : null;
+                if (deck != null) {
+                    names.put(deck, title);
+                    field.add(deck);
+                    final String type = title.substring(0, title.indexOf('|'));
+                    if (!SKIP.contains(type)) { types.computeIfAbsent(type, k -> new ArrayList<>()).add(deck); }
+                }
+            }
+            title = line.substring(1);
+            lines = new ArrayList<>();
+        }
+        final StringBuilder sizes = new StringBuilder();
+        types.forEach((k, v) -> sizes.append(k).append(' ').append(v.size()).append("; "));
+        System.out.println("PAIR decks " + field.size() + ": " + sizes + "missing cards " + missing);
+        final String only = System.getProperty("only");
+        if (only != null) { types.keySet().removeIf(k -> !Arrays.asList(only.replace('_', ' ').split(";")).contains(k)); }
+        final int[] logs = {0};
+        RivalLog.to(s -> { if (logs[0]++ < 40) { System.out.println("LOG " + s); } });
+        final Random random = new Random(seed);
+        final ExecutorService one = Executors.newCachedThreadPool(r -> { final Thread t = new Thread(null, r, "Game", 1 << 26); t.setDaemon(true); return t; });
+        final List<String> order = new ArrayList<>();
+        while (System.currentTimeMillis() < end) {
+            if (order.isEmpty()) { order.addAll(types.keySet()); Collections.shuffle(order, random); }
+            final List<Deck> own = types.get(order.remove(0));
+            final Deck a = own.get(random.nextInt(own.size())), b = field.get(random.nextInt(field.size()));
+            final List<RegisteredPlayer> players = new ArrayList<>();
+            players.add(new RegisteredPlayer((Deck) a.copyTo(a.getName())).setPlayer(GamePlayerUtil.createAiPlayer("A", 0, 0, null, "Rival")));
+            players.add(new RegisteredPlayer((Deck) b.copyTo(b.getName())).setPlayer(GamePlayerUtil.createAiPlayer("B", 1, 0, null, "Rival")));
+            MyRandom.setRandom(new Random(random.nextLong()));
+            final Match match = new Match(new GameRules(GameType.Constructed), players, "Duel");
+            final Game game = match.createGame();
+            game.setNoGUIUser();
+            game.AI_FLAT_MONTE_CARLO = true;
+            game.AI_FLAT_MONTE_CARLO_LITE = true;
+            final long start = System.currentTimeMillis();
+            final Future<?> run = one.submit(() -> match.startGame(game));
+            String result = "none";
+            try {
+                run.get(240, TimeUnit.SECONDS);
+                if (game.getOutcome() != null && !game.getOutcome().isDraw()) {
+                    result = game.getOutcome().getWinningLobbyPlayer().getName().equals("A") ? "win" : "loss";
+                }
+            } catch (TimeoutException e) {
+                game.setGameOver(GameEndReason.Draw);
+                run.cancel(true);
+            } catch (ExecutionException e) {
+                System.out.println("ERROR " + e.getCause());
+                int i = 0;
+                for (final StackTraceElement at : e.getCause().getStackTrace()) { if (i++ < 14) { System.out.println("ERROR   " + at); } }
+            }
+            final StringBuilder life = new StringBuilder();
+            for (final Player p : game.getRegisteredPlayers()) { life.append(' ').append(p.getLife()); }
+            System.out.println("PAIR FIVE | " + names.get(a) + " | " + names.get(b) + " | " + result + " | turn " + game.getPhaseHandler().getTurn()
+                    + " | life" + life + " | " + (System.currentTimeMillis() - start) / 1000 + "s");
+        }
+        System.out.flush();
+        Runtime.getRuntime().halt(0);
+    }
+}

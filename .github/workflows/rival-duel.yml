@@ -35,11 +35,12 @@ jobs:
           mkdir classes libs
           tr ':' '\n' < "$RUNNER_TEMP/cp" | grep '\.jar$' | xargs -I{} cp {} libs/
           for m in core game ai gui gui-desktop; do cp -r forge-$m/target/classes/. classes/; done
-          javac -d classes -cp "classes:libs/*" .github/RivalDuel.java
+          javac -d classes -cp "classes:libs/*" .github/RivalDuel.java .github/FiveDuel.java
           # the decks as they are, with the cards of the archetypes of this version
           git clone -q --depth 1 https://github.com/modometa/modometa-mtgo-data "$RUNNER_TEMP/data"
           git clone -q --depth 1 https://github.com/Badaro/MTGOFormatData "$RUNNER_TEMP/names"
           python3 forge-gui/tools/metaDecks.py "$RUNNER_TEMP/data" forge-gui/res/lists/meta-decks.zip "$RUNNER_TEMP/names"
+          python3 .github/scripts/fiveDecks.py "$RUNNER_TEMP/data" forge-gui/res/lists/five.txt
           tar czf "$RUNNER_TEMP/app.tgz" --exclude=forge-gui/res/adventure --exclude=forge-gui/res/sound --exclude=forge-gui/res/music classes libs forge-gui/res
       - uses: actions/upload-artifact@v7
         with:

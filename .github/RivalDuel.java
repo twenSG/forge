@@ -79,6 +79,7 @@ public class RivalDuel {
         final List<String> formats = Arrays.asList(args).subList(5, args.length);
         GuiBase.setInterface(new GuiDesktop());
         FModel.initialize(null, null);
+        if (Boolean.getBoolean("five")) { FiveDuel.run(seed, end); }
         final boolean fail = Boolean.getBoolean("fail"), learn = Boolean.getBoolean("learn");
         final File lessons = File.createTempFile("rival", ".txt");
         checkLessons(lessons);

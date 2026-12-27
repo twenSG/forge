@@ -1,5 +1,5 @@
-minutes=10
-seed=1400
-jobs=[1,2,3,4,5,6]
-opts=-Dlearn=true,-Dfail=true -Dneed=Sewer-veillance,-Dlearn=true,-Dfail=true -Dneed=Doomsday,-Dlearn=true,-Dfail=true
-play=Rival Hardest on Legacy Legacy Legacy Vintage
+minutes=6
+seed=1500
+jobs=[1,2]
+opts=-Dfive=true
+play=Rival Rival on Legacy
