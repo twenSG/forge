@@ -115,6 +115,13 @@ final class FreeEngine {
         return null;
     }
 
+    /** Aluren without Acererak only gives the opponent free creatures. */
+    static boolean waits(final Player ai, final SpellAbility sa) {
+        final Card c = sa.getHostCard();
+        return c != null && sa.isSpell() && c.getName().equals(ALUREN) && Brain.number("aluren.waits", 1) > 0 && named(ai.getCardsIn(ZoneType.Hand), ACERERAK) == null
+                && ai.getAllCards().anyMatch(x -> x.getName().equals(ACERERAK)) && !Rival.isInDanger(ai);
+    }
+
     /** Aluren itself if there is mana for it, because Show and Tell also gives the opponent a card; else Show and Tell. */
     static SpellAbility next(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
