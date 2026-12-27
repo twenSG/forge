@@ -26,6 +26,37 @@ In the game, choose **Rival** as the AI profile.
 - **Learns.** Cards that hurt it get a higher value in later games. **Settings > Rival: what it learned** shows the list and can reset it.
 - **Stays fair.** It does not look at your hand or at the order of your library. When it looks ahead, it does know which cards are in your deck, as the other AIs of Forge do.
 
+## Which Legacy decks can it play?
+
+The goal is a tick for each of the 20 most played Legacy decks ([MTGGoldfish](https://www.mtggoldfish.com/metagame/legacy/full#paper), 30 days, December 2026).
+
+✅ plays it well (wins 50% or more in 100 or more test games) · 🟡 not sure yet (few games, or near the limit) · ❌ not good yet
+
+| | Deck | Win rate | Test games |
+|---|---|---|---|
+| ✅ | Hogaak Tempo | 69% | 3,330 |
+| 🟡 | Sneak and Show | 53% | 58 |
+| 🟡 | Lands | – | 0 |
+| ✅ | Eldrazi | 85% | 310 |
+| 🟡 | Elves | – | 0 |
+| 🟡 | Sewer-Cam Combo | 51% | 765 |
+| 🟡 | Azorius Tempo | – | 0 |
+| ✅ | Izzet Delver | 53% | 924 |
+| ✅ | Death and Taxes | 69% | 462 |
+| ❌ | Doomsday | 41% | 428 |
+| 🟡 | Boros Energy | – | 6 |
+| 🟡 | Rakdos Reanimator | – | 0 |
+| 🟡 | Aluren | 45% | 56 |
+| 🟡 | Mardu Energy | – | 0 |
+| ❌ | Mystic Forge Combo | 42% | 1,388 |
+| 🟡 | Dimir Reanimator | 54% | 84 |
+| ❌ | The EPIC Storm | 7% | 842 |
+| 🟡 | Beanstalk Control | 46% | 218 |
+| 🟡 | Selesnya Depths | – | 0 |
+| 🟡 | LED Dredge | – | 0 |
+
+The win rates are from games of AI against AI. Most were measured before the newest rules of Rival. You can play *against* all of these decks, also the ones without a tick.
+
 ## How strong is it?
 
 Measured in AI games against *Hardest*, the hardest AI profile of Forge. Each deck meets random Legacy tournament decks, so 50% is not the target for each deck: only the change counts.
