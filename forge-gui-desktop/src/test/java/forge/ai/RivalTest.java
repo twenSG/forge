@@ -962,7 +962,6 @@ public class RivalTest extends AITest {
             if (!sa.isManaAbility()) {
                 sa.setActivatingPlayer(opponent);
                 if (target != null) { sa.getTargets().add(target); }
-                game.getAction().moveToGraveyard(c, sa);
                 game.getStack().add(sa);
                 break;
             }
@@ -1079,12 +1078,13 @@ public class RivalTest extends AITest {
         hand("Dark Ritual");
         hand("Ponder");
         hand("Street Wraith");
+        hand("Daze");
         awake();
         String before = "";
         for (int i = 0; i < 3000 && !game.isGameOver() && game.getPhaseHandler().getTurn() <= 2; i++) {
-            if (game.getStack().isEmpty() && !ai.getCardsIn(ZoneType.Hand).isEmpty()) { before = ai.getCardsIn(ZoneType.Hand).toString(); }
+            if (!game.getStack().isEmpty() && game.getStack().peekAbility().getHostCard().getName().equals("Thassa's Oracle")) { before = ai.getCardsIn(ZoneType.Hand).toString(); }
             game.getPhaseHandler().mainLoopStep();
         }
-        AssertJUnit.assertTrue(before, game.isGameOver() && before.contains("Force of Will") && before.contains("Oracle") && before.split(",").length >= 3);
+        AssertJUnit.assertTrue(before, game.isGameOver() && before.contains("Force of Will") && before.contains("Daze"));
     }
 }
