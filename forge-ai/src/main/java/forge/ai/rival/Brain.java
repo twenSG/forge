@@ -171,7 +171,7 @@ public final class Brain {
 
     static int number(final String name, final int otherwise) {
         final Integer n = content.numbers.get(name);
-        return n == null ? otherwise : n;
+        return n == null ? Integer.getInteger("rival.n." + name, otherwise) : n; //the property is for tests
     }
 
     static String parts(final String otherwise) {

@@ -1400,7 +1400,7 @@ public class RivalTest extends AITest {
         }
         hand("Lion's Eye Diamond");
         hand("Gamble");
-        AssertJUnit.assertNull(Rival.keepsHand(ai, 0));
+        AssertJUnit.assertNull("" + Rival.keepsHand(ai, 0), Rival.keepsHand(ai, 0));
         AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule keep -5 hand.lands>=5", "rule keep +9 ihold=Gamble|Burning Wish; hand.fast>=1; hand.size<=6", "rule keep +50 card=Gamble")));
         AssertJUnit.assertEquals(Boolean.FALSE, Rival.keepsHand(ai, 0));
         AssertJUnit.assertEquals(Boolean.TRUE, Rival.keepsHand(ai, 1));
@@ -1538,5 +1538,43 @@ public class RivalTest extends AITest {
         AssertJUnit.assertFalse("the hand is much too large", Rival.drawsWithTheRing(ai, 6));
         ai.setLife(9, null);
         AssertJUnit.assertFalse("too little life", Rival.drawsWithTheRing(ai, 2));
+    }
+
+    @Test
+    public void eldraziLandsPayForEldrazi() {
+        hand("Eldrazi Temple");
+        hand("Cavern of Souls");
+        hand("Ancient Tomb");
+        hand("Thought-Knot Seer");
+        hand("Glaring Fleshraker");
+        hand("Reality Smasher");
+        hand("Chalice of the Void");
+        AssertJUnit.assertEquals(Boolean.TRUE, Rival.keepsHand(ai, 0));
+    }
+
+    @Test
+    public void aHandWithoutItsColorIsNotKept() {
+        hand("Plains");
+        hand("Plains");
+        for (int i = 0; i < 5; i++) {
+            hand("Ponder");
+        }
+        AssertJUnit.assertNull(Rival.keepsHand(ai, 0));
+    }
+
+    @Test
+    public void aStormHandNeedsManaAndSomethingThatFinds() {
+        for (int i = 0; i < 3; i++) {
+            addCardToZone("Echo of Eons", ai, ZoneType.Library);
+            addCardToZone("Lion's Eye Diamond", ai, ZoneType.Library);
+        }
+        hand("Badlands");
+        hand("Lotus Petal");
+        hand("Dark Ritual");
+        hand("Burning Wish");
+        hand("Veil of Summer");
+        hand("Mox Opal");
+        hand("Tendrils of Agony");
+        AssertJUnit.assertEquals(Boolean.TRUE, Rival.keepsHand(ai, 0));
     }
 }

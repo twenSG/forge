@@ -1,0 +1,104 @@
+package forge.ai.rival;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
+import forge.game.card.Card;
+import forge.game.card.CardCollectionView;
+import forge.game.player.Player;
+import forge.game.spellability.SpellAbility;
+import forge.game.zone.ZoneType;
+
+/**
+ * Opening hands. In 10,000 test games the original AI went to three cards with fast decks: a hand of Lotus Petals and rituals has
+ * too few lands for it, and it does not see that Eldrazi Temple or Cavern of Souls pays for an Eldrazi. This keeps a hand that can
+ * do something; what it has no opinion about, the original AI judges.
+ */
+final class Mulligan {
+    private static final Set<String> FREE = new HashSet<>(Arrays.asList("Lotus Petal", "Lion's Eye Diamond", "Chrome Mox", "Mox Opal", "Mox Diamond", "Mox Amber",
+            "Simian Spirit Guide", "Elvish Spirit Guide"));
+    private static final Set<String> RITUALS = new HashSet<>(Arrays.asList("Dark Ritual", "Rite of Flame", "Cabal Ritual", "Seething Song", "Grim Monolith"));
+    private static final Set<String> FINDS = new HashSet<>(Arrays.asList("Echo of Eons", "Burning Wish", "Beseech the Mirror", "Infernal Tutor", "Gamble",
+            "Wishclaw Talisman", "Peer into the Abyss", "Brainstorm", "Ponder", "Urza's Saga", "Galvanic Relay"));
+    /** For tests: only this player. */
+    private static final String ONLY = System.getProperty("rival.only");
+
+    private Mulligan() {
+    }
+
+    static Boolean keeps(final Player ai, final int cardsToReturn) {
+        if (ONLY != null && !ai.getName().equals(ONLY)) {
+            return null;
+        }
+        final CardCollectionView hand = ai.getCardsIn(ZoneType.Hand);
+        final int size = hand.size() - cardsToReturn, mode = Brain.number("keep.mode", 2);
+        if (size <= Brain.number("keep.always", 4)) {
+            return Boolean.TRUE;
+        }
+        int lands = 0, free = 0, rituals = 0, finds = 0, spells = 0;
+        for (final Card c : hand) {
+            if (c.isLand()) {
+                lands++;
+            } else if (FREE.contains(c.getName())) {
+                free++;
+            } else if (RITUALS.contains(c.getName())) {
+                rituals++;
+            } else {
+                spells++;
+            }
+            finds += FINDS.contains(c.getName()) ? 1 : 0;
+        }
+        if (EchoLine.isDeck(ai)) {
+            //mana from two places and something that finds the rest
+            final int mana = lands + free + rituals;
+            return mana >= 2 && lands + free >= 1 && lands <= size - 2 && finds >= 1 || size <= 5 && mana >= 2 ? Boolean.TRUE : mode >= 3 ? Boolean.FALSE : null;
+        }
+        final int sources = lands + (free > 0 ? 1 : 0);
+        if (size == 5) {
+            return lands >= 1 && sources >= 2 && spells >= 1 && isPlayable(hand, sources) ? Boolean.TRUE : null;
+        }
+        if (mode >= 2 && lands >= 2 && lands <= size - 2 && spells >= 2 && isPlayable(hand, sources + 1)) {
+            return Boolean.TRUE;
+        }
+        return null;
+    }
+
+    /** Two of the spells (one, if there is only one) cost no more than that and have a land for their colors. */
+    private static boolean isPlayable(final CardCollectionView hand, final int mana) {
+        int spells = 0, good = 0;
+        for (final Card c : hand) {
+            if (c.isLand() || FREE.contains(c.getName()) || RITUALS.contains(c.getName())) {
+                continue;
+            }
+            spells++;
+            good += c.getCMC() <= mana && hasColors(c, hand) ? 1 : 0;
+        }
+        return good >= Math.min(2, spells);
+    }
+
+    private static boolean hasColors(final Card spell, final CardCollectionView hand) {
+        for (final String color : new String[] {"W", "U", "B", "R", "G"}) {
+            if (!spell.getManaCost().toString().contains("{" + color + "}")) {
+                continue;
+            }
+            boolean found = false;
+            for (final Card c : hand) {
+                if (c == spell || !c.isLand() && !FREE.contains(c.getName())) {
+                    continue;
+                }
+                if (c.getManaAbilities().isEmpty()) {
+                    found |= c.isLand(); //a fetch land finds it
+                    continue;
+                }
+                for (final SpellAbility sa : c.getManaAbilities()) {
+                    found |= sa.getManaPart() != null && sa.getManaPart().canProduce(color, sa);
+                }
+            }
+            if (!found) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
