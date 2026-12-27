@@ -68,7 +68,7 @@ final class Unused {
     }
 
     private static boolean leaves(final Card c) {
-        return c.isInPlay() && c.getCastSA() != null && c.getCastSA().isWarp();
+        return c.isInPlay() && c.getCastSA() != null && c.getCastSA().isWarp() && c.getTurnInZone() == c.getGame().getPhaseHandler().getTurn();
     }
 
     /** Stifle or Consign to Memory in the hand, or null. */
