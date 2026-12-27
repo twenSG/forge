@@ -38,6 +38,7 @@ public class RivalTest extends AITest {
 
     @AfterMethod
     public void nothingFailed() {
+        forge.ai.rival.Brain.forget();
         AssertJUnit.assertEquals("an error in Rival, see the log", 0, Rival.getFailures());
     }
 
@@ -1112,5 +1113,69 @@ public class RivalTest extends AITest {
         hand("Force of Will");
         hand("Ponder");
         aiWinsInTurns(4);
+    }
+
+    private static List<String> brain(final String... lines) {
+        final List<String> result = new java.util.ArrayList<>();
+        result.add("brain 1 test");
+        result.addAll(java.util.Arrays.asList(lines));
+        result.add("end");
+        return result;
+    }
+
+    @Test
+    public void aDamagedBrainFileChangesNothing() {
+        final List<String> good = brain("number target 6", "rule target +60 card=Ocelot Pride; mylife<=10", "# a note");
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.isGood(good));
+        AssertJUnit.assertFalse(forge.ai.rival.Brain.isGood(good.subList(0, 3))); //only a part of it came
+        AssertJUnit.assertFalse(forge.ai.rival.Brain.isGood(brain("number target six")));
+        AssertJUnit.assertFalse(forge.ai.rival.Brain.isGood(brain("rule target")));
+        AssertJUnit.assertFalse(forge.ai.rival.Brain.isGood(brain("<html>")));
+        AssertJUnit.assertFalse(forge.ai.rival.Brain.isGood(java.util.Arrays.asList("brain 99 new", "end")));
+        AssertJUnit.assertFalse(forge.ai.rival.Brain.use(brain("nonsense")));
+        AssertJUnit.assertEquals("", forge.ai.rival.Brain.getName());
+        final Random random = new Random(1);
+        for (int i = 0; i < 500; i++) {
+            final StringBuilder text = new StringBuilder("rule ");
+            for (int j = random.nextInt(30); j > 0; j--) { text.append((char) (32 + random.nextInt(95))); }
+            forge.ai.rival.Brain.isGood(brain(text.toString()));
+        }
+    }
+
+    private String removes(final String... rules) {
+        AssertJUnit.assertTrue(rules.length == 0 || forge.ai.rival.Brain.use(brain(rules)));
+        addCard("Plains", ai);
+        hand("Swords to Plowshares");
+        addCard("Ocelot Pride", opponent);
+        addCard("Guide of Souls", opponent);
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
+        final SpellAbility sa = chosen();
+        return sa == null || sa.getTargets().getFirstTargetedCard() == null ? "nothing" : sa.getTargets().getFirstTargetedCard().getName();
+    }
+
+    @Test
+    public void aRuleChoosesTheTargetA() {
+        AssertJUnit.assertEquals("Ocelot Pride", removes("rule target +200 card=Ocelot Pride"));
+    }
+
+    @Test
+    public void aRuleChoosesTheTargetB() {
+        AssertJUnit.assertEquals("Guide of Souls", removes("rule target +200 card=Guide of Souls", "rule target +300 card=Ocelot Pride; unknown=1"));
+    }
+
+    @Test
+    public void aRuleSaysWhatToCastFirst() {
+        addCard("Forest", ai);
+        final Card exploration = hand("Exploration");
+        hand("Llanowar Elves");
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule play +5 card=Exploration; turn<=4")));
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(exploration, sa.getHostCard());
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule play -5 card=Exploration")));
+        final SpellAbility other = chosen();
+        AssertJUnit.assertTrue("" + other, other == null || !exploration.equals(other.getHostCard()));
     }
 }

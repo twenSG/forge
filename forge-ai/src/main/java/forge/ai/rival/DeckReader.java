@@ -126,6 +126,17 @@ public final class DeckReader {
         return end < 0 ? name : name.substring(0, end);
     }
 
+    /** The own deck, of which the AI knows all cards. */
+    static Reading own(final Player ai) {
+        final Set<String> all = new TreeSet<>();
+        for (final Card c : ai.getAllCards()) {
+            if (!c.isToken() && !c.isBasicLand() && ai.equals(c.getOwner())) {
+                all.add(name(c));
+            }
+        }
+        return all.isEmpty() ? Reading.NOTHING : read(all);
+    }
+
     static Reading read(final Player player) {
         if (player == null) {
             return Reading.NOTHING;

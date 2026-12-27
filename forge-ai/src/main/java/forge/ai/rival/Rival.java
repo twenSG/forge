@@ -40,13 +40,11 @@ public final class Rival {
 
     /** Of 100. Spells above it get countered. */
     private static final int COUNTER_FROM = Integer.getInteger("rival.from", 10);
-    private static final int COUNTER_FROM_FOR_A_CARD = COUNTER_FROM + 8; //Force of Will: costs two cards
-    private static final int COUNTER_FROM_SOFT = COUNTER_FROM - 8; //Daze, Spell Pierce: worse with every turn
     private static final int ABILITY_FROM = 30;
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZ");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZ");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -56,7 +54,7 @@ public final class Rival {
     }
 
     static boolean has(final String part) {
-        return PARTS.contains(part);
+        return Brain.parts(DEFAULT_PARTS).contains(part);
     }
 
     public static boolean plays(final Player ai) {
@@ -103,7 +101,7 @@ public final class Rival {
             //a card that only draws cards is never what a deck is about, however typical it is
             result += reading.confidence * (weight - AVERAGE) / (role <= 15 ? 500 : 200);
         }
-        return Math.max(0, Math.min(100, result + (Boolean.getBoolean("rival.nostart") ? Lessons.get(DeckReader.name(c)) : Lessons.all(DeckReader.name(c)))));
+        return Math.max(0, Math.min(100, result + (Boolean.getBoolean("rival.nostart") ? Lessons.get(DeckReader.name(c)) : Lessons.all(DeckReader.name(c))) + Brain.bonus("value", ai, c)));
     }
 
     /** What the card does, without knowing the deck. */
@@ -170,17 +168,17 @@ public final class Rival {
         if (!plays(ai) || target == null || target.getHostCard() == null) {
             return null;
         }
-        return PARTS.contains("c") ? guard(() -> counters(ai, counter, target), null) : null;
+        return has("c") ? guard(() -> counters(ai, counter, target), null) : null;
     }
 
     private static Boolean counters(final Player ai, final SpellAbility counter, final SpellAbility target) {
         final Card spell = target.getHostCard();
-        int value = importance(ai, spell);
-        if (!target.isSpell() && PARTS.contains("S") && Unused.isWorthStifle(ai, target)) {
+        int value = importance(ai, spell) + Brain.bonus("counter", ai, spell);
+        if (!target.isSpell() && has("S") && Unused.isWorthStifle(ai, target)) {
             RivalLog.counter(ai, spell, 100, ABILITY_FROM, true);
             return true;
         }
-        if (!target.isSpell() && PARTS.contains("o")) {
+        if (!target.isSpell() && has("o")) {
             //Consign to Memory waits for a trigger that matters, such as that of Balustrade Spy
             final boolean result = value >= ABILITY_FROM && isBig(target) || hurts(ai, target);
             RivalLog.counter(ai, spell, value, ABILITY_FROM, result);
@@ -199,14 +197,14 @@ public final class Rival {
         if (target.getApi() == ApiType.DealDamage && target.getTargets() != null && target.getTargets().contains(ai) && ai.getLife() <= 6) {
             value += 30;
         }
-        int from = COUNTER_FROM;
-        if (PARTS.contains("q") && FreeSpells.canBePaidFor(counter, target)) {
+        int from = Brain.number("counter.from", COUNTER_FROM);
+        if (has("q") && FreeSpells.canBePaidFor(counter, target)) {
             return false;
         }
         if (counter.hasParam("UnlessCost")) {
-            from = COUNTER_FROM_SOFT;
+            from -= Brain.number("counter.soft", 8); //Daze, Spell Pierce: worse with every turn
         } else if (counter.getPayCosts() != null && !counter.getPayCosts().hasManaCost() && counter.isSpell()) {
-            from = COUNTER_FROM_FOR_A_CARD;
+            from += Brain.number("counter.card", 8); //Force of Will: costs two cards
         }
         int more = 0;
         for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
@@ -216,7 +214,7 @@ public final class Rival {
             }
         }
         from -= Math.min(15, 6 * more);
-        if (PARTS.contains("q")) {
+        if (has("q")) {
             from = Math.max(from, FreeSpells.priceOfALand(ai, counter));
         }
         final boolean result = value >= from;
@@ -286,25 +284,25 @@ public final class Rival {
         if (!plays(ai) || c.getController() == null || !c.getController().isOpponentOf(ai) || c.isLand()) {
             return 0;
         }
-        final int hate = PARTS.contains("x") && guard(() -> ShutGraveyard.stopsTheDeck(ai, c), false) ? 150 : 0;
-        return hate + (PARTS.contains("t") ? guard(() -> TARGET * (importance(ai, c) - AVERAGE), 0) : 0);
+        final int hate = has("x") && guard(() -> ShutGraveyard.stopsTheDeck(ai, c), false) ? 150 : 0;
+        return hate + (has("t") ? guard(() -> Brain.number("target", TARGET) * (importance(ai, c) - AVERAGE) + Brain.bonus("target", ai, c), 0) : 0);
     }
 
     /** Whether the own cards go to exile instead of the graveyard, so that nothing can be won from there. */
     public static boolean losesItsGraveyard(final Player ai) {
-        return PARTS.contains("x") && plays(ai) && guard(() -> ShutGraveyard.isShut(ai), false);
+        return has("x") && plays(ai) && guard(() -> ShutGraveyard.isShut(ai), false);
     }
 
     /** The card that the opponent has to discard, or null for the original choice. */
     public static Card discard(final Player ai, final CardCollectionView choices) {
-        return plays(ai) && PARTS.contains("d") ? guard(() -> discards(ai, choices), null) : null;
+        return plays(ai) && has("d") ? guard(() -> discards(ai, choices), null) : null;
     }
 
     private static Card discards(final Player ai, final CardCollectionView choices) {
         Card best = null;
         int most = -1;
         for (final Card c : choices) {
-            final int value = importance(ai, c);
+            final int value = importance(ai, c) + Brain.bonus("discard", ai, c);
             if (!c.isLand() && value > most) {
                 most = value;
                 best = c;
@@ -324,13 +322,13 @@ public final class Rival {
         if (!plays(ai) || ai.getGame().isSimulationCopy()) {
             return null;
         }
-        final SpellAbility unused = PARTS.contains("F") ? guard(() -> Unused.next(ai, choices, canCast), null) : null;
-        return unused == null && PARTS.contains("g") ? guard(() -> digs(ai, choices, canCast), null) : unused;
+        final SpellAbility unused = has("F") ? guard(() -> Unused.next(ai, choices, canCast), null) : null;
+        return unused == null && has("g") ? guard(() -> digs(ai, choices, canCast), null) : unused;
     }
 
     private static SpellAbility digs(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
-        final boolean end = PARTS.contains("b") && phase.is(PhaseType.END_OF_TURN) && phase.getPlayerTurn().isOpponentOf(ai);
+        final boolean end = has("b") && phase.is(PhaseType.END_OF_TURN) && phase.getPlayerTurn().isOpponentOf(ai);
         if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai) && !end
                 || ai.getCardsIn(ZoneType.Library).size() < 10) {
             return null;
@@ -390,16 +388,16 @@ public final class Rival {
         if (!plays(ai) || ai.getGame().getStack().isEmpty() || ai.getGame().isSimulationCopy()) {
             return null;
         }
-        final SpellAbility stop = PARTS.contains("z") ? guard(() -> StopOracle.find(ai, choices, canCast), null) : null;
+        final SpellAbility stop = has("z") ? guard(() -> StopOracle.find(ai, choices, canCast), null) : null;
         if (stop != null) {
             return stop;
         }
-        final SpellAbility save = PARTS.contains("v") ? guard(() -> Growth.save(ai, choices, canCast), null) : null;
+        final SpellAbility save = has("v") ? guard(() -> Growth.save(ai, choices, canCast), null) : null;
         if (save != null) {
             return save;
         }
-        final SpellAbility answer = PARTS.contains("y") ? guard(() -> GraveyardAnswer.find(ai, choices, canCast), null) : null;
-        return answer == null && PARTS.contains("b") ? guard(() -> Timing.answer(ai, choices, canCast), null) : answer;
+        final SpellAbility answer = has("y") ? guard(() -> GraveyardAnswer.find(ai, choices, canCast), null) : null;
+        return answer == null && has("b") ? guard(() -> Timing.answer(ai, choices, canCast), null) : answer;
     }
 
     /** What to do with an own spell or ability on the stack, or null for nothing. */
@@ -411,6 +409,10 @@ public final class Rival {
     public static SpellAbility first(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         if (!plays(ai) || ai.getGame().isSimulationCopy()) {
             return null;
+        }
+        final SpellAbility planned = Brain.hasRules("play") ? guard(() -> planned(ai, choices, canCast), null) : null;
+        if (planned != null) {
+            return planned;
         }
         if (hasPiles(ai)) {
             final SpellAbility step = guard(() -> Piles.next(ai, choices, canCast), null);
@@ -430,9 +432,9 @@ public final class Rival {
                 return step;
             }
         }
-        final SpellAbility land = PARTS.contains("w") ? guard(() -> Timing.wasteland(ai, choices), null) : null;
-        final SpellAbility look = land == null && PARTS.contains("u") ? guard(() -> Bauble.next(ai, choices, canCast), null) : land;
-        return look == null && PARTS.contains("v") ? guard(() -> Growth.next(ai, choices, canCast), null) : look;
+        final SpellAbility land = has("w") ? guard(() -> Timing.wasteland(ai, choices), null) : null;
+        final SpellAbility look = land == null && has("u") ? guard(() -> Bauble.next(ai, choices, canCast), null) : land;
+        return look == null && has("v") ? guard(() -> Growth.next(ai, choices, canCast), null) : look;
     }
 
     /** Surveil: whether the card goes to the graveyard, where the original AI wants the given result. */
@@ -440,16 +442,16 @@ public final class Rival {
         if (hasPiles(ai)) {
             return guard(() -> Piles.mills(ai, c, original), original);
         }
-        return original || PARTS.contains("v") && plays(ai) && guard(() -> Growth.discards(ai, c), false);
+        return original || has("v") && plays(ai) && guard(() -> Growth.discards(ai, c), false);
     }
 
     /** Whether the AI plays a Doomsday deck, which has its own rules ({@link Piles}). */
     public static boolean hasPiles(final Player ai) {
-        return PARTS.contains("z") && plays(ai) && guard(() -> Piles.isDeck(ai), false);
+        return has("z") && plays(ai) && guard(() -> Piles.isDeck(ai), false);
     }
 
     private static boolean hasWelderCam(final Player ai) {
-        return PARTS.contains("W") && plays(ai) && guard(() -> WelderLoop.isDeck(ai), false);
+        return has("W") && plays(ai) && guard(() -> WelderLoop.isDeck(ai), false);
     }
 
     /** Whether what it searches for and puts back follows the plan of the deck, and not the combos of the original AI. */
@@ -463,7 +465,7 @@ public final class Rival {
     }
 
     private static boolean hasKarn(final Player ai) {
-        return PARTS.contains("K") && plays(ai) && guard(() -> KarnWish.isIn(ai), false);
+        return has("K") && plays(ai) && guard(() -> KarnWish.isIn(ai), false);
     }
 
     /** Aims a triggered ability of the own deck. False for the original choice. */
@@ -489,7 +491,7 @@ public final class Rival {
 
     /** Of two lands that are as good, the one that could still be used. */
     public static int landBonus(final Player ai, final Card land) {
-        return PARTS.contains("w") && land.isUntapped() && plays(ai) ? 10 : 0;
+        return has("w") && land.isUntapped() && plays(ai) ? 10 : 0;
     }
 
     /** The card that goes from the hand to the library, or what Doomsday keeps. Null for the original choice. */
@@ -510,70 +512,99 @@ public final class Rival {
         if ((fromHand || doomsday) && hasPiles(ai)) {
             return guard(() -> Piles.choose(ai, doomsday, options), null);
         }
-        return PARTS.contains("b") && fromHand ? guard(() -> Timing.putBack(ai, options), null) : null;
+        return has("b") && fromHand ? guard(() -> Timing.putBack(ai, options), null) : null;
     }
 
     /** Whether Force of Will or Daze may be used on a spell that costs less than they are usually kept for. */
     public static boolean ignoresMinimum(final Player ai, final SpellAbility target) {
-        return PARTS.contains("m") && plays(ai) && guard(() -> Timing.isWorthAFreeCounterspell(ai, target), false);
+        return has("m") && plays(ai) && guard(() -> Timing.isWorthAFreeCounterspell(ai, target), false);
     }
 
     /** Whether no mana has to stay open for the counterspell (Daze). */
     public static boolean isFree(final Player ai, final Card c) {
-        return PARTS.contains("e") && plays(ai) && guard(() -> FreeSpells.isFree(ai, c), false);
+        return has("e") && plays(ai) && guard(() -> FreeSpells.isFree(ai, c), false);
     }
 
     /** The lands that go back to the hand as a cost, or null for the original choice. */
     public static CardCollection returns(final Player ai, final CardCollection options, final int amount) {
-        return PARTS.contains("e") && plays(ai) ? guard(() -> FreeSpells.returns(ai, options, amount), null) : null;
+        return has("e") && plays(ai) ? guard(() -> FreeSpells.returns(ai, options, amount), null) : null;
     }
 
     /** A counterspell that the opponent just pays for, or that costs more than it is worth: not even to look ahead. */
     public static boolean wastesCounter(final Player ai, final SpellAbility counter, final SpellAbility target) {
-        return PARTS.contains("q") && plays(ai) && target != null && target.getHostCard() != null && guard(() -> FreeSpells.canBePaidFor(counter, target)
+        return has("q") && plays(ai) && target != null && target.getHostCard() != null && guard(() -> FreeSpells.canBePaidFor(counter, target)
                 || importance(ai, target.getHostCard()) < FreeSpells.priceOfALand(ai, counter) && Boolean.FALSE.equals(counters(ai, counter, target)), false);
     }
 
     /** The cards from the hand that pay for a counterspell, or null for the original choice. */
     public static CardCollection pitches(final Player ai, final CardCollection options, final int amount, final SpellAbility sa) {
-        return PARTS.contains("q") && plays(ai) ? guard(() -> FreeSpells.pitches(ai, options, amount, sa), null) : null;
+        return has("q") && plays(ai) ? guard(() -> FreeSpells.pitches(ai, options, amount, sa), null) : null;
     }
 
     static boolean isTooLate(final Player ai, final Card c) {
-        return PARTS.contains("q") && FreeSpells.isTooLate(ai, c);
+        return has("q") && FreeSpells.isTooLate(ai, c);
     }
 
     /** Of two ways to pay for a counterspell. */
     public static int paymentBonus(final Player ai, final SpellAbility sa) {
-        return PARTS.contains("e") && plays(ai) ? guard(() -> FreeSpells.preference(ai, sa), 0) : 0;
+        return has("e") && plays(ai) ? guard(() -> FreeSpells.preference(ai, sa), 0) : 0;
     }
 
     /** City of Traitors gives its mana before the next land takes it away. The mana ability, or null. */
     public static SpellAbility tapFirst(final Player ai) {
-        return PARTS.contains("l") && plays(ai) && !ai.getGame().isSimulationCopy() ? guard(() -> FadingLand.next(ai), null) : null;
+        return has("l") && plays(ai) && !ai.getGame().isSimulationCopy() ? guard(() -> FadingLand.next(ai), null) : null;
     }
 
     /** Whether the land stays in the hand so that City of Traitors stays in play. */
     public static boolean keepsLand(final Player ai, final Card land) {
-        return PARTS.contains("l") && plays(ai) && guard(() -> FadingLand.keepsLand(ai, land), false) || hasPiles(ai) && guard(() -> Piles.keepsLand(ai, land), false);
+        return has("l") && plays(ai) && guard(() -> FadingLand.keepsLand(ai, land), false) || hasPiles(ai) && guard(() -> Piles.keepsLand(ai, land), false);
+    }
+
+    /** The spell that the rules of the brain file want first. */
+    private static SpellAbility planned(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        final PhaseHandler phase = ai.getGame().getPhaseHandler();
+        if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai)) {
+            return null;
+        }
+        SpellAbility best = null;
+        int most = 0;
+        for (final SpellAbility sa : choices) {
+            if (!sa.isSpell() || sa.getHostCard() == null || !sa.getHostCard().isInZone(ZoneType.Hand) || sa.usesTargeting()) {
+                continue;
+            }
+            final int bonus = Brain.bonus("play", ai, sa.getHostCard());
+            if (bonus > most) {
+                sa.setActivatingPlayer(ai);
+                if (sa.canPlay() && canCast.test(sa)) {
+                    best = sa;
+                    most = bonus;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static boolean waitsForTheBrain(final Player ai, final SpellAbility sa) {
+        return Brain.hasRules("play") && sa.isSpell() && sa.getHostCard() != null && plays(ai) && !ai.getGame().isSimulationCopy()
+                && ai.getGame().getPhaseHandler().isPlayerTurn(ai) && guard(() -> Brain.bonus("play", ai, sa.getHostCard()) < 0, false);
     }
 
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
-        return waitsForCombat(ai, sa)
-                || PARTS.contains("n") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Progress.isMissing(ai, sa), false)
+        return waitsForCombat(ai, sa) || waitsForTheBrain(ai, sa)
+                || has("n") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Progress.isMissing(ai, sa), false)
                 || !ai.getGame().isSimulationCopy() && hasWelderCam(ai) && guard(() -> WelderLoop.waits(ai, sa), false)
                 || !ai.getGame().isSimulationCopy() && hasPiles(ai) && guard(() -> Piles.waits(ai, sa), false)
-                || PARTS.contains("x") && plays(ai) && guard(() -> ShutGraveyard.waits(ai, sa), false)
-                || PARTS.contains("u") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Bauble.waits(ai, sa), false)
-                || PARTS.contains("y") && plays(ai) && guard(() -> GraveyardAnswer.waits(ai, sa), false)
-                || (PARTS.contains("w") && sa.isActivatedAbility() || PARTS.contains("b") && sa.isSpell()) && plays(ai) && !ai.getGame().isSimulationCopy()
+                || has("x") && plays(ai) && guard(() -> ShutGraveyard.waits(ai, sa), false)
+                || has("u") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Bauble.waits(ai, sa), false)
+                || has("y") && plays(ai) && guard(() -> GraveyardAnswer.waits(ai, sa), false)
+                || (has("w") && sa.isActivatedAbility() || has("b") && sa.isSpell()) && plays(ai) && !ai.getGame().isSimulationCopy()
                         && guard(() -> Timing.waits(ai, sa), false);
     }
 
     /** A much bigger creature is worth more than the attack of the small ones that pay for it (Hogaak, Arisen Necropolis). */
     public static boolean isWorthConvoke(final Player ai, final SpellAbility sa, final CardCollectionView creatures) {
-        return PARTS.contains("h") && plays(ai) && guard(() -> {
+        return has("h") && plays(ai) && guard(() -> {
             final Card c = sa.getHostCard();
             if (!sa.isSpell() || c == null || !c.isCreature() || isInDanger(ai) && ai.getCreaturesInPlay().size() <= creatures.size()) {
                 return false;
@@ -588,7 +619,7 @@ public final class Rival {
 
     /** Creatures that attacked cannot pay for it any more. */
     public static boolean castsBeforeAttack(final Player ai, final SpellAbility sa) {
-        return PARTS.contains("h") && sa.isSpell() && plays(ai) && guard(() -> {
+        return has("h") && sa.isSpell() && plays(ai) && guard(() -> {
             final Card c = sa.getHostCard();
             return c.isCreature() && c.hasKeyword(Keyword.CONVOKE) && c.getNetPower() >= 4;
         }, false);
@@ -599,7 +630,7 @@ public final class Rival {
      * (Kaito, Bane of Nightmares: attack, then draw), and so does what would use it up before.
      */
     public static boolean waitsForCombat(final Player ai, final SpellAbility sa) {
-        return PARTS.contains("k") && sa.isPwAbility() && plays(ai) && guard(() -> {
+        return has("k") && sa.isPwAbility() && plays(ai) && guard(() -> {
             if (!ai.getGame().getPhaseHandler().is(PhaseType.MAIN1, ai) || !needsLostLife(sa) && (sa.usesTargeting() || !hasAbilityForLostLife(sa.getHostCard()))) {
                 return false;
             }
@@ -646,7 +677,7 @@ public final class Rival {
      * every deck with counterspells for a control deck, which protects its life and plays a long game.
      */
     public static boolean isTempo(final Player ai) {
-        return PARTS.contains("a") && plays(ai) && guard(() -> hasTempoDeck(ai), false);
+        return has("a") && plays(ai) && guard(() -> hasTempoDeck(ai), false);
     }
 
     private static boolean hasTempoDeck(final Player ai) {
@@ -675,14 +706,14 @@ public final class Rival {
      * control deck, also one that is mostly creatures (Maverick, Merfolk, Energy): that one attacks.
      */
     public static String deckPlan(final Player ai, final String setting) {
-        if (!"auto".equals(setting) || !PARTS.contains("a") || !plays(ai)) {
+        if (!"auto".equals(setting) || !has("a") || !plays(ai)) {
             return setting;
         }
         return guard(() -> {
             if (DeckPlan.forSetting(setting, ai).archetype != DeckPlan.Archetype.CONTROL) {
                 return setting;
             }
-            return hasTempoDeck(ai) ? "aggro" : PARTS.contains("s") ? creatureDeck(ai, setting) : setting; //"s" made no difference in 2,700 games
+            return hasTempoDeck(ai) ? "aggro" : has("s") ? creatureDeck(ai, setting) : setting; //"s" made no difference in 2,700 games
         }, setting);
     }
 
@@ -714,7 +745,7 @@ public final class Rival {
 
     /** For the position at the end of a look ahead: the important cards that the opponents have in play. */
     public static int term(final Player ai) {
-        return plays(ai) && PARTS.contains("p") ? guard(() -> -threat(ai), 0) : 0;
+        return plays(ai) && has("p") ? guard(() -> -threat(ai), 0) : 0;
     }
 
     private static int threat(final Player ai) {

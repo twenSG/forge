@@ -1,0 +1,239 @@
+package forge.ai.rival;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import forge.game.card.Card;
+import forge.game.phase.PhaseType;
+import forge.game.player.Player;
+import forge.game.zone.ZoneType;
+
+import org.tinylog.Logger;
+
+/**
+ * What Rival can learn without a new app: numbers, switches and small rules in a text file (rival-brain.txt) that the app
+ * gets from the network. Only a whole file counts: it starts with "brain", the version and a name, and ends with "end".
+ * <pre>
+ * brain 1 2026-12-27
+ * number counter.from 10
+ * parts ctdpg...
+ * rule target +60 card=Ocelot Pride; theirdeck~Energy        added to the value of a target
+ * rule play +5 card=Exploration; mydeck~Lands; turn<=4       cast first (or, below zero, not now)
+ * end
+ * </pre>
+ * The kinds of rules are value, counter, target, discard and play. All conditions of a rule must be true. An unknown
+ * condition makes the rule false, so an old app only leaves out what it does not know.
+ */
+public final class Brain {
+    public static final int VERSION = 1;
+    private static final int MOST_RULES = 2000, MOST_BONUS = 300;
+
+    private static final class Condition {
+        final String key, sign, value;
+        final int number;
+
+        Condition(final String key0, final String sign0, final String value0) {
+            key = key0;
+            sign = sign0;
+            value = value0;
+            int n = Integer.MIN_VALUE;
+            try {
+                n = Integer.parseInt(value0);
+            } catch (final NumberFormatException e) {
+                //a name
+            }
+            number = n;
+        }
+
+        boolean compares(final int now) {
+            switch (sign) {
+                case "<=": return number != Integer.MIN_VALUE && now <= number;
+                case ">=": return number != Integer.MIN_VALUE && now >= number;
+                case "=": return now == number;
+                default: return false;
+            }
+        }
+
+        boolean names(final String now) {
+            return now != null && (sign.equals("=") ? now.equals(value) : sign.equals("~") && now.contains(value));
+        }
+    }
+
+    private static final class Rule {
+        final int bonus;
+        final List<Condition> conditions = new ArrayList<>();
+
+        Rule(final int bonus0) {
+            bonus = bonus0;
+        }
+    }
+
+    private static final class Content {
+        String name = "", parts;
+        final Map<String, Integer> numbers = new HashMap<>();
+        final Map<String, List<Rule>> rules = new HashMap<>();
+    }
+
+    private static volatile Content content = new Content();
+
+    private Brain() {
+    }
+
+    /** Whether the lines are a whole file that this app can read. */
+    public static boolean isGood(final List<String> lines) {
+        return read(lines) != null;
+    }
+
+    /** Uses the lines from now on. If they are not good, all stays as it is. */
+    public static boolean use(final List<String> lines) {
+        final Content next = read(lines);
+        if (next == null) {
+            return false;
+        }
+        content = next;
+        return true;
+    }
+
+    /** Back to what is in the app. */
+    public static void forget() {
+        content = new Content();
+    }
+
+    /** Its name, or empty for what is in the app. */
+    public static String getName() {
+        return content.name;
+    }
+
+    private static Content read(final List<String> lines) {
+        if (lines == null || lines.size() < 2 || lines.size() > MOST_RULES + 200) {
+            return null;
+        }
+        try {
+            final String[] head = lines.get(0).trim().split(" ", 3);
+            if (head.length != 3 || !head[0].equals("brain") || Integer.parseInt(head[1]) > VERSION) {
+                return null;
+            }
+            final Content result = new Content();
+            result.name = head[2].trim();
+            boolean whole = false;
+            for (int i = 1; i < lines.size(); i++) {
+                final String line = lines.get(i).trim();
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+                if (whole) {
+                    return null;
+                }
+                final String[] words = line.split(" ", 4);
+                if (line.equals("end")) {
+                    whole = true;
+                } else if (words[0].equals("parts") && words.length == 2) {
+                    result.parts = words[1];
+                } else if (words[0].equals("number") && words.length == 3) {
+                    result.numbers.put(words[1], Integer.parseInt(words[2]));
+                } else if (words[0].equals("rule") && words.length == 4) {
+                    final Rule rule = new Rule(Math.max(-MOST_BONUS, Math.min(MOST_BONUS, Integer.parseInt(words[2].startsWith("+") ? words[2].substring(1) : words[2]))));
+                    for (final String part : words[3].split(";")) {
+                        rule.conditions.add(condition(part.trim()));
+                    }
+                    result.rules.computeIfAbsent(words[1], k -> new ArrayList<>()).add(rule);
+                } else {
+                    return null;
+                }
+            }
+            return whole ? result : null;
+        } catch (final RuntimeException e) {
+            Logger.warn(e, "Not a brain file");
+            return null;
+        }
+    }
+
+    private static Condition condition(final String text) {
+        for (int i = 0; i < text.length(); i++) {
+            final char c = text.charAt(i);
+            if (c == '=' || c == '~') {
+                return new Condition(text.substring(0, i).trim(), "" + c, text.substring(i + 1).trim());
+            }
+            if ((c == '<' || c == '>') && i + 1 < text.length() && text.charAt(i + 1) == '=') {
+                return new Condition(text.substring(0, i).trim(), c + "=", text.substring(i + 2).trim());
+            }
+        }
+        throw new IllegalArgumentException(text);
+    }
+
+    static int number(final String name, final int otherwise) {
+        final Integer n = content.numbers.get(name);
+        return n == null ? otherwise : n;
+    }
+
+    static String parts(final String otherwise) {
+        final String parts = content.parts;
+        return parts == null ? otherwise : parts;
+    }
+
+    static boolean hasRules(final String kind) {
+        return content.rules.containsKey(kind);
+    }
+
+    /** The sum of the rules of this kind that are true for the card. */
+    static int bonus(final String kind, final Player ai, final Card c) {
+        int sum = 0;
+        for (final Rule rule : content.rules.getOrDefault(kind, Collections.<Rule>emptyList())) {
+            boolean all = true;
+            for (final Condition condition : rule.conditions) {
+                if (!isTrue(condition, ai, c)) {
+                    all = false;
+                    break;
+                }
+            }
+            sum += all ? rule.bonus : 0;
+        }
+        return Math.max(-MOST_BONUS, Math.min(MOST_BONUS, sum));
+    }
+
+    private static boolean isTrue(final Condition condition, final Player ai, final Card c) {
+        final Player opponent = ai.getSingleOpponent();
+        if (opponent == null) {
+            return false;
+        }
+        switch (condition.key) {
+            case "card": return condition.names(DeckReader.name(c));
+            case "type": return c.getType().hasStringType(condition.value);
+            case "text": return condition.names(c.getOracleText());
+            case "cost": return condition.compares(c.getCMC());
+            case "power": return condition.compares(c.isCreature() ? c.getNetPower() : 0);
+            case "mydeck": return condition.names(deck(DeckReader.own(ai)));
+            case "theirdeck": return condition.names(deck(DeckReader.read(opponent)));
+            case "mylife": return condition.compares(ai.getLife());
+            case "theirlife": return condition.compares(opponent.getLife());
+            case "myhand": return condition.compares(ai.getCardsIn(ZoneType.Hand).size());
+            case "theirhand": return condition.compares(opponent.getCardsIn(ZoneType.Hand).size());
+            case "mylands": return condition.compares(ai.getLandsInPlay().size());
+            case "theirlands": return condition.compares(opponent.getLandsInPlay().size());
+            case "mycreatures": return condition.compares(ai.getCreaturesInPlay().size());
+            case "theircreatures": return condition.compares(opponent.getCreaturesInPlay().size());
+            case "attack": return condition.compares(attack(opponent));
+            case "turn": return condition.compares((ai.getGame().getPhaseHandler().getTurn() + 1) / 2);
+            case "phase": return condition.sign.equals("=") && ai.getGame().getPhaseHandler().is(PhaseType.smartValueOf(condition.value));
+            case "ihave": return ai.isCardInPlay(condition.value);
+            case "theyhave": return opponent.isCardInPlay(condition.value);
+            case "ihold": return ai.getCardsIn(ZoneType.Hand).anyMatch(h -> h.getName().equals(condition.value));
+            default: return false;
+        }
+    }
+
+    private static int attack(final Player p) {
+        int damage = 0;
+        for (final Card c : p.getCreaturesInPlay()) {
+            damage += Math.max(0, c.getNetCombatDamage());
+        }
+        return damage;
+    }
+
+    private static String deck(final DeckReader.Reading reading) {
+        return reading.archetype == null || reading.confidence < 40 ? null : reading.archetype.name;
+    }
+}
