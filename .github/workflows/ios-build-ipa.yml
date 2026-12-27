@@ -25,8 +25,15 @@ on:
         description: 'Add the newest cards and fixes of the original Forge project'
         type: boolean
         default: true
+      publish:
+        description: 'Put it in the release "ios"'
+        type: boolean
+        default: true
   schedule:
     - cron: '37 18 * * 5' # weekly, so that an app with the newest cards is ready
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -105,6 +112,18 @@ jobs:
           name: forge-ios-unsigned-ipa
           path: forge-gui-ios/target/robovm/*.ipa
           if-no-files-found: error
+
+      # Unsigned: each person signs it with an own Apple account while installing it
+      - name: Publish
+        if: github.event_name == 'schedule' || inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cp forge-gui-ios/target/robovm/*.ipa "$RUNNER_TEMP/forge-ios-unsigned.ipa"
+          gh release view ios > /dev/null 2>&1 || gh release create ios --title "Forge Rival for iPhone and iPad" --target "$GITHUB_SHA" --latest=false --notes \
+            "Download **forge-ios-unsigned.ipa** and install it with Sideloadly or AltStore, which sign it with your own Apple account. With a free account, sign it again every 7 days. For a new version: install it on top, do not delete the app, or your decks are lost. This is a changed version of [Forge](https://github.com/Card-Forge/forge), not made by the Forge project."
+          gh release upload ios "$RUNNER_TEMP/forge-ios-unsigned.ipa" --clobber
 
       - name: Upload build reports
         if: always()

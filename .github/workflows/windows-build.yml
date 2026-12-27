@@ -1,0 +1,127 @@
+name: Build Windows app
+
+# Builds the phone app as a program for Windows, with its own Java, and puts the installer in the release "windows".
+
+on:
+  workflow_dispatch:
+    inputs:
+      latest_cards:
+        description: 'Add the newest cards and fixes of the original Forge project'
+        type: boolean
+        default: true
+      publish:
+        description: 'Put it in the release'
+        type: boolean
+        default: true
+  push: # a test of the build itself: nothing is published
+    branches: [rival]
+    paths: ['.github/windows/**', '.github/workflows/windows-build.yml']
+  schedule:
+    - cron: '53 19 * * 5' # weekly
+
+permissions:
+  contents: write
+
+concurrency: windows-release-${{ github.ref }}
+
+jobs:
+  jar:
+    if: github.repository_owner != 'Card-Forge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      # Only for this build: nothing is pushed, so the repository stays as it is
+      - name: Add the newest cards of the original project
+        if: github.event_name == 'schedule' || inputs.latest_cards
+        run: |
+          git config user.name build && git config user.email build@localhost
+          git fetch -q --filter=blob:none https://github.com/Card-Forge/forge master
+          if ! git merge -q --no-edit FETCH_HEAD; then
+            echo "::error title=Conflict with the original project::These files changed on both sides. Build again without the newest cards, or have the conflict solved."
+            git diff --name-only --diff-filter=U
+            exit 1
+          fi
+      - name: Add the meta decks
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors -o forge-gui/res/lists/meta-decks.zip \
+            "https://github.com/${{ github.repository }}/raw/refs/heads/meta-decks/meta-decks.zip"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build
+        run: |
+          mvn -B -ntp -q package -Dmaven.test.skip=true -Dlaunch4j.skip=true -pl forge-gui-mobile-dev -am
+          mkdir -p "$RUNNER_TEMP/up/jar" "$RUNNER_TEMP/up/windows"
+          cp forge-gui-mobile-dev/target/*-jar-with-dependencies.jar "$RUNNER_TEMP/up/jar/forge.jar"
+          python3 -c "import re;print(re.search('<mandatory.java.args>(.*?)</',open('forge-gui-mobile-dev/pom.xml').read())[1])" > "$RUNNER_TEMP/up/args.txt"
+          cp .github/windows/* forge-gui-mobile-dev/src/main/config/forge.ico "$RUNNER_TEMP/up/windows/"
+          cp LICENSE* forge-gui/LICENSE* "$RUNNER_TEMP/up/" 2>/dev/null || true
+          tar czf "$RUNNER_TEMP/up/res.tgz" -C forge-gui res
+      - uses: actions/upload-artifact@v7
+        with:
+          name: parts
+          path: ${{ runner.temp }}/up
+          retention-days: 1
+
+  windows:
+    needs: jar
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: parts
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Make the program
+        shell: bash
+        run: |
+          jlink --add-modules ALL-MODULE-PATH --strip-debug --no-header-files --no-man-pages --output runtime
+          OPTS=()
+          while read -r o; do OPTS+=(--java-options "$o"); done < <(sed -E 's/--add-opens /--add-opens=/g' args.txt | tr ' ' '\n' | grep .)
+          jpackage --type app-image --name Forge --input jar --main-jar forge.jar --main-class forge.app.Main --runtime-image runtime \
+            --icon windows/forge.ico --dest out "${OPTS[@]}" --java-options -Xmx4g --java-options -Dforge.noupdate=true
+          tar xzf res.tgz -C out/Forge
+          cp LICENSE* out/Forge/ 2>/dev/null || true
+          cat out/Forge/app/Forge.cfg; ls out/Forge
+      - name: Make the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc /Qp "/DVersion=$(Get-Date -Format yyyy.MM.dd)" "/DRepo=$env:GITHUB_REPOSITORY" "/DOut=$PWD" "/DApp=$PWD\out\Forge" "/DIcon=$PWD\windows\forge.ico" windows\forge.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-Item forge-windows-setup.exe
+      - name: Install and start it
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: windows\test.ps1 "$PWD\forge-windows-setup.exe" "$PWD\shots"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-screens
+          path: shots
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: forge-windows-setup.exe
+          retention-days: 5
+      - name: Publish
+        if: github.event_name == 'schedule' || inputs.publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view windows > /dev/null 2>&1 || gh release create windows --title "Forge Rival for Windows" --target "$GITHUB_SHA" --latest=false --notes \
+            "Download **forge-windows-setup.exe** and open it. If Windows shows a blue warning: More info > Run anyway (the program has no paid signature). For a new version: install it on top, your decks stay. This is a changed version of [Forge](https://github.com/Card-Forge/forge), not made by the Forge project."
+          gh release upload windows forge-windows-setup.exe --clobber
