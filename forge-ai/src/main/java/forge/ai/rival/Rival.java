@@ -45,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARM");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJ");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -591,6 +591,12 @@ public final class Rival {
         }
         if (has("A") && destination == ZoneType.Battlefield && origin.contains(ZoneType.Hand)) {
             return guard(() -> FreeEngine.choose(ai, options), null);
+        }
+        if (has("J") && (destination == ZoneType.Hand || destination == ZoneType.Battlefield) && origin.contains(ZoneType.Library) && guard(() -> EchoLine.isDeck(ai), false)) {
+            final Card half = guard(() -> EchoLine.search(ai, destination, options), null);
+            if (half != null) {
+                return half;
+            }
         }
         if (destination == ZoneType.Hand && origin.contains(ZoneType.Sideboard) && hasKarn(ai)) {
             return guard(() -> KarnWish.choose(ai, options), null);

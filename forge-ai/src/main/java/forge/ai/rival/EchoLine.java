@@ -39,6 +39,38 @@ final class EchoLine {
         return n;
     }
 
+    private static final String GAMBLE = "Gamble";
+    /** The turn of the last Gamble that this class wanted: only that one looks for the missing half. */
+    private static volatile int planned = -1;
+
+    /** Echo of Eons or Lion's Eye Diamond is not there, but in the library. */
+    private static boolean isMissing(final Player ai) {
+        return wanted(ai) != null && count(ai, ZoneType.Library, wanted(ai)) > 0;
+    }
+
+    private static String wanted(final Player ai) {
+        if (count(ai, ZoneType.Battlefield, LED) + count(ai, ZoneType.Hand, LED) == 0) {
+            return LED;
+        }
+        return count(ai, ZoneType.Hand, ECHO) + count(ai, ZoneType.Graveyard, ECHO) == 0 ? ECHO : null;
+    }
+
+    /** What Gamble or Urza's Saga looks for; null for the original choice. */
+    static Card search(final Player ai, final ZoneType destination, final forge.game.card.CardCollectionView options) {
+        final boolean saga = destination == ZoneType.Battlefield;
+        if (!saga && planned != ai.getGame().getPhaseHandler().getTurn()) {
+            return null;
+        }
+        planned = saga ? planned : -1;
+        final String name = saga ? LED : wanted(ai);
+        for (final Card c : options) {
+            if (c.getName().equals(name)) {
+                return c;
+            }
+        }
+        return null;
+    }
+
     static SpellAbility next(final Player ai, final Predicate<SpellAbility> canCast) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
         if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai)
@@ -46,10 +78,11 @@ final class EchoLine {
             return null;
         }
         final boolean held = count(ai, ZoneType.Hand, ECHO) > 0, dead = count(ai, ZoneType.Graveyard, ECHO) > 0;
-        if (!held && !dead) {
+        final boolean jams = Rival.has("J");
+        if (!held && !dead && !jams) {
             return null;
         }
-        SpellAbility flashback = null, free = null, ritual = null;
+        SpellAbility flashback = null, free = null, ritual = null, gamble = null, diamond = null;
         //not only the choices: Lion's Eye Diamond is a card that the original AI does not play
         for (final SpellAbility sa : ComputerUtilAbility.getSpellAbilities(ComputerUtilAbility.getAvailableCards(ai.getGame(), ai), ai)) {
             final Card c = sa.getHostCard();
@@ -57,7 +90,11 @@ final class EchoLine {
                 continue;
             }
             sa.setActivatingPlayer(ai);
-            if (c.getName().equals(ECHO) && c.isInZone(ZoneType.Graveyard)) {
+            if (jams && c.isInZone(ZoneType.Hand) && c.getName().equals(GAMBLE)) {
+                gamble = gamble == null && sa.canPlay() && canCast.test(sa) ? sa : gamble;
+            } else if (jams && c.isInZone(ZoneType.Hand) && c.getName().equals(LED)) {
+                diamond = diamond == null && sa.canPlay() && canCast.test(sa) ? sa : diamond;
+            } else if (c.getName().equals(ECHO) && c.isInZone(ZoneType.Graveyard)) {
                 flashback = sa.canPlay() && canCast.test(sa) ? sa : flashback;
             } else if (c.isInZone(ZoneType.Hand) && c.getCMC() == 0 && c.isArtifact() && !c.getManaAbilities().isEmpty()) {
                 free = free == null && sa.canPlay() && canCast.test(sa) ? sa : free;
@@ -66,6 +103,17 @@ final class EchoLine {
             }
         }
         final int diamonds = count(ai, ZoneType.Battlefield, LED), more = count(ai, ZoneType.Hand, LED);
+        if (gamble != null && isMissing(ai)) {
+            if (diamond != null) {
+                return diamond; //the random discard cannot take it
+            }
+            planned = ai.getGame().getPhaseHandler().getTurn();
+            return gamble;
+        }
+        if (!held && !dead) {
+            return null;
+        }
+        free = diamond != null ? diamond : free;
         final boolean goes = diamonds + more > 0 || dead && flashback != null;
         //once it has begun, there is nothing to wait for
         final boolean begun = ai.getManaPool().totalMana() > 0 || ai.getGame().getStack().getSpellsCastThisTurn().size() > 1;

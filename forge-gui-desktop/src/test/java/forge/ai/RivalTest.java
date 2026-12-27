@@ -1577,4 +1577,31 @@ public class RivalTest extends AITest {
         hand("Tendrils of Agony");
         AssertJUnit.assertEquals(Boolean.TRUE, Rival.keepsHand(ai, 0));
     }
+
+    @Test
+    public void gambleFindsTheMissingHalf() {
+        addCard("Badlands", ai);
+        for (int i = 0; i < 3; i++) {
+            addCardToZone("Echo of Eons", ai, ZoneType.Library);
+            addCardToZone("Lotus Petal", ai, ZoneType.Library);
+            addCardToZone("Lion's Eye Diamond", ai, ZoneType.Library);
+        }
+        for (int i = 0; i < 12; i++) {
+            addCardToZone("Dark Ritual", ai, ZoneType.Library);
+        }
+        final Card gamble = hand("Gamble");
+        final Card diamond = hand("Lion's Eye Diamond");
+        awake();
+        SpellAbility sa = Rival.withoutASureWin(ai, x -> ComputerUtilCost.canPayCost(x, ai, false));
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(diamond, sa.getHostCard());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        game.getStack().resolveStack();
+        sa = Rival.withoutASureWin(ai, x -> ComputerUtilCost.canPayCost(x, ai, false));
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(gamble, sa.getHostCard());
+        final Card found = Rival.putBack(ai, ZoneType.Hand, java.util.Arrays.asList(ZoneType.Library), ai.getCardsIn(ZoneType.Library));
+        AssertJUnit.assertEquals("Echo of Eons", found.getName());
+        AssertJUnit.assertNull("only for its own Gamble", Rival.putBack(ai, ZoneType.Hand, java.util.Arrays.asList(ZoneType.Library), ai.getCardsIn(ZoneType.Library)));
+    }
 }
