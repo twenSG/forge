@@ -91,6 +91,30 @@ final class FreeEngine {
         return isReady(ai) ? named(options, ALUREN) : null;
     }
 
+    /** Sneak Attack with something huge in the hand: before the attack, and before the mana goes into other cards. */
+    private static SpellAbility sneak(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        if (!ai.getGame().getPhaseHandler().is(PhaseType.MAIN1, ai) || !ai.isCardInPlay("Sneak Attack")) {
+            return null;
+        }
+        boolean huge = false;
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            huge |= c.isCreature() && c.getNetPower() >= 7;
+        }
+        if (!huge) {
+            return null;
+        }
+        for (final SpellAbility sa : choices) {
+            final Card c = sa.getHostCard();
+            if (c != null && sa.isActivatedAbility() && c.isInPlay() && c.getName().equals("Sneak Attack")) {
+                sa.setActivatingPlayer(ai);
+                if (sa.canPlay() && canCast.test(sa)) {
+                    return sa;
+                }
+            }
+        }
+        return null;
+    }
+
     /** Aluren itself if there is mana for it, because Show and Tell also gives the opponent a card; else Show and Tell. */
     static SpellAbility next(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
@@ -99,6 +123,10 @@ final class FreeEngine {
         }
         if (hasEngine(ai)) {
             return again(ai, choices, canCast);
+        }
+        final SpellAbility sneak = sneak(ai, choices, canCast);
+        if (sneak != null) {
+            return sneak;
         }
         if (!isReady(ai)) {
             return null;
