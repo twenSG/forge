@@ -1197,4 +1197,28 @@ public class RivalTest extends AITest {
         AssertJUnit.assertTrue(game.getStack().peekAbility().isTrigger());
         AssertJUnit.assertNull(chosen());
     }
+
+    private void riddlerStays(final String counter, final int lands, final boolean stays) {
+        addCards("Island", lands, ai);
+        final Card riddler = hand("Quantum Riddler");
+        hand(counter);
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, ai);
+        final int turn = game.getPhaseHandler().getTurn();
+        for (int i = 0; i < 300 && game.getPhaseHandler().getTurn() == turn; i++) {
+            game.getPhaseHandler().mainLoopStep();
+        }
+        AssertJUnit.assertEquals(gameStateToString(game), stays, ai.isCardInPlay("Quantum Riddler"));
+        AssertJUnit.assertEquals(stays, ai.getCardsIn(ZoneType.Graveyard).anyMatch(c -> c.getName().equals(counter)));
+    }
+
+    @Test
+    public void stifleKeepsAWarpedCreature() {
+        riddlerStays("Stifle", 3, true);
+    }
+
+    @Test
+    public void consignKeepsAWarpedCreature() {
+        riddlerStays("Consign to Memory", 3, true);
+    }
 }

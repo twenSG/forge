@@ -3,9 +3,15 @@ package forge.ai.rival;
 import java.util.List;
 import java.util.function.Predicate;
 
+import forge.ai.ComputerUtilCard;
+import forge.ai.ComputerUtilCost;
+import forge.ai.ComputerUtilMana;
+import forge.ai.simulation.StifleCombo;
 import forge.game.ability.ApiType;
 import forge.game.card.Card;
 import forge.game.keyword.Keyword;
+import forge.game.mana.ManaCostBeingPaid;
+import forge.game.phase.PhaseHandler;
 import forge.game.phase.PhaseType;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
@@ -61,10 +67,76 @@ final class Unused {
         }
     }
 
+    private static boolean leaves(final Card c) {
+        return "Warp".equals(c.getSVar("EndOfTurnLeavePlay"));
+    }
+
+    /** Stifle or Consign to Memory in the hand, or null. */
+    private static SpellAbility abilityCounter(final Player ai) {
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            if (c.getCMC() == 1 && StifleCombo.isAbilityCounter(c)) {
+                for (final SpellAbility sa : c.getSpellAbilities()) {
+                    if (sa.isSpell() && sa.getApi() == ApiType.Counter) {
+                        sa.setActivatingPlayer(ai);
+                        return sa;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /** A creature with warp or evoke stays in play if its own trigger is countered. */
+    static SpellAbility keeps(final Player ai, final SpellAbility top) {
+        final Card c = top.getHostCard();
+        if (!top.isTrigger() || top.getTrigger() == null || c == null || !c.isCreature() || !c.isInZone(ZoneType.Battlefield)
+                || !ai.equals(top.getActivatingPlayer()) || ComputerUtilCard.evaluateCreature(c) < 180) {
+            return null;
+        }
+        final boolean warp = leaves(c) && top.getApi() == ApiType.ChangeZone && "Exile".equals(top.getParam("Destination"));
+        final boolean evoke = top.getTrigger().isKeyword(Keyword.EVOKE);
+        final SpellAbility counter = warp || evoke ? abilityCounter(ai) : null;
+        if (counter == null || !counter.canPlay() || !counter.canTargetSpellAbility(top)) {
+            return null;
+        }
+        counter.resetTargets();
+        counter.getTargets().add(top);
+        if (ComputerUtilCost.canPayCost(counter, ai, false)) {
+            return counter;
+        }
+        counter.resetTargets();
+        return null;
+    }
+
+    /** A large creature for its warp cost, with Stifle in the hand and the mana for both. */
+    static SpellAbility warps(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        final PhaseHandler phase = ai.getGame().getPhaseHandler();
+        if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai)) {
+            return null;
+        }
+        final SpellAbility counter = abilityCounter(ai);
+        if (counter == null || counter.getPayCosts() == null || counter.getPayCosts().getTotalMana() == null) {
+            return null;
+        }
+        for (final SpellAbility sa : choices) {
+            if (!sa.isWarp() || sa.getHostCard() == null || !sa.getHostCard().isInZone(ZoneType.Hand) || sa.getHostCard().getCMC() < 4
+                    || sa.getPayCosts() == null || sa.getPayCosts().getTotalMana() == null) {
+                continue;
+            }
+            sa.setActivatingPlayer(ai);
+            final ManaCostBeingPaid both = new ManaCostBeingPaid(sa.getPayCosts().getTotalMana());
+            both.addManaCost(counter.getPayCosts().getTotalMana());
+            if (sa.canPlay() && ComputerUtilMana.canPayManaCost(both, sa, ai, false) && canCast.test(sa)) {
+                return sa;
+            }
+        }
+        return null;
+    }
+
     /** Stifle: a fetch land of a player with few lands, or a Wasteland that goes for a land of the AI. */
     static boolean isWorthStifle(final Player ai, final SpellAbility target) {
         final Player opponent = target.getActivatingPlayer();
-        if (opponent == null || !opponent.isOpponentOf(ai) || !target.isActivatedAbility()) {
+        if (opponent == null || !opponent.isOpponentOf(ai) || !target.isActivatedAbility() || ai.getCreaturesInPlay().anyMatch(Unused::leaves)) {
             return false;
         }
         if (Timing.isFetch(target)) {

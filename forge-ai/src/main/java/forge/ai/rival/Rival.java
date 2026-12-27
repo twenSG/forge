@@ -423,7 +423,11 @@ public final class Rival {
 
     /** What to do with an own spell or ability on the stack, or null for nothing. */
     public static SpellAbility goesOn(final Player ai, final SpellAbility top) {
-        return !ai.getGame().isSimulationCopy() && hasPiles(ai) ? guard(() -> Piles.crack(ai, top), null) : null;
+        if (!plays(ai) || ai.getGame().isSimulationCopy()) {
+            return null;
+        }
+        final SpellAbility keeps = has("S") ? guard(() -> Unused.keeps(ai, top), null) : null;
+        return keeps == null && hasPiles(ai) ? guard(() -> Piles.crack(ai, top), null) : keeps;
     }
 
     /** What to do before all else: Wasteland at the best moment, or Mishra's Bauble. Null for the original choice. */
@@ -452,6 +456,10 @@ public final class Rival {
             if (step != null) {
                 return step;
             }
+        }
+        final SpellAbility warp = has("S") ? guard(() -> Unused.warps(ai, choices, canCast), null) : null;
+        if (warp != null) {
+            return warp;
         }
         final SpellAbility land = has("w") ? guard(() -> Timing.wasteland(ai, choices), null) : null;
         final SpellAbility look = land == null && has("u") ? guard(() -> Bauble.next(ai, choices, canCast), null) : land;
