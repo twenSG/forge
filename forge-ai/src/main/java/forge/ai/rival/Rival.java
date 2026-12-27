@@ -784,6 +784,7 @@ public final class Rival {
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
         return waitsForCombat(ai, sa) || waitsForTheBrain(ai, sa)
+                || has("L") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> LandsLine.waits(ai, sa), false)
                 || has("A") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> FreeEngine.waits(ai, sa), false)
                 || has("J") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> EchoLine.waits(ai, sa), false)
                 || has("D") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Defence.waits(ai, sa), false)

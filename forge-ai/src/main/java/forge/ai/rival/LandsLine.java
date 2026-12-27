@@ -85,6 +85,12 @@ final class LandsLine {
         return null;
     }
 
+    /** In the own turn, Marit Lage gives the opponent a turn to answer; in its end step she attacks at once. */
+    static boolean waits(final Player ai, final SpellAbility sa) {
+        return Brain.number("lage.wait", 0) > 0 && sa.isActivatedAbility() && sa.getApi() == ApiType.Clone && sa.getHostCard() != null && sa.getHostCard().isLand()
+                && ai.getGame().getPhaseHandler().isPlayerTurn(ai) && ai.getGame().getStack().isEmpty() && depths(ai) != null && !Rival.isInDanger(ai);
+    }
+
     static SpellAbility next(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
         if (!ai.getGame().getStack().isEmpty()) {
