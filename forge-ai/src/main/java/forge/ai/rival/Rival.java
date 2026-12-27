@@ -448,6 +448,11 @@ public final class Rival {
         return hasPiles(ai) || hasWelderCam(ai) || hasKarn(ai);
     }
 
+    /** The creature type to name, or null for the original choice. */
+    public static String type(final Player ai, final SpellAbility sa) {
+        return hasPiles(ai) ? guard(() -> Piles.type(sa), null) : null;
+    }
+
     private static boolean hasKarn(final Player ai) {
         return PARTS.contains("K") && plays(ai) && guard(() -> KarnWish.isIn(ai), false);
     }

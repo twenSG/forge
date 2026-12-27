@@ -27,12 +27,16 @@ import forge.game.zone.ZoneType;
  */
 final class Piles {
     private static final int ORACLE = 0, WRAITH = 1, EDGE = 2, PETAL = 3, RITUAL = 4, BRAINSTORM = 5, PONDER = 6, CONSIDER = 7;
-    private static final int LAND_U = 8, LAND_B = 9, LAND_D = 10, FORCE = 11, DAZE = 12, DOOMSDAY = 13, BLUE = 14, OTHER = 15, KINDS = 16;
+    private static final int LAND_U = 8, LAND_B = 9, LAND_D = 10, FORCE = 11, DAZE = 12, DOOMSDAY = 13, BLUE = 14, OTHER = 15, CAVERN = 16, KINDS = 17;
     private static final int PASS = 20, FETCH = 21;
     /** What may go into a pile, the most useful first. */
-    private static final int[] PILE = {ORACLE, WRAITH, EDGE, PETAL, BRAINSTORM, CONSIDER, PONDER, LAND_U, LAND_D, FORCE, DAZE};
+    private static final int[] PILE = {ORACLE, WRAITH, EDGE, PETAL, BRAINSTORM, CONSIDER, PONDER, CAVERN, LAND_U, LAND_D, FORCE, DAZE};
     private static final int CARDS = 5;
     private static final int MOST_STEPS = 40000;
+    /** Worth more than a Force of Will in the hand, and less than a turn. */
+    private static final int SAFE = 400;
+    /** A Force of Will and a blue card for it are in the hand when Thassa's Oracle comes. */
+    private static final int PROTECTED = 300;
     private static final int LIFE_BUFFER = 3; //a surprise during the turn of the opponent
 
     /** What to take next for a Doomsday or Brainstorm that resolves, by player. */
@@ -48,6 +52,8 @@ final class Piles {
         int[] hand = new int[KINDS], options = new int[KINDS];
         /** Mana now: blue, black, both, other, Lotus Petals in play. Then the lands, for the next turn. */
         int u, b, d, c, petals, landsU, landsB, landsD, landsC;
+        /** Cavern of Souls: mana for Thassa's Oracle only, which nobody can counter then. */
+        int v, landsV;
         int life, fetches, passes, unknown;
         boolean pending, drop;
         int[] known = {}; //the library, top first; below it are the unknown cards
@@ -79,7 +85,7 @@ final class Piles {
 
         String key() {
             return Arrays.toString(hand) + Arrays.toString(options) + Arrays.toString(known) + u + "," + b + "," + d + "," + c + "," + petals + ","
-                    + landsU + "," + landsB + "," + landsD + "," + landsC + "," + life + "," + fetches + "," + passes + "," + unknown + pending + drop;
+                    + landsU + "," + landsB + "," + landsD + "," + landsC + "," + life + "," + fetches + "," + passes + "," + unknown + pending + drop + v + "," + landsV;
         }
     }
 
@@ -146,6 +152,13 @@ final class Piles {
 
         private void explore(final State s) {
             if (!s.pending && s.hand[ORACLE] > 0 && s.library() <= 2) {
+                final State safe = s.copy();
+                if (safe.v > 0 && safe.payBlue()) {
+                    safe.v--;
+                    safe.hand[ORACLE]--;
+                    best = new Line(score(safe) + SAFE, ORACLE, NOTHING, null);
+                    return;
+                }
                 final State end = s.copy();
                 if (end.payBlue() && end.payBlue()) {
                     end.hand[ORACLE]--;
@@ -161,12 +174,12 @@ final class Piles {
                 return; //it costs nothing
             }
             if (s.drop) {
-                for (final int land : new int[] {LAND_D, LAND_U, LAND_B}) {
+                for (final int land : new int[] {LAND_D, LAND_U, LAND_B, CAVERN}) {
                     if (s.hand[land] > 0) {
                         final State next = s.copy();
                         next.hand[land]--;
                         next.drop = false;
-                        if (land == LAND_D) { next.d++; next.landsD++; } else if (land == LAND_U) { next.u++; next.landsU++; } else { next.b++; next.landsB++; }
+                        if (land == LAND_D) { next.d++; next.landsD++; } else if (land == LAND_U) { next.u++; next.landsU++; } else if (land == CAVERN) { next.v++; next.landsV++; } else { next.b++; next.landsB++; }
                         go(next, land);
                     }
                 }
@@ -207,15 +220,16 @@ final class Piles {
                 next.life -= 2;
                 draw(next, WRAITH);
             }
-            final int lands = s.landsU + s.landsB + s.landsD + s.landsC;
+            final int lands = s.landsU + s.landsB + s.landsD + s.landsC + s.landsV;
             if (s.hand[EDGE] > 0 && lands > 0) {
                 final State next = s.copy();
                 next.hand[EDGE]--;
-                final boolean allUntapped = s.u + s.b + s.d + s.c >= lands;
+                final boolean allUntapped = s.u + s.b + s.d + s.c + s.v >= lands;
                 if (next.landsC > 0) { next.landsC--; if (allUntapped) { next.c = Math.max(0, next.c - 1); } }
                 else if (next.landsB > 0) { next.landsB--; if (allUntapped) { next.b = Math.max(0, next.b - 1); } }
                 else if (next.landsD > 0) { next.landsD--; if (allUntapped) { next.d = Math.max(0, next.d - 1); } }
-                else { next.landsU--; if (allUntapped) { next.u = Math.max(0, next.u - 1); } }
+                else if (next.landsU > 0) { next.landsU--; if (allUntapped) { next.u = Math.max(0, next.u - 1); } }
+                else { next.landsV--; next.v = Math.min(next.v, next.landsV); }
                 draw(next, EDGE);
             }
             for (final int cantrip : new int[] {PONDER, CONSIDER}) {
@@ -238,6 +252,7 @@ final class Piles {
                 next.b = s.landsB;
                 next.d = s.landsD;
                 next.c = s.landsC;
+                next.v = s.landsV;
                 next.drop = true;
                 draw(next, PASS);
             }
@@ -302,7 +317,7 @@ final class Piles {
 
         private static int score(final State s) {
             final boolean blue = s.hand[FORCE] > 1 || s.hand[ORACLE] + s.hand[DAZE] + s.hand[BLUE] + s.hand[BRAINSTORM] + s.hand[PONDER] + s.hand[CONSIDER] > 0;
-            return 10000 - 2500 * s.passes + (s.hand[FORCE] > 0 && blue ? 150 : 0) + 60 * s.hand[DAZE] + 10 * Math.min(15, s.life)
+            return 10000 - 2500 * s.passes + (s.hand[FORCE] > 0 && blue ? PROTECTED : 0) + 60 * s.hand[DAZE] + 10 * Math.min(15, s.life)
                     + 5 * (s.u + s.b + s.d + s.petals) + 30 * (2 - s.library());
         }
     }
@@ -352,8 +367,11 @@ final class Piles {
         if (!c.isLand()) {
             return c.isBlue() ? BLUE : OTHER;
         }
+        if (c.getName().equals("Cavern of Souls")) {
+            return CAVERN;
+        }
         final boolean blue = makes(ai, c, "U"), black = makes(ai, c, "B");
-        if (!blue && !black || entersTapped(c) || c.getName().equals("Cavern of Souls")) {
+        if (!blue && !black || entersTapped(c)) {
             return OTHER;
         }
         return blue && black ? LAND_D : blue ? LAND_U : LAND_B;
@@ -405,6 +423,9 @@ final class Piles {
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
             if (c.getName().equals("Lotus Petal")) {
                 s.petals++;
+            } else if (isCavern(c)) {
+                s.landsV++;
+                s.v += c.isUntapped() ? 1 : 0;
             } else if (c.isLand()) {
                 final boolean blue = makes(ai, c, "U") && !c.getName().equals("Cavern of Souls"), black = makes(ai, c, "B") && !c.getName().equals("Cavern of Souls");
                 if (!c.getManaAbilities().isEmpty()) {
@@ -443,7 +464,7 @@ final class Piles {
     private static void count(final Player ai, final State s, final CardCollectionView cards) {
         for (final Card c : cards) {
             final int kind = kind(ai, c);
-            s.options[kind] = Math.min(kind == ORACLE || kind == EDGE || kind == PETAL || kind == WRAITH ? 2 : 1, s.options[kind] + 1);
+            s.options[kind] = Math.min(kind == ORACLE || kind == EDGE || kind == PETAL || kind == WRAITH || kind == FORCE ? 2 : 1, s.options[kind] + 1);
         }
     }
 
@@ -485,6 +506,35 @@ final class Piles {
         return line;
     }
 
+    /** Whether its mana makes sure that nobody counters Thassa's Oracle. */
+    private static boolean isCavern(final Card c) {
+        return c.getName().equals("Cavern of Souls") && c.getChosenType() != null && (c.getChosenType().equals("Wizard") || c.getChosenType().equals("Merfolk"));
+    }
+
+    /** What to name for Cavern of Souls, or null. */
+    static String type(final SpellAbility sa) {
+        return sa.getHostCard() != null && sa.getHostCard().getName().equals("Cavern of Souls") ? "Wizard" : null;
+    }
+
+    /** The mana of Cavern of Souls comes first, so that it is in the cost for sure. */
+    private static SpellAbility cavern(final Player ai) {
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (!isCavern(c) || !c.isUntapped()) {
+                continue;
+            }
+            for (final SpellAbility sa : c.getManaAbilities()) {
+                if (sa.hasParam("AddsNoCounter")) {
+                    sa.setActivatingPlayer(ai);
+                    if (sa.canPlay()) {
+                        sa.getManaPart().setExpressChoice("U");
+                        return sa;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     /** The next step in an own main phase, or null. */
     static SpellAbility next(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
@@ -497,6 +547,10 @@ final class Piles {
         final Line line = line(ai);
         if (line == null || line.step == PASS) {
             return null;
+        }
+        final SpellAbility cavern = line.step == ORACLE ? cavern(ai) : null;
+        if (cavern != null) {
+            return cavern;
         }
         for (final SpellAbility sa : choices) {
             if (isStep(ai, sa, line.step)) {

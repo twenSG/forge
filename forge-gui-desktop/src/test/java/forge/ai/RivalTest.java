@@ -962,7 +962,7 @@ public class RivalTest extends AITest {
             if (!sa.isManaAbility()) {
                 sa.setActivatingPlayer(opponent);
                 if (target != null) { sa.getTargets().add(target); }
-                game.getAction().sacrifice(new forge.game.card.CardCollection(c), sa, false, forge.game.ability.AbilityKey.newMap());
+                game.getAction().moveToGraveyard(c, sa);
                 game.getStack().add(sa);
                 break;
             }
@@ -1028,5 +1028,63 @@ public class RivalTest extends AITest {
     @Test
     public void karnFindsTheOneRingEarly() {
         AssertJUnit.assertEquals("The One Ring", karnFinds(4));
+    }
+
+    @Test
+    public void cavernOfSoulsPaysForThassasOracle() {
+        doomsdayDeck();
+        while (ai.getCardsIn(ZoneType.Library).size() > 2) {
+            ai.getZone(ZoneType.Library).remove(ai.getCardsIn(ZoneType.Library).getFirst());
+        }
+        addCards("Island", 3, ai);
+        for (int i = 0; i < 2; i++) {
+            addCardToZone("Doomsday", ai, ZoneType.Graveyard); //the deck is known by its cards
+        }
+        final Card oracle = hand("Thassa's Oracle");
+        final Card cavern = game.getAction().moveToPlay(addCardToZone("Cavern of Souls", ai, ZoneType.Hand), null, new java.util.HashMap<>());
+        AssertJUnit.assertEquals("Wizard", cavern.getChosenType());
+        awake();
+        SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(why(oracle), sa);
+        AssertJUnit.assertEquals(cavern, sa.getHostCard());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        AssertJUnit.assertEquals(1, ai.getManaPool().totalMana());
+        sa = chosen();
+        AssertJUnit.assertNotNull(why(oracle), sa);
+        AssertJUnit.assertEquals(oracle, sa.getHostCard());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        AssertJUnit.assertEquals(0, ai.getManaPool().totalMana());
+    }
+
+    @Test
+    public void doomsdayFindsCavernOfSouls() {
+        doomsdayDeck();
+        addCards("Underground Sea", 2, ai);
+        hand("Doomsday");
+        hand("Dark Ritual");
+        hand("Force of Will");
+        awake();
+        final int last = game.getPhaseHandler().getTurn() + 2;
+        for (int i = 0; i < 3000 && !game.isGameOver() && game.getPhaseHandler().getTurn() <= last; i++) {
+            game.getPhaseHandler().mainLoopStep();
+        }
+        AssertJUnit.assertTrue(gameStateToString(game), game.isGameOver() && ai.isCardInPlay("Cavern of Souls"));
+    }
+
+    @Test
+    public void doomsdayDrawsAForceOfWillAndACardToPitch() {
+        doomsdayDeck();
+        addCards("Underground Sea", 6, ai);
+        hand("Doomsday");
+        hand("Dark Ritual");
+        hand("Ponder");
+        hand("Street Wraith");
+        awake();
+        String before = "";
+        for (int i = 0; i < 3000 && !game.isGameOver() && game.getPhaseHandler().getTurn() <= 2; i++) {
+            if (game.getStack().isEmpty() && !ai.getCardsIn(ZoneType.Hand).isEmpty()) { before = ai.getCardsIn(ZoneType.Hand).toString(); }
+            game.getPhaseHandler().mainLoopStep();
+        }
+        AssertJUnit.assertTrue(before, game.isGameOver() && before.contains("Force of Will") && before.contains("Oracle") && before.split(",").length >= 3);
     }
 }
