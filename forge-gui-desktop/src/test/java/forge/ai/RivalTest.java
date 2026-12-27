@@ -152,7 +152,7 @@ public class RivalTest extends AITest {
         addCards("Stitcher's Supplier", 2, ai);
         awake();
         final SpellAbility sa = chosen();
-        AssertJUnit.assertNotNull(why(hogaak), sa);
+        if (sa == null) { AssertJUnit.fail(why(hogaak)); } //it asks the AI again, which forgets targets
         AssertJUnit.assertEquals(why(hogaak), hogaak, sa.getHostCard());
     }
 
@@ -938,7 +938,7 @@ public class RivalTest extends AITest {
         game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
         awake();
         final SpellAbility sa = chosen();
-        AssertJUnit.assertNotNull(why(phelia), sa);
+        if (sa == null) { AssertJUnit.fail(why(phelia)); } //it asks the AI again, which forgets targets
         AssertJUnit.assertEquals(phelia, sa.getHostCard());
     }
 
@@ -949,7 +949,7 @@ public class RivalTest extends AITest {
         game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
         awake();
         final SpellAbility sa = chosen();
-        AssertJUnit.assertNotNull(why(karn), sa);
+        if (sa == null) { AssertJUnit.fail(why(karn)); } //it asks the AI again, which forgets targets
         AssertJUnit.assertEquals(karn, sa.getHostCard());
     }
 
@@ -1045,12 +1045,12 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals("Wizard", cavern.getChosenType());
         awake();
         SpellAbility sa = chosen();
-        AssertJUnit.assertNotNull(why(oracle), sa);
+        if (sa == null) { AssertJUnit.fail(why(oracle)); } //it asks the AI again, which forgets targets
         AssertJUnit.assertEquals(cavern, sa.getHostCard());
         AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
         AssertJUnit.assertEquals(1, ai.getManaPool().totalMana());
         sa = chosen();
-        AssertJUnit.assertNotNull(why(oracle), sa);
+        if (sa == null) { AssertJUnit.fail(why(oracle)); } //it asks the AI again, which forgets targets
         AssertJUnit.assertEquals(oracle, sa.getHostCard());
         AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
         AssertJUnit.assertEquals(0, ai.getManaPool().totalMana());
@@ -1232,7 +1232,7 @@ public class RivalTest extends AITest {
         awake();
         game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
         final SpellAbility sa = chosen();
-        AssertJUnit.assertNotNull(why(swords), sa);
+        if (sa == null) { AssertJUnit.fail(why(swords)); } //it asks the AI again, which forgets targets
         AssertJUnit.assertEquals(swords, sa.getHostCard());
         AssertJUnit.assertNotNull(sa.getTargets().getFirstTargetedCard());
     }
@@ -1247,7 +1247,7 @@ public class RivalTest extends AITest {
         awake();
         game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
         final SpellAbility sa = chosen();
-        AssertJUnit.assertNotNull(why(wrath), sa);
+        if (sa == null) { AssertJUnit.fail(why(wrath)); } //it asks the AI again, which forgets targets
         AssertJUnit.assertEquals(wrath, sa.getHostCard());
         AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
         while (!game.getStack().isEmpty()) {
@@ -1263,7 +1263,7 @@ public class RivalTest extends AITest {
         awake();
         game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
         final SpellAbility sa = chosen();
-        AssertJUnit.assertNotNull(why(command), sa);
+        if (sa == null) { AssertJUnit.fail(why(command)); } //it asks the AI again, which forgets targets
         AssertJUnit.assertEquals(command, sa.getHostCard());
         AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
         while (!game.getStack().isEmpty()) {

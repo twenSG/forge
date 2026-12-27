@@ -164,6 +164,7 @@ final class Defence {
                 continue;
             }
             sa.setActivatingPlayer(ai);
+            sa.setXManaCostPaid(null); //what an earlier look at it left
             final int x = ComputerUtilCost.setMaxXValue(sa, ai, false);
             if (x < 1) {
                 continue;
@@ -181,12 +182,12 @@ final class Defence {
                     exile = mode;
                 }
             }
-            if (tokens == null || cards == null || exile == null) {
+            if (tokens == null || cards == null) {
                 continue;
             }
             Card best = null;
             for (final Card c : ai.getOpponents().getCreaturesInPlay()) {
-                if (c.getCMC() <= x && c.canBeTargetedBy(sa) && !c.isToken() && (best == null || ComputerUtilCard.evaluateCreature(c) > ComputerUtilCard.evaluateCreature(best))) {
+                if (exile != null && c.getCMC() <= x && exile.canTarget(c) && !c.isToken() && (best == null || ComputerUtilCard.evaluateCreature(c) > ComputerUtilCard.evaluateCreature(best))) {
                     best = c;
                 }
             }
