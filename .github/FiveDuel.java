@@ -17,7 +17,7 @@ import forge.util.*;
  * Each archetype gets the same number of games. fiveDecks.py writes the decks. Started by RivalDuel with -Dfive=true.
  */
 final class FiveDuel {
-    private static final Set<String> SKIP = new HashSet<>(Arrays.asList("Other", "Oops", "Energy other", "Dredge other"));
+    private static final Set<String> SKIP = new HashSet<>(Arrays.asList("Other", "Oops", "Energy other", "Dredge other", "Storm other"));
 
     static void run(final long seed, final long end) throws Exception {
         Lessons.keepIn(null);
@@ -64,10 +64,24 @@ final class FiveDuel {
         final Random random = new Random(seed);
         final ExecutorService one = Executors.newCachedThreadPool(r -> { final Thread t = new Thread(null, r, "Game", 1 << 26); t.setDaemon(true); return t; });
         final List<String> order = new ArrayList<>();
+        final List<String> all = new ArrayList<>(types.keySet());
+        final boolean equal = Boolean.getBoolean("all"); //every deck against every deck
+        final List<int[]> meetings = new ArrayList<>();
         while (System.currentTimeMillis() < end) {
             if (order.isEmpty()) { order.addAll(types.keySet()); Collections.shuffle(order, random); }
             final List<Deck> own = types.get(order.remove(0));
-            final Deck a = own.get(random.nextInt(own.size())), b = field.get(random.nextInt(field.size()));
+            Deck a = own.get(random.nextInt(own.size())), b = field.get(random.nextInt(field.size()));
+            if (equal) {
+                if (meetings.isEmpty()) {
+                    for (int i = 0; i < all.size(); i++) { for (int j = i + 1; j < all.size(); j++) { meetings.add(new int[] {i, j}); } }
+                    Collections.shuffle(meetings, random);
+                }
+                final int[] m = meetings.remove(0);
+                final boolean turned = random.nextBoolean();
+                final List<Deck> x = types.get(all.get(m[turned ? 1 : 0])), y = types.get(all.get(m[turned ? 0 : 1]));
+                a = x.get(random.nextInt(x.size()));
+                b = y.get(random.nextInt(y.size()));
+            }
             final List<RegisteredPlayer> players = new ArrayList<>();
             players.add(new RegisteredPlayer((Deck) a.copyTo(a.getName())).setPlayer(GamePlayerUtil.createAiPlayer("A", 0, 0, null, "Rival")));
             players.add(new RegisteredPlayer((Deck) b.copyTo(b.getName())).setPlayer(GamePlayerUtil.createAiPlayer("B", 1, 0, null, "Rival")));

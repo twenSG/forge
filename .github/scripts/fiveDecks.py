@@ -18,7 +18,7 @@ def name(mb):
     if L('Balustrade Spy') or L('Undercity Informer'): return 'Oops'
     if L('Golgari Grave-Troll')>=2 or L('Stinkweed Imp')>=3: return 'LED Dredge' if L("Lion's Eye")>=2 else 'Dredge other'
     if (L('Reanimate')+L('Exhume')+L('Animate Dead'))>=5: return 'Rakdos Reanimator' if L('Faithless Looting')+L('Badlands')>=2 and not L('Force of Will') else 'Reanimator'
-    if L("Lion's Eye")>=3 and (L('Burning Wish') or L('Tendrils') or L('Echo of Eons') or L('Beseech')): return 'The EPIC Storm'
+    if L("Lion's Eye")>=3 and (L('Burning Wish') or L('Tendrils') or L('Echo of Eons') or L('Beseech')): return 'The EPIC Storm' if L('Burning Wish') and L('Echo of Eons') and L('Gamble') else 'Storm other'
     if L('Life from the Loam') and L('Exploration')>=2: return 'Lands'
     if L('Dark Depths') and L('Savannah') and not L('Force of Will'): return 'Selesnya Depths'
     if L('Glimpse of Nature') or L('Heritage Druid') or (L('Llanowar')and L('Craterhoof')) or L('Allosaurus Shepherd')>=2: return 'Elves'
