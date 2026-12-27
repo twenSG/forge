@@ -192,6 +192,9 @@ public final class Rival {
     private static Boolean counters(final Player ai, final SpellAbility counter, final SpellAbility target) {
         final Card spell = target.getHostCard();
         int value = importance(ai, spell) + Brain.bonus("counter", ai, spell);
+        if (!target.isSpell() && Unused.hurtsItsOwner(target)) {
+            return false;
+        }
         if (!target.isSpell() && has("S") && Unused.isWorthStifle(ai, target)) {
             RivalLog.counter(ai, spell, 100, ABILITY_FROM, true);
             return true;

@@ -43,6 +43,24 @@ final class Unused {
         return best;
     }
 
+    /** A trigger that costs its owner something: "sacrifice it unless you pay". To counter it is a gift. */
+    static boolean hurtsItsOwner(final SpellAbility target) {
+        if (!target.isTrigger() || target.getApi() == null) {
+            return false;
+        }
+        switch (target.getApi()) {
+            case Sacrifice:
+            case SacrificeAll:
+                final String who = target.getParamOrDefault("Defined", target.getParamOrDefault("SacValid", "Self"));
+                return !who.contains("Opponent") && !who.contains("Player") && !target.usesTargeting();
+            case LoseLife:
+            case Discard:
+                return target.getParamOrDefault("Defined", "You").equals("You") && !target.usesTargeting();
+            default:
+                return false;
+        }
+    }
+
     /** Stifle: a fetch land of a player with few lands, or a Wasteland that goes for a land of the AI. */
     static boolean isWorthStifle(final Player ai, final SpellAbility target) {
         final Player opponent = target.getActivatingPlayer();

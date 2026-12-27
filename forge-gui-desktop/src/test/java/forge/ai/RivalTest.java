@@ -1165,4 +1165,36 @@ public class RivalTest extends AITest {
         final SpellAbility other = chosen();
         AssertJUnit.assertTrue("" + other, other == null || !exploration.equals(other.getHostCard()));
     }
+
+    @Test
+    public void karnDoesNotFindEnsnaringBridgeWithAFullHand() {
+        ai.setLife(8, null);
+        addCards("Amped Raptor", 3, opponent);
+        for (int i = 0; i < 5; i++) {
+            addCardToZone("Cityscape Leveler", ai, ZoneType.Hand);
+        }
+        addCards("Wastes", 3, ai);
+        addCard("Karn, the Great Creator", ai).setCounters(forge.game.card.CounterEnumType.LOYALTY, 5);
+        addCardToZone("Ensnaring Bridge", ai, ZoneType.Sideboard);
+        addCardToZone("The One Ring", ai, ZoneType.Sideboard);
+        awake();
+        final Card found = Rival.putBack(ai, ZoneType.Hand, java.util.Arrays.asList(ZoneType.Sideboard), ai.getCardsIn(ZoneType.Sideboard));
+        AssertJUnit.assertNotNull(found);
+        AssertJUnit.assertEquals("The One Ring", found.getName());
+    }
+
+    @Test
+    public void stifleIsNotAGiftForStaticPrison() {
+        addCards("Island", 2, ai);
+        hand("Stifle");
+        addCard("Static Prison", opponent);
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.UPKEEP, opponent);
+        for (int i = 0; i < 20 && game.getStack().isEmpty() && !game.getPhaseHandler().is(PhaseType.MAIN2); i++) {
+            game.getPhaseHandler().mainLoopStep();
+        }
+        AssertJUnit.assertFalse(gameStateToString(game), game.getStack().isEmpty());
+        AssertJUnit.assertTrue(game.getStack().peekAbility().isTrigger());
+        AssertJUnit.assertNull(chosen());
+    }
 }

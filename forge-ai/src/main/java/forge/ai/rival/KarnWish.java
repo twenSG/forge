@@ -84,8 +84,8 @@ final class KarnWish {
         final int mana = ComputerUtilMana.getAvailableManaEstimate(ai, true), lands = ComputerUtilMana.getAvailableManaEstimate(ai, false);
         final int damage = damage(ai);
         final Card lattice = named(options, LATTICE);
-        if (lattice != null && mana >= lattice.getCMC()) {
-            return lattice; //now
+        if (lattice != null && mana >= lattice.getCMC() && ai.getLife() > 2 * damage) {
+            return lattice; //now; it does not stop creatures that are in play
         }
         if (damage > 0 && ai.getLife() <= 2 * damage + 1) { //two more attacks
             for (final String name : REMOVAL) {
@@ -95,7 +95,7 @@ final class KarnWish {
                 }
             }
             final Card bridge = named(options, BRIDGE);
-            if (bridge != null) {
+            if (bridge != null && bridgeHolds(ai)) {
                 return bridge;
             }
         }
@@ -117,6 +117,18 @@ final class KarnWish {
             }
         }
         return lattice;
+    }
+
+    /** Ensnaring Bridge stops only creatures with more power than the AI has cards. */
+    private static boolean bridgeHolds(final Player ai) {
+        final int cards = ai.getCardsIn(ZoneType.Hand).size();
+        int stopped = 0;
+        for (final Player opponent : ai.getOpponents()) {
+            for (final Card c : opponent.getCreaturesInPlay()) {
+                stopped += c.getNetPower() > cards ? c.getNetPower() : 0;
+            }
+        }
+        return 2 * stopped > damage(ai);
     }
 
     /** Whether the AI has the colors. */
@@ -144,7 +156,7 @@ final class KarnWish {
                 continue;
             }
             final boolean lattice = !locked && sa.isSpell() && c.isInZone(ZoneType.Hand) && c.getName().equals(LATTICE);
-            final boolean bridge = sa.isSpell() && c.isInZone(ZoneType.Hand) && c.getName().equals(BRIDGE) && ai.getLife() <= 2 * damage(ai) + 1;
+            final boolean bridge = sa.isSpell() && c.isInZone(ZoneType.Hand) && c.getName().equals(BRIDGE) && ai.getLife() <= 2 * damage(ai) + 1 && bridgeHolds(ai);
             //he stays in play with one counter
             final boolean wish = !locked && !ready && c.equals(karn) && sa.isPwAbility() && sa.getApi() == ApiType.ChangeZone
                     && karn.getCurrentLoyalty() >= 3 && choose(ai, ai.getCardsIn(ZoneType.Sideboard)) != null;
