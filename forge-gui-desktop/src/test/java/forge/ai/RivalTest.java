@@ -1716,4 +1716,19 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals("Tendrils of Agony", sa.getHostCard().getName());
         AssertJUnit.assertTrue(sa.getTargets().contains(opponent));
     }
+
+    @Test
+    public void reanimatorNeedsAReanimationSpell() {
+        for (int i = 0; i < 4; i++) {
+            addCardToZone("Shallow Grave", ai, ZoneType.Library);
+        }
+        for (final String name : new String[] {"Swamp", "Swamp", "Badlands", "Griselbrand", "Dark Ritual", "Thoughtseize"}) {
+            hand(name);
+        }
+        final Card last = hand("Unmask");
+        AssertJUnit.assertEquals(Boolean.FALSE, Rival.keepsHand(ai, 0));
+        ai.getZone(ZoneType.Hand).remove(last);
+        hand("Reanimate");
+        AssertJUnit.assertFalse(Boolean.FALSE.equals(Rival.keepsHand(ai, 0)));
+    }
 }
