@@ -1,5 +1,5 @@
-minutes=18
-seed=1540
+minutes=24
+seed=1550
 jobs=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]
-opts=-Dfive=true,-Donly=Doomsday+Azorius_Tempo
+opts=-Dfive=true,-Donly=Doomsday,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSK -Dfive=true,-Donly=Doomsday,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZ -Dfive=true,-Donly=Lands+Azorius_Tempo+Beanstalk_Control+Mystic_Forge_Combo,-Dagainst=Energy,-Dshow=2
 play=Rival Rival on Legacy

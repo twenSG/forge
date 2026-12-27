@@ -56,7 +56,10 @@ final class FiveDuel {
         System.out.println("PAIR decks " + field.size() + ": " + sizes + "missing cards " + missing);
         final String only = System.getProperty("only");
         if (only != null) { types.keySet().removeIf(k -> !Arrays.asList(only.replace('_', ' ').split("\\+")).contains(k)); }
+        final String against = System.getProperty("against");
+        if (against != null) { field.removeIf(d -> !names.get(d).contains(against.replace('_', ' '))); }
         final int[] logs = {0};
+        int shown = 0;
         RivalLog.to(s -> { if (logs[0]++ < 40) { System.out.println("LOG " + s); } });
         final Random random = new Random(seed);
         final ExecutorService one = Executors.newCachedThreadPool(r -> { final Thread t = new Thread(null, r, "Game", 1 << 26); t.setDaemon(true); return t; });
@@ -96,6 +99,15 @@ final class FiveDuel {
             for (final Player p : game.getRegisteredPlayers()) { life.append(' ').append(p.getLife()); }
             System.out.println("PAIR FIVE | " + names.get(a) + " | " + names.get(b) + " | " + result + " | turn " + game.getPhaseHandler().getTurn()
                     + " | life" + life + " | " + (System.currentTimeMillis() - start) / 1000 + "s");
+            if (shown < Integer.getInteger("show", 0) && result.equals("loss")) {
+                shown++;
+                final List<GameLogEntry> log = new ArrayList<>(game.getGameLog().getLogEntries(null));
+                Collections.reverse(log);
+                for (final GameLogEntry e : log) {
+                    if (e.type() == GameLogEntryType.MANA || e.type() == GameLogEntryType.PHASE) { continue; }
+                    System.out.println("LOG SHOW " + shown + " " + e.type() + ": " + e.message().replace('\n', ' '));
+                }
+            }
             if (!result.equals("none")) {
                 final String[] sides = {names.get(a), names.get(b)};
                 final int loser = result.equals("win") ? 1 : 0;
