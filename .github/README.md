@@ -30,32 +30,32 @@ In the game, choose **Rival** as the AI profile.
 
 The goal is a tick for each of the 20 most played Legacy decks ([MTGGoldfish](https://www.mtggoldfish.com/metagame/legacy/full#paper), 30 days, December 2026).
 
-✅ plays it well (wins 50% or more in 100 or more test games) · 🟡 not sure yet (few games, or near the limit) · ❌ not good yet
+✅ plays it well (clearly above 50%) · 🟡 average (about 50%) · ❌ not good yet (clearly below 50%)
 
-| | Deck | Win rate | Test games |
-|---|---|---|---|
-| ✅ | Hogaak Tempo | 69% | 3,330 |
-| 🟡 | Sneak and Show | 53% | 58 |
-| 🟡 | Lands | – | 0 |
-| ✅ | Eldrazi | 85% | 310 |
-| 🟡 | Elves | – | 0 |
-| 🟡 | Sewer-Cam Combo | 51% | 765 |
-| 🟡 | Azorius Tempo | – | 0 |
-| ✅ | Izzet Delver | 53% | 924 |
-| ✅ | Death and Taxes | 69% | 462 |
-| ❌ | Doomsday | 41% | 428 |
-| 🟡 | Boros Energy | – | 6 |
-| 🟡 | Rakdos Reanimator | – | 0 |
-| 🟡 | Aluren | 45% | 56 |
-| 🟡 | Mardu Energy | – | 0 |
-| ❌ | Mystic Forge Combo | 42% | 1,388 |
-| 🟡 | Dimir Reanimator | 54% | 84 |
-| ❌ | The EPIC Storm | 7% | 842 |
-| 🟡 | Beanstalk Control | 46% | 218 |
-| 🟡 | Selesnya Depths | – | 0 |
-| 🟡 | LED Dredge | – | 0 |
+| | Deck | Win rate |
+|---|---|---|
+| ✅ | Boros Energy | 79% |
+| ✅ | Mardu Energy | 73% |
+| ✅ | Eldrazi | 68% |
+| ✅ | Sneak and Show | 61% |
+| ✅ | Hogaak Tempo | 59% |
+| ✅ | Dimir Reanimator | 55% |
+| ✅ | Death and Taxes | 55% |
+| 🟡 | Sewer-Cam Combo | 51% |
+| 🟡 | Beanstalk Control | 51% |
+| 🟡 | Elves | 51% |
+| 🟡 | Aluren | 51% |
+| 🟡 | Selesnya Depths | 50% |
+| 🟡 | Doomsday | 49% |
+| 🟡 | LED Dredge | 47% |
+| ❌ | Izzet Delver | 45% |
+| ❌ | Azorius Tempo | 44% |
+| ❌ | Rakdos Reanimator | 44% |
+| ❌ | Lands | 44% |
+| ❌ | Mystic Forge Combo | 42% |
+| ❌ | The EPIC Storm | 14% |
 
-The win rates are from games of AI against AI. Most were measured before the newest rules of Rival. You can play *against* all of these decks, also the ones without a tick.
+Test of 27 December 2026: 10,892 games with 1,265 real decks that went 5-0 in MTGO leagues in the last 60 days, about 540 games for each deck, against a random 5-0 deck. Rival played both sides, so 50% is the average deck. The error is about ±4%. A win rate also depends on how strong the deck is, and it says nothing about games against people. You can play *against* all of these decks, also the ones without a tick.
 
 ## How strong is it?
 
