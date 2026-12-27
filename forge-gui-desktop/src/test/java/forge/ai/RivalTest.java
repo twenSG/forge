@@ -828,4 +828,24 @@ public class RivalTest extends AITest {
         addCardToZone("Kappa Cannoneer", ai, ZoneType.Library);
         aiWinsInTurns(0);
     }
+
+    @Test
+    public void welderCamGrowsKappaCannoneer() {
+        welderCam();
+        addCard("Kappa Cannoneer", ai);
+        addCardToZone("Lotus Petal", ai, ZoneType.Graveyard);
+        aiWinsInTurns(0);
+    }
+
+    @Test
+    public void welderCamDestroysWithChaosDefiler() {
+        welderCam();
+        addCardToZone("Chaos Defiler", ai, ZoneType.Graveyard);
+        addCards("Archon of Cruelty", 2, opponent);
+        awake();
+        for (int i = 0; i < 80 && !game.getPhaseHandler().is(PhaseType.END_OF_TURN); i++) {
+            game.getPhaseHandler().mainLoopStep();
+        }
+        AssertJUnit.assertEquals(gameStateToString(game), 0, opponent.getCreaturesInPlay().size());
+    }
 }

@@ -10,21 +10,53 @@ import forge.game.card.Card;
 import forge.game.card.CardCollection;
 import forge.game.card.CardCollectionView;
 import forge.game.card.CardLists;
+import forge.game.card.CounterEnumType;
 import forge.game.phase.PhaseHandler;
 import forge.game.phase.PhaseType;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
+import forge.game.trigger.Trigger;
+import forge.game.trigger.TriggerType;
 import forge.game.zone.ZoneType;
 
 /**
  * Welder Cam: Sewer-veillance Cam untaps Goblin Welder when it enters and when it leaves. So the Welder swaps the Cam for
- * another artifact and back, again and again: Legion Extruder shoots two damage each time, Phyrexian Dragon Engine and
- * Chromatic Star draw cards until the Extruder is found, Mox Opal gives the mana to cast it.
+ * another artifact and back, again and again, and what that artifact does when it enters or leaves happens each time:
+ * Legion Extruder shoots, Phyrexian Dragon Engine and Chromatic Star draw until it is found, Chaos Defiler destroys.
+ * Kappa Cannoneer grows with each artifact that enters and cannot be blocked: the other way to win.
  */
 final class WelderLoop {
     private static final String WELDER = "Goblin Welder", CAM = "Sewer-veillance Cam", ENGINEER = "Goblin Engineer", OPAL = "Mox Opal", BOARD = "Skateboard";
-    private static final List<String> SHOOTS = List.of("Legion Extruder", "Twinshot Sniper"), DRAWS = List.of("Phyrexian Dragon Engine", "Chromatic Star");
+    private static final String KAPPA = "Kappa Cannoneer", DRAGON = "Phyrexian Dragon Engine";
     private static final int MOST_STEPS = 200, LIBRARY_TO_KEEP = 5;
+
+    /** What an artifact does each time that it enters or leaves. */
+    private enum Role { SHOOTS, DRAWS, DESTROYS, OTHER }
+
+    private static final Predicate<Card> SHOOTS = c -> role(c) == Role.SHOOTS, DRAWS = c -> role(c) == Role.DRAWS, DESTROYS = c -> role(c) == Role.DESTROYS;
+
+    private static Role role(final Card c) {
+        if (!c.isArtifact()) {
+            return Role.OTHER;
+        }
+        for (final Trigger t : c.getTriggers()) {
+            if (t.getMode() != TriggerType.ChangesZone || !t.getParamOrDefault("ValidCard", "").startsWith("Card.Self") || t.getMapParams().toString().contains("wasCast")) {
+                continue;
+            }
+            for (SpellAbility part = t.ensureAbility(); part != null; part = part.getSubAbility()) {
+                if (part.getApi() == ApiType.DealDamage && part.usesTargeting() && part.getParam("ValidTgts").matches("Any|Player|Opponent")) {
+                    return Role.SHOOTS;
+                }
+                if (part.getApi() == ApiType.Draw && !part.usesTargeting()) {
+                    return Role.DRAWS;
+                }
+                if (part.getApi() == ApiType.Destroy && part.usesTargeting()) {
+                    return Role.DESTROYS;
+                }
+            }
+        }
+        return c.getName().equals("Chaos Defiler") ? Role.DESTROYS : Role.OTHER;
+    }
 
     /** The turn and the number of steps in it, so that no loop goes on forever. */
     private static final Map<Player, int[]> STEPS = java.util.Collections.synchronizedMap(new WeakHashMap<>());
@@ -50,14 +82,15 @@ final class WelderLoop {
         return null;
     }
 
-    private static Card oneOf(final CardCollectionView cards, final List<String> names) {
-        for (final String name : names) {
-            final Card c = named(cards, name);
-            if (c != null) {
-                return c;
+    /** The cheapest one: it is also the easiest to replace. The Dragon Engine draws the most. */
+    private static Card oneOf(final CardCollectionView cards, final Predicate<Card> wanted) {
+        Card best = null;
+        for (final Card c : cards) {
+            if (wanted.test(c) && (best == null || c.getName().equals(DRAGON) || !best.getName().equals(DRAGON) && c.getCMC() < best.getCMC())) {
+                best = c;
             }
         }
-        return null;
+        return best;
     }
 
     private static CardCollectionView in(final Player ai, final ZoneType zone) {
@@ -77,7 +110,27 @@ final class WelderLoop {
                 return step;
             }
         }
-        return deploy(ai, welder, choices, canCast);
+        final SpellAbility piece = deploy(ai, welder, choices, canCast);
+        return piece != null ? piece : beatdown(ai, welder, choices, canCast);
+    }
+
+    /** Kappa Cannoneer attacks: an artifact first, so that nothing can block it. */
+    private static SpellAbility beatdown(final Player ai, final Card welder, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        final CardCollectionView table = in(ai, ZoneType.Battlefield);
+        final Card kappa = named(table, KAPPA);
+        if (kappa == null) {
+            return cast(ai, named(in(ai, ZoneType.Hand), KAPPA), choices, canCast);
+        }
+        if (!ai.getGame().getPhaseHandler().is(PhaseType.MAIN1) || kappa.isSick() || kappa.isTapped() || kappa.getCounters(CounterEnumType.P1P1) > 0 && ai.getWeakestOpponent().getCreaturesInPlay().isEmpty()) {
+            return null;
+        }
+        final Card artifact = cheapest(CardLists.filter(in(ai, ZoneType.Hand), Card::isArtifact));
+        final SpellAbility cast = cast(ai, artifact, choices, canCast);
+        if (cast != null) {
+            return cast;
+        }
+        final Card out = spare(ai), back = cheapest(CardLists.filter(in(ai, ZoneType.Graveyard), Card::isArtifact));
+        return welder == null || out == null || back == null || !count(ai) ? null : weld(ai, welder, out, back, choices, canCast);
     }
 
     private static Card readyWelder(final Player ai) {
@@ -105,19 +158,26 @@ final class WelderLoop {
                 return cast; //it shoots once now, and the loop does the rest
             }
         }
-        List<String> partners = SHOOTS;
+        Predicate<Card> partners = SHOOTS;
         if (!shoots) {
             final boolean mana = shooterInHand != null && (named(table, OPAL) != null || named(yard, OPAL) != null)
                     && CardLists.count(table, Card::isArtifact) >= 3;
-            if (mana) {
+            final boolean dragon = named(yard, DRAGON) != null || named(table, DRAGON) != null;
+            if (growsKappa(ai)) {
+                partners = c -> c.isArtifact() && !c.getName().equals(CAM) && !c.getName().equals(KAPPA);
+            } else if (mana) {
                 final SpellAbility tap = tap(ai, named(table, OPAL));
                 if (tap != null) {
                     return tap;
                 }
-                partners = List.of(OPAL);
-            } else if (in(ai, ZoneType.Library).size() > LIBRARY_TO_KEEP && oneOf(in(ai, ZoneType.Library), SHOOTS) != null
-                    || shooterInHand != null && named(yard, DRAWS.get(0)) != null) { //the Dragon Engine discards it: then the Welder can take it
+                partners = c -> c.getName().equals(OPAL);
+            } else if (shooterInHand != null && dragon) {
+                partners = c -> c.getName().equals(DRAGON); //it discards the shooter, and then the Welder can take that
+            } else if (shooterInHand == null && in(ai, ZoneType.Library).size() > LIBRARY_TO_KEEP && oneOf(in(ai, ZoneType.Library), SHOOTS) != null
+                    && (oneOf(table, DRAWS) != null || oneOf(yard, DRAWS) != null)) {
                 partners = DRAWS;
+            } else if (ai.getOpponents().anyMatch(o -> o.getCardsIn(ZoneType.Battlefield).anyMatch(c -> !c.isLand() && c.canBeDestroyed()))) {
+                partners = DESTROYS;
             } else {
                 return null;
             }
@@ -138,6 +198,19 @@ final class WelderLoop {
             back = cheapest(CardLists.filter(yard, c -> c.isArtifact() && !c.equals(camOnTable)));
         }
         return out == null || back == null || !count(ai) ? null : weld(ai, welder, out, back, choices, canCast);
+    }
+
+    /** Before the attack, until the Cannoneer kills. One that cannot attack yet gets big enough for the next turn. */
+    private static boolean growsKappa(final Player ai) {
+        final Card kappa = named(in(ai, ZoneType.Battlefield), KAPPA);
+        if (kappa == null || !ai.getGame().getPhaseHandler().is(PhaseType.MAIN1)) {
+            return false;
+        }
+        int life = 0;
+        for (final Player opponent : ai.getOpponents()) {
+            life = Math.max(life, opponent.getLife());
+        }
+        return kappa.getNetCombatDamage() < life + (kappa.isSick() ? 10 : 0) && kappa.isUntapped();
     }
 
     private static boolean count(final Player ai) {
@@ -289,7 +362,7 @@ final class WelderLoop {
         }
         final int[] now = STEPS.get(ai);
         final boolean loops = now != null && now[0] == ai.getGame().getPhaseHandler().getTurn() && now[1] > 0 && now[1] <= MOST_STEPS;
-        if (loops && SHOOTS.contains(c.getName()) && sa.getApi() == ApiType.DealDamage) {
+        if (loops && SHOOTS.test(c) && sa.getApi() == ApiType.DealDamage) {
             for (final Player opponent : ai.getOpponents()) {
                 sa.resetTargets();
                 if (sa.canTarget(opponent)) {
@@ -298,7 +371,7 @@ final class WelderLoop {
                 }
             }
         }
-        return loops && c.getName().equals(DRAWS.get(0)) && sa.getApi() == ApiType.Draw && in(ai, ZoneType.Library).size() > LIBRARY_TO_KEEP;
+        return loops && DRAWS.test(c) && sa.getApi() == ApiType.Draw && in(ai, ZoneType.Library).size() > LIBRARY_TO_KEEP;
     }
 
     /** What Goblin Engineer puts into the graveyard, or Urza's Saga brings: what the loop still needs. */
