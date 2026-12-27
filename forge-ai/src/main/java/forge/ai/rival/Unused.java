@@ -68,7 +68,7 @@ final class Unused {
     }
 
     private static boolean leaves(final Card c) {
-        return "Warp".equals(c.getSVar("EndOfTurnLeavePlay"));
+        return c.isInPlay() && (c.isWarped() || "Warp".equals(c.getSVar("EndOfTurnLeavePlay")));
     }
 
     /** Stifle or Consign to Memory in the hand, or null. */
@@ -88,8 +88,12 @@ final class Unused {
 
     /** A creature with warp or evoke stays in play if its own trigger is countered. */
     static SpellAbility keeps(final Player ai, final SpellAbility top) {
-        final Card c = top.getHostCard();
-        if (!top.isTrigger() || top.getTrigger() == null || c == null || !c.isCreature() || !c.isInZone(ZoneType.Battlefield)
+        final Card host = top.getHostCard();
+        Card c = null; //the host of a delayed trigger can be a copy
+        for (final Card own : ai.getCreaturesInPlay()) {
+            c = own.equals(host) ? own : c;
+        }
+        if (!top.isTrigger() || top.getTrigger() == null || c == null
                 || !ai.equals(top.getActivatingPlayer()) || ComputerUtilCard.evaluateCreature(c) < 180) {
             return null;
         }
