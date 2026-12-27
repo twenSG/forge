@@ -43,6 +43,50 @@ final class EchoLine {
     /** The turn of the last Gamble that this class wanted: only that one looks for the missing half. */
     private static volatile int planned = -1;
 
+    private static final String TENDRILS = "Tendrils of Agony";
+    /** The turn in which the spell that looks for something looks for Tendrils of Agony. */
+    private static volatile int ends = -1;
+
+    private static int ready(final Player ai) {
+        int mana = ai.getManaPool().totalMana();
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            mana += c.isUntapped() && !c.getManaAbilities().isEmpty() ? Math.max(1, mana(c.getName())) : 0;
+        }
+        return mana;
+    }
+
+    /** Tendrils of Agony for the whole life of the opponent, or the card that finds it. The original search gives up after a few tries. */
+    private static SpellAbility finish(final Player ai, final SpellAbility free, final SpellAbility tendrils, final SpellAbility wish, final SpellAbility gamble,
+            final SpellAbility beseech) {
+        final Player opponent = ai.getWeakestOpponent();
+        if (opponent == null) {
+            return null;
+        }
+        final int spells = ai.getGame().getStack().getSpellsCastThisTurn().size(), life = opponent.getLife(), mana = ready(ai);
+        if (tendrils != null && 2 * (spells + 1) >= life) {
+            tendrils.resetTargets();
+            tendrils.getTargets().add(opponent);
+            return tendrils;
+        }
+        final int more = free != null ? 1 : 0; //a free artifact is one spell more
+        if (2 * (spells + 2 + more) < life) {
+            return null;
+        }
+        final boolean library = count(ai, ZoneType.Library, TENDRILS) > 0;
+        SpellAbility finds = wish != null && mana >= 6 && count(ai, ZoneType.Sideboard, TENDRILS) > 0 ? wish : null;
+        finds = finds == null && beseech != null && library && ai.getCardsIn(ZoneType.Battlefield).anyMatch(c -> c.isArtifact() || c.isEnchantment()) ? beseech : finds;
+        finds = finds == null && gamble != null && library && mana >= 5 ? gamble : finds;
+        if (finds == null) {
+            return null;
+        }
+        if (free != null) {
+            return free;
+        }
+        ends = ai.getGame().getPhaseHandler().getTurn();
+        wished = finds == wish ? ends : wished;
+        return finds;
+    }
+
     private static final String WISH = "Burning Wish";
     private static volatile int wished = -1;
 
@@ -65,7 +109,8 @@ final class EchoLine {
 
     /** The own Burning Wish is on the stack: now the hand may go. */
     static SpellAbility respond(final Player ai, final SpellAbility top) {
-        return wished == ai.getGame().getPhaseHandler().getTurn() && top.getHostCard() != null && top.getHostCard().getName().equals(WISH) ? crack(ai) : null;
+        return wished == ai.getGame().getPhaseHandler().getTurn() && top.getHostCard() != null && top.getHostCard().getName().equals(WISH)
+                && (ends != wished || ready(ai) < 4 + 3 * count(ai, ZoneType.Battlefield, LED) || count(ai, ZoneType.Hand, TENDRILS) == 0) ? crack(ai, ends == wished ? "B" : "U") : null;
     }
 
     /** Burning Wish before its turn, and Veil of Summer that draws nothing and protects nothing. */
@@ -102,6 +147,13 @@ final class EchoLine {
 
     /** What Gamble or Urza's Saga looks for; null for the original choice. */
     static Card search(final Player ai, final ZoneType destination, final forge.game.card.CardCollectionView options) {
+        if (ends == ai.getGame().getPhaseHandler().getTurn()) {
+            for (final Card c : options) {
+                if (c.getName().equals(TENDRILS)) {
+                    return c;
+                }
+            }
+        }
         if (wished == ai.getGame().getPhaseHandler().getTurn() && ai.getCardsIn(ZoneType.Sideboard).contains(options.getFirst())) {
             for (final Card c : options) {
                 if (c.getName().equals(ECHO)) {
@@ -135,7 +187,7 @@ final class EchoLine {
         if (!held && !dead && !jams) {
             return null;
         }
-        SpellAbility wish = null, cast = null;
+        SpellAbility wish = null, cast = null, tendrils = null, beseech = null;
         SpellAbility flashback = null, free = null, ritual = null, gamble = null, diamond = null;
         //not only the choices: Lion's Eye Diamond is a card that the original AI does not play
         for (final SpellAbility sa : ComputerUtilAbility.getSpellAbilities(ComputerUtilAbility.getAvailableCards(ai.getGame(), ai), ai)) {
@@ -144,7 +196,11 @@ final class EchoLine {
                 continue;
             }
             sa.setActivatingPlayer(ai);
-            if (jams && c.isInZone(ZoneType.Hand) && c.getName().equals(WISH)) {
+            if (jams && c.isInZone(ZoneType.Hand) && c.getName().equals(TENDRILS)) {
+                tendrils = tendrils == null && sa.canPlay() && canCast.test(sa) ? sa : tendrils;
+            } else if (jams && c.isInZone(ZoneType.Hand) && c.getName().equals("Beseech the Mirror")) {
+                beseech = beseech == null && sa.canPlay() && canCast.test(sa) ? sa : beseech;
+            } else if (jams && c.isInZone(ZoneType.Hand) && c.getName().equals(WISH)) {
                 wish = wish == null && sa.canPlay() && canCast.test(sa) ? sa : wish;
             } else if (jams && c.isInZone(ZoneType.Hand) && c.getName().equals(ECHO)) {
                 cast = cast == null && sa.canPlay() && canCast.test(sa) ? sa : cast;
@@ -161,6 +217,12 @@ final class EchoLine {
             }
         }
         final int diamonds = count(ai, ZoneType.Battlefield, LED), more = count(ai, ZoneType.Hand, LED);
+        if (jams) {
+            final SpellAbility finish = finish(ai, free != null ? free : diamond, tendrils, wish, gamble, beseech);
+            if (finish != null) {
+                return finish;
+            }
+        }
         if (cast != null && ai.getManaPool().totalMana() >= 3) {
             return cast; //the mana is there, and it does not wait
         }
@@ -272,6 +334,10 @@ final class EchoLine {
     }
 
     private static SpellAbility crack(final Player ai) {
+        return crack(ai, "U");
+    }
+
+    private static SpellAbility crack(final Player ai, final String color) {
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
             if (!c.getName().equals(LED) || c.isTapped()) {
                 continue;
@@ -279,7 +345,7 @@ final class EchoLine {
             for (final SpellAbility sa : c.getManaAbilities()) {
                 sa.setActivatingPlayer(ai);
                 if (sa.canPlay()) {
-                    sa.getManaPart().setExpressChoice("U");
+                    sa.getManaPart().setExpressChoice(color);
                     return sa;
                 }
             }

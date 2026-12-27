@@ -1692,4 +1692,27 @@ public class RivalTest extends AITest {
         final Card veil = hand("Veil of Summer");
         AssertJUnit.assertTrue(Rival.waits(ai, veil.getFirstSpellAbility()));
     }
+
+    @Test
+    public void theStormTurnEndsWithTendrils() {
+        addCards("Badlands", 6, ai);
+        for (int i = 0; i < 12; i++) {
+            addCardToZone(i < 3 ? "Lion's Eye Diamond" : i < 6 ? "Echo of Eons" : "Dark Ritual", ai, ZoneType.Library);
+        }
+        addCardToZone("Echo of Eons", ai, ZoneType.Sideboard);
+        addCardToZone("Tendrils of Agony", ai, ZoneType.Sideboard);
+        final Card wish = hand("Burning Wish");
+        opponent.setLife(4, null);
+        awake();
+        SpellAbility sa = Rival.withoutASureWin(ai, x -> ComputerUtilCost.canPayCost(x, ai, false));
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(wish, sa.getHostCard());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        game.getStack().resolveStack();
+        AssertJUnit.assertTrue(gameStateToString(game), ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.getName().equals("Tendrils of Agony")));
+        sa = Rival.withoutASureWin(ai, x -> ComputerUtilCost.canPayCost(x, ai, false));
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Tendrils of Agony", sa.getHostCard().getName());
+        AssertJUnit.assertTrue(sa.getTargets().contains(opponent));
+    }
 }
