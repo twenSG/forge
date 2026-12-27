@@ -46,7 +46,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFS");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSK");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -415,6 +415,12 @@ public final class Rival {
                 return step;
             }
         }
+        if (hasKarn(ai)) {
+            final SpellAbility step = guard(() -> KarnWish.next(ai, choices, canCast), null);
+            if (step != null) {
+                return step;
+            }
+        }
         final SpellAbility land = PARTS.contains("w") ? guard(() -> Timing.wasteland(ai, choices), null) : null;
         final SpellAbility look = land == null && PARTS.contains("u") ? guard(() -> Bauble.next(ai, choices, canCast), null) : land;
         return look == null && PARTS.contains("v") ? guard(() -> Growth.next(ai, choices, canCast), null) : look;
@@ -439,7 +445,11 @@ public final class Rival {
 
     /** Whether what it searches for and puts back follows the plan of the deck, and not the combos of the original AI. */
     public static boolean knowsItsDeck(final Player ai) {
-        return hasPiles(ai) || hasWelderCam(ai);
+        return hasPiles(ai) || hasWelderCam(ai) || hasKarn(ai);
+    }
+
+    private static boolean hasKarn(final Player ai) {
+        return PARTS.contains("K") && plays(ai) && guard(() -> KarnWish.isIn(ai), false);
     }
 
     /** Aims a triggered ability of the own deck. False for the original choice. */
@@ -472,6 +482,9 @@ public final class Rival {
     public static Card putBack(final Player ai, final ZoneType destination, final List<ZoneType> origin, final CardCollectionView options) {
         if (options.isEmpty() || !plays(ai)) {
             return null;
+        }
+        if (destination == ZoneType.Hand && origin.contains(ZoneType.Sideboard) && hasKarn(ai)) {
+            return guard(() -> KarnWish.choose(ai, options), null);
         }
         if ((destination == ZoneType.Graveyard || destination == ZoneType.Battlefield) && origin.contains(ZoneType.Library) && hasWelderCam(ai)) {
             return guard(() -> WelderLoop.search(ai, destination, options), null);

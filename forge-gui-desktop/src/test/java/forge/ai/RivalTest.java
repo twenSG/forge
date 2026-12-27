@@ -992,4 +992,41 @@ public class RivalTest extends AITest {
         AssertJUnit.assertNotNull(sa);
         AssertJUnit.assertEquals("Stifle", sa.getHostCard().getName());
     }
+
+    private String karnFinds(final int lands) {
+        addCards("Wastes", lands, ai);
+        addCard("Karn, the Great Creator", ai).setCounters(forge.game.card.CounterEnumType.LOYALTY, 5);
+        for (final String name : new String[] {"Disruptor Flute", "Ensnaring Bridge", "Mycosynth Lattice", "The One Ring", "Tormod's Crypt"}) {
+            addCardToZone(name, ai, ZoneType.Sideboard);
+        }
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Karn, the Great Creator", sa.getHostCard().getName());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        while (!game.getStack().isEmpty()) {
+            game.getStack().resolveStack();
+        }
+        return ai.getCardsIn(ZoneType.Hand).isEmpty() ? "nothing" : ai.getCardsIn(ZoneType.Hand).getFirst().getName();
+    }
+
+    @Test
+    public void karnFindsMycosynthLattice() {
+        AssertJUnit.assertEquals("Mycosynth Lattice", karnFinds(6));
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Mycosynth Lattice", sa.getHostCard().getName());
+    }
+
+    @Test
+    public void karnFindsEnsnaringBridgeInDanger() {
+        ai.setLife(8, null);
+        addCards("Reality Smasher", 2, opponent);
+        AssertJUnit.assertEquals("Ensnaring Bridge", karnFinds(3));
+    }
+
+    @Test
+    public void karnFindsTheOneRingEarly() {
+        AssertJUnit.assertEquals("The One Ring", karnFinds(4));
+    }
 }
