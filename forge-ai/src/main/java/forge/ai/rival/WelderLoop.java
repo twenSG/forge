@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Predicate;
 
+import forge.card.MagicColor;
 import forge.game.ability.ApiType;
 import forge.game.card.Card;
 import forge.game.card.CardCollection;
@@ -24,12 +25,14 @@ import forge.game.zone.ZoneType;
  * another artifact and back, again and again, and what that artifact does when it enters or leaves happens each time:
  * Legion Extruder shoots, Phyrexian Dragon Engine and Chromatic Star draw until it is found, Chaos Defiler destroys.
  * With Agatha's Soul Cauldron and a Welder from the graveyard, another creature with a +1/+1 counter does the same.
+ * With Emry, Lurker of the Loch, the Cam comes back for one mana, and Lion's Eye Diamond gives three each round: mana without
+ * end, for the Cam to draw cards, or for Pyrite Spellbomb.
  * Kappa Cannoneer grows with each artifact that enters and cannot be blocked: the other way to win.
  */
 final class WelderLoop {
     private static final String WELDER = "Goblin Welder", CAM = "Sewer-veillance Cam", ENGINEER = "Goblin Engineer", OPAL = "Mox Opal", BOARD = "Skateboard", CAULDRON = "Agatha's Soul Cauldron";
-    private static final String KAPPA = "Kappa Cannoneer", DRAGON = "Phyrexian Dragon Engine";
-    private static final int MOST_STEPS = 200, LIBRARY_TO_KEEP = 5;
+    private static final String KAPPA = "Kappa Cannoneer", LED = "Lion's Eye Diamond", BOMB = "Pyrite Spellbomb", DRAGON = "Phyrexian Dragon Engine";
+    private static final int MOST_STEPS = 400, LIBRARY_TO_KEEP = 5;
 
     /** What an artifact does each time that it enters or leaves. */
     private enum Role { SHOOTS, DRAWS, DESTROYS, OTHER }
@@ -104,7 +107,19 @@ final class WelderLoop {
         if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai)) {
             return null;
         }
-        final Card welder = readyWelder(ai);
+        Card welder = readyWelder(ai);
+        if (welder == null) {
+            final SpellAbility brew = brew(ai, choices, canCast);
+            if (brew != null) {
+                return brew;
+            }
+        }
+        if (oneOf(in(ai, ZoneType.Battlefield), SHOOTS) == null && oneOf(in(ai, ZoneType.Graveyard), SHOOTS) == null && !growsKappa(ai)) {
+            final SpellAbility step = diamonds(ai, welder, choices, canCast);
+            if (step != null) {
+                return step;
+            }
+        }
         if (welder != null) {
             final SpellAbility step = loop(ai, welder, choices, canCast);
             if (step != null) {
@@ -206,6 +221,115 @@ final class WelderLoop {
         return out == null || back == null || !count(ai) ? null : weld(ai, welder, out, back, choices, canCast);
     }
 
+    //---- Emry and Lion's Eye Diamond
+
+    private static final int MANA_TO_DRAW = 6, CARDS_TO_KEEP = 6;
+
+    /** "You may cast that card this turn", for an artifact in the graveyard. */
+    private static boolean isRecast(final SpellAbility sa) {
+        return sa.getApi() == ApiType.Effect && sa.isActivatedAbility() && "Artifact.YouOwn".equals(sa.getParam("ValidTgts")) && "Graveyard".equals(sa.getParam("TgtZone"));
+    }
+
+    private static boolean recasts(final Card c) {
+        return c.isCreature() && c.getSpellAbilities().anyMatch(WelderLoop::isRecast);
+    }
+
+    private static SpellAbility diamonds(final Player ai, final Card welder, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        final CardCollectionView table = in(ai, ZoneType.Battlefield), yard = in(ai, ZoneType.Graveyard), hand = in(ai, ZoneType.Hand), library = in(ai, ZoneType.Library);
+        final Card cam = named(table, CAM), deadCam = named(yard, CAM), led = named(table, LED), deadLed = named(yard, LED);
+        final boolean bomb = named(table, BOMB) != null || named(yard, BOMB) != null;
+        if (cam == null && deadCam == null || led == null && deadLed == null || !ai.getCreaturesInPlay().anyMatch(c -> !c.isSick() && welds(c))
+                || !bomb && named(hand, BOMB) == null && oneOf(hand, SHOOTS) == null && (library.size() <= CARDS_TO_KEEP || named(library, BOMB) == null && oneOf(library, SHOOTS) == null)) {
+            return null;
+        }
+        Card emry = null;
+        for (final Card c : ai.getCreaturesInPlay()) {
+            emry = !c.isSick() && recasts(c) && (emry == null || emry.isTapped()) ? c : emry;
+        }
+        if (emry == null || !count(ai)) {
+            return null;
+        }
+        final int blue = ai.getManaPool().getAmountOfColor(MagicColor.BLUE), red = ai.getManaPool().getAmountOfColor(MagicColor.RED);
+        if (deadCam != null) { //already allowed to cast it
+            for (final SpellAbility sa : choices) {
+                if (sa.isSpell() && deadCam.equals(sa.getHostCard())) {
+                    sa.setActivatingPlayer(ai);
+                    if (sa.canPlay()) {
+                        return canCast.test(sa) ? sa : led == null ? null : crack(ai, led, "U");
+                    }
+                }
+            }
+        }
+        final Player opponent = ai.getWeakestOpponent();
+        final int shots = (opponent.getLife() + 1) / 2;
+        final boolean fires = bomb && red >= shots && blue >= shots;
+        if (fires && named(table, BOMB) != null) {
+            for (final SpellAbility sa : choices) {
+                if (named(table, BOMB).equals(sa.getHostCard()) && sa.getApi() == ApiType.DealDamage) {
+                    sa.setActivatingPlayer(ai);
+                    sa.resetTargets();
+                    if (sa.canPlay() && sa.canTarget(opponent)) {
+                        sa.getTargets().add(opponent);
+                        if (canCast.test(sa)) {
+                            return sa;
+                        }
+                        sa.resetTargets();
+                    }
+                }
+            }
+            return null;
+        }
+        if (led != null && !fires && !emry.isTapped()) {
+            return crack(ai, led, blue > 0 && bomb && red < shots ? "R" : "U");
+        }
+        if (cam != null && welder != null) {
+            if (fires) {
+                return weld(ai, welder, cam, named(yard, BOMB), choices, canCast);
+            }
+            if (!bomb && oneOf(hand, SHOOTS) == null && named(hand, BOMB) == null && blue >= MANA_TO_DRAW && library.size() > CARDS_TO_KEEP) {
+                for (final SpellAbility sa : choices) {
+                    if (cam.equals(sa.getHostCard()) && sa.getApi() == ApiType.Draw) {
+                        sa.setActivatingPlayer(ai);
+                        if (sa.canPlay() && canCast.test(sa)) {
+                            return sa;
+                        }
+                    }
+                }
+            }
+            return deadLed == null ? null : weld(ai, welder, cam, deadLed, choices, canCast);
+        }
+        return deadCam != null && !emry.isTapped() && (blue > 0 || led != null) ? recast(ai, emry, deadCam, choices, canCast) : null;
+    }
+
+    private static SpellAbility crack(final Player ai, final Card led, final String color) {
+        for (final SpellAbility sa : led.getManaAbilities()) {
+            sa.setActivatingPlayer(ai);
+            if (sa.canPlay()) {
+                sa.getManaPart().setExpressChoice(color);
+                return sa;
+            }
+        }
+        return null;
+    }
+
+    private static SpellAbility recast(final Player ai, final Card emry, final Card dead, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        for (final SpellAbility sa : choices) {
+            if (emry.equals(sa.getHostCard()) && isRecast(sa)) {
+                sa.setActivatingPlayer(ai);
+                sa.resetTargets();
+                if (sa.canPlay() && sa.canTarget(dead)) {
+                    sa.getTargets().add(dead);
+                    if (canCast.test(sa)) {
+                        RivalLog.time("brings back " + dead.getName(), emry);
+                        return sa;
+                    }
+                }
+                sa.resetTargets();
+            }
+        }
+        return null;
+    }
+
     /** Before the attack, until the Cannoneer kills. One that cannot attack yet gets big enough for the next turn. */
     private static boolean growsKappa(final Player ai) {
         final Card kappa = named(in(ai, ZoneType.Battlefield), KAPPA);
@@ -292,12 +416,6 @@ final class WelderLoop {
         Card welder = named(table, WELDER);
         for (final Card c : ai.getCreaturesInPlay()) {
             welder = welder == null && welds(c) ? c : welder;
-        }
-        if (ready == null) {
-            final SpellAbility brew = brew(ai, choices, canCast);
-            if (brew != null) {
-                return brew;
-            }
         }
         if (welder == null) {
             final SpellAbility cast = cast(ai, named(hand, WELDER), choices, canCast);
@@ -417,7 +535,7 @@ final class WelderLoop {
         }
         if (c.getName().equals(CAM) && sa.getApi() == ApiType.TapOrUntap) {
             for (final Card welder : ai.getCreaturesInPlay()) {
-                if (welder.isTapped() && !welder.isSick() && welds(welder)) {
+                if (welder.isTapped() && !welder.isSick() && (welds(welder) || recasts(welder))) {
                     sa.resetTargets();
                     if (sa.canTarget(welder)) {
                         sa.getTargets().add(welder);

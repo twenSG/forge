@@ -612,7 +612,7 @@ public class RivalTest extends AITest {
         final int last = game.getPhaseHandler().getTurn() + turns;
         final StringBuilder steps = new StringBuilder();
         String before = "";
-        for (int i = 0; i < 600 && !game.isGameOver() && game.getPhaseHandler().getTurn() <= last; i++) {
+        for (int i = 0; i < 3000 && !game.isGameOver() && game.getPhaseHandler().getTurn() <= last; i++) {
             game.getPhaseHandler().mainLoopStep();
             final String now = game.getPhaseHandler().getTurn() + " " + game.getPhaseHandler().getPhase() + " hand=" + ai.getCardsIn(ZoneType.Hand) + " stack=" + game.getStack()
                     + (ai.getCardsIn(ZoneType.Library).size() < 6 ? " library=" + ai.getCardsIn(ZoneType.Library) : "") + " life=" + ai.getLife() + " pool=" + ai.getManaPool().totalMana();
@@ -867,6 +867,29 @@ public class RivalTest extends AITest {
         addCard("Sewer-veillance Cam", ai);
         addCardToZone("Goblin Welder", ai, ZoneType.Graveyard);
         addCardToZone("Legion Extruder", ai, ZoneType.Graveyard);
+        aiWinsInTurns(0);
+    }
+
+    /** Emry with Lion's Eye Diamond in play, the Cam and a Welder in the graveyard, and Agatha's Soul Cauldron. */
+    private void emryAndDiamond() {
+        addCard("Agatha's Soul Cauldron", ai);
+        addCard("Emry, Lurker of the Loch", ai);
+        addCard("Lion's Eye Diamond", ai);
+        addCardToZone("Sewer-veillance Cam", ai, ZoneType.Graveyard);
+        addCardToZone("Goblin Welder", ai, ZoneType.Graveyard);
+    }
+
+    @Test
+    public void emryAndDiamondWinWithPyriteSpellbomb() {
+        emryAndDiamond();
+        addCardToZone("Pyrite Spellbomb", ai, ZoneType.Graveyard);
+        aiWinsInTurns(0);
+    }
+
+    @Test
+    public void emryAndDiamondDrawTheExtruder() {
+        emryAndDiamond();
+        game.getAction().moveToLibrary(addCardToZone("Legion Extruder", ai, ZoneType.Hand), 5, null);
         aiWinsInTurns(0);
     }
 }
