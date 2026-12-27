@@ -3655,6 +3655,9 @@ public final class ComboPlan {
         if (anyNamed(ai.getCardsIn(ZoneType.Hand), combo.payoffs) || anyNamed(ai.getCardsIn(ZoneType.Battlefield), combo.payoffs)) {
             return true;
         }
+        if (forge.ai.rival.Rival.losesItsGraveyard(ai)) {
+            return false; // Dauthi Voidwalker: the library goes to exile
+        }
         if (!anyNamed(ai.getCardsIn(ZoneType.Graveyard), combo.payoffs) && !anyNamed(ai.getCardsIn(ZoneType.Library), combo.payoffs)) {
             return false; // exiled, or gone: nothing left to win with
         }

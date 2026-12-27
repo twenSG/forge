@@ -46,7 +46,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuv");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvx");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -265,7 +265,13 @@ public final class Rival {
         if (!plays(ai) || c.getController() == null || !c.getController().isOpponentOf(ai) || c.isLand()) {
             return 0;
         }
-        return PARTS.contains("t") ? guard(() -> TARGET * (importance(ai, c) - AVERAGE), 0) : 0;
+        final int hate = PARTS.contains("x") && guard(() -> ShutGraveyard.stopsTheDeck(ai, c), false) ? 150 : 0;
+        return hate + (PARTS.contains("t") ? guard(() -> TARGET * (importance(ai, c) - AVERAGE), 0) : 0);
+    }
+
+    /** Whether the own cards go to exile instead of the graveyard, so that nothing can be won from there. */
+    public static boolean losesItsGraveyard(final Player ai) {
+        return PARTS.contains("x") && plays(ai) && guard(() -> ShutGraveyard.isShut(ai), false);
     }
 
     /** The card that the opponent has to discard, or null for the original choice. */
@@ -411,6 +417,7 @@ public final class Rival {
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
         return waitsForCombat(ai, sa)
+                || PARTS.contains("x") && plays(ai) && guard(() -> ShutGraveyard.waits(ai, sa), false)
                 || PARTS.contains("u") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Bauble.waits(ai, sa), false)
                 || PARTS.contains("y") && plays(ai) && guard(() -> GraveyardAnswer.waits(ai, sa), false)
                 || (PARTS.contains("w") && sa.isActivatedAbility() || PARTS.contains("b") && sa.isSpell()) && plays(ai) && !ai.getGame().isSimulationCopy()

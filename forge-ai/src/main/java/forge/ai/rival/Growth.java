@@ -123,6 +123,9 @@ final class Growth {
     private static List<SpellAbility> ways(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast, final boolean save) {
         final List<SpellAbility> ways = new ArrayList<>();
         final List<Card> used = new ArrayList<>();
+        if (ShutGraveyard.isShut(ai)) {
+            return ways; //nothing reaches the graveyard
+        }
         for (int price = 0; price <= 4; price++) {
             for (final SpellAbility sa : choices) {
                 final Card c = sa.getHostCard();

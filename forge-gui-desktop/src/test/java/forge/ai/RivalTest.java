@@ -511,4 +511,83 @@ public class RivalTest extends AITest {
         play(second);
         AssertJUnit.assertTrue(gameStateToString(game), moonshadow.isInPlay());
     }
+
+    /** Oops! All Spells, with the mana for the Spy, against a permanent of the opponent. */
+    private SpellAbility spyAgainst(final String permanent, final boolean oracleInHand) {
+        for (final Card c : new forge.game.card.CardCollection(ai.getCardsIn(ZoneType.Library))) {
+            ai.getZone(ZoneType.Library).remove(c);
+        }
+        final Object[] deck = {"Balustrade Spy", 4, "Undercity Informer", 4, "Thassa's Oracle", 1, "Narcomoeba", 4, "Dread Return", 4, "Bridge from Below", 4,
+                "Cabal Therapy", 4, "Lotus Petal", 4, "Dark Ritual", 4, "Elvish Spirit Guide", 4, "Simian Spirit Guide", 4, "Poxwalkers", 4, "Street Wraith", 3};
+        for (int i = 0; i < deck.length; i += 2) {
+            for (int n = 0; n < (Integer) deck[i + 1]; n++) {
+                addCardToZone((String) deck[i], ai, ZoneType.Library);
+            }
+        }
+        addCards("Swamp", 4, ai);
+        addCard(permanent, opponent);
+        if (oracleInHand) {
+            addCards("Island", 2, ai);
+            hand("Thassa's Oracle");
+        }
+        final SpellAbility cast = hand("Balustrade Spy").getFirstSpellAbility();
+        cast.setActivatingPlayer(ai);
+        awake();
+        return cast;
+    }
+
+    private AiPlayDecision wantsToCast(final SpellAbility cast) {
+        return ((PlayerControllerAi) ai.getController()).getAi().canPlaySa(cast);
+    }
+
+    private void spyStays(final String permanent) {
+        final SpellAbility cast = spyAgainst(permanent, false);
+        AssertJUnit.assertFalse("" + wantsToCast(cast), ((PlayerControllerAi) ai.getController()).getAi().deckPlan(ai).combos.libraryOutSelfMillSafe(ai, 1));
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa == null || !sa.getHostCard().getName().equals("Balustrade Spy"));
+    }
+
+    @Test
+    public void spyStaysInTheHandAgainstDauthiVoidwalker() {
+        spyStays("Dauthi Voidwalker");
+    }
+
+    @Test
+    public void spyStaysInTheHandAgainstLeylineOfTheVoid() {
+        spyStays("Leyline of the Void");
+    }
+
+    @Test
+    public void spyStaysInTheHandAgainstRestInPeace() {
+        spyStays("Rest in Peace");
+    }
+
+    @Test
+    public void spyIsSafeAgainstABear() {
+        spyAgainst("Runeclaw Bear", false);
+        AssertJUnit.assertTrue(((PlayerControllerAi) ai.getController()).getAi().deckPlan(ai).combos.libraryOutSelfMillSafe(ai, 1));
+    }
+
+    @Test
+    public void spyWinsThroughDauthiVoidwalkerWithTheOracleInTheHand() {
+        spyAgainst("Dauthi Voidwalker", true);
+        AssertJUnit.assertTrue(((PlayerControllerAi) ai.getController()).getAi().deckPlan(ai).combos.libraryOutSelfMillSafe(ai, 1));
+    }
+
+    @Test
+    public void entombWaitsAgainstDauthiVoidwalker() {
+        addCard("Swamp", ai);
+        addCard("Dauthi Voidwalker", opponent);
+        addCardToZone("Archon of Cruelty", ai, ZoneType.Library);
+        hand("Entomb");
+        awake();
+        AssertJUnit.assertNull(chosen());
+    }
+
+    @Test
+    public void nothingGrowsMoonshadowAgainstDauthiVoidwalker() {
+        addCard("Dauthi Voidwalker", opponent);
+        opponentBolts(4);
+        AssertJUnit.assertNull(chosen());
+    }
 }
