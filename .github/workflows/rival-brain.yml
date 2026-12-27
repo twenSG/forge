@@ -1,0 +1,43 @@
+name: Publish the rules of Rival
+
+# The apps read test.txt or stable.txt from the branch "rival-brain" when they start. A file goes there only if the
+# position tests of Rival pass with it, and some games without an error.
+
+on:
+  push:
+    branches: [rival]
+    paths: ['.github/brain/**', '.github/workflows/rival-brain.yml']
+
+permissions:
+  contents: write
+
+concurrency: rival-brain
+
+jobs:
+  publish:
+    if: github.repository_owner != 'Card-Forge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - run: curl -fsSL --retry 5 -o forge-gui/res/lists/meta-decks.zip "https://github.com/${{ github.repository }}/raw/refs/heads/meta-decks/meta-decks.zip"
+      - name: Position tests with each file
+        run: |
+          for f in stable test; do
+            RIVAL_BRAIN="$PWD/.github/brain/$f.txt" xvfb-run -a mvn -B -ntp test -pl forge-gui-desktop -am -Dtest=RivalTest -Dsurefire.failIfNoSpecifiedTests=false
+          done
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/out" && cp .github/brain/stable.txt .github/brain/test.txt "$RUNNER_TEMP/out/" && cd "$RUNNER_TEMP/out"
+          printf '%s\n' "The newest rules of the AI Rival. The apps read them when they start." > README.md
+          git init -q -b rival-brain
+          git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Rules $(head -1 test.txt)"
+          git push -q --force "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}.git" rival-brain

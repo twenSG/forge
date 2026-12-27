@@ -1,0 +1,5 @@
+brain 1 2026-12-27-test-1
+# The newest rules of the AI Rival. The app reads this file when it starts. What it can hold: forge-ai/.../rival/Brain.java
+# This first file changes nothing: it only shows that the way works.
+number counter.from 10
+end

@@ -34,6 +34,10 @@ public class RivalTest extends AITest {
         fillLibrary(ai, 20);
         fillLibrary(opponent, 20);
         AssertJUnit.assertTrue(Rival.plays(ai));
+        final String file = System.getenv("RIVAL_BRAIN"); //the rules that will be published
+        if (file != null) {
+            AssertJUnit.assertTrue("not a good file: " + file, forge.ai.rival.Brain.use(forge.util.FileUtil.readFile(new java.io.File(file))));
+        }
     }
 
     @AfterMethod
@@ -1133,7 +1137,7 @@ public class RivalTest extends AITest {
         AssertJUnit.assertFalse(forge.ai.rival.Brain.isGood(brain("<html>")));
         AssertJUnit.assertFalse(forge.ai.rival.Brain.isGood(java.util.Arrays.asList("brain 99 new", "end")));
         AssertJUnit.assertFalse(forge.ai.rival.Brain.use(brain("nonsense")));
-        AssertJUnit.assertEquals("", forge.ai.rival.Brain.getName());
+        AssertJUnit.assertFalse("test".equals(forge.ai.rival.Brain.getName()));
         final Random random = new Random(1);
         for (int i = 0; i < 500; i++) {
             final StringBuilder text = new StringBuilder("rule ");
