@@ -433,9 +433,9 @@ public final class Rival {
     }
 
     /** The search for a storm turn found nothing: seven new cards with Echo of Eons. */
-    public static SpellAbility withoutASureWin(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+    public static SpellAbility withoutASureWin(final Player ai, final Predicate<SpellAbility> canCast) {
         return has("E") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> EchoLine.isDeck(ai), false)
-                ? guard(() -> EchoLine.next(ai, choices, canCast), null) : null;
+                ? guard(() -> EchoLine.next(ai, canCast), null) : null;
     }
 
     /** What to do before all else: Wasteland at the best moment, or Mishra's Bauble. Null for the original choice. */

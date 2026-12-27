@@ -2745,7 +2745,7 @@ public class AiController {
             }
         }
 
-        final SpellAbility echo = forge.ai.rival.Rival.withoutASureWin(player, saList, sa -> !isFailedCast(sa) && ComputerUtilCost.canPayCost(sa, player, false));
+        final SpellAbility echo = forge.ai.rival.Rival.withoutASureWin(player, sa -> !isFailedCast(sa) && ComputerUtilCost.canPayCost(sa, player, false));
         if (echo != null) {
             return echo;
         }

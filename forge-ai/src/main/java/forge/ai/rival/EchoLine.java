@@ -1,8 +1,8 @@
 package forge.ai.rival;
 
-import java.util.List;
 import java.util.function.Predicate;
 
+import forge.ai.ComputerUtilAbility;
 import forge.game.ability.ApiType;
 import forge.game.card.Card;
 import forge.game.phase.PhaseHandler;
@@ -39,7 +39,7 @@ final class EchoLine {
         return n;
     }
 
-    static SpellAbility next(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+    static SpellAbility next(final Player ai, final Predicate<SpellAbility> canCast) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
         if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai)
                 || ai.getCardsIn(ZoneType.Library).size() < 10) {
@@ -50,7 +50,8 @@ final class EchoLine {
             return null;
         }
         SpellAbility flashback = null, free = null, ritual = null;
-        for (final SpellAbility sa : choices) {
+        //not only the choices: Lion's Eye Diamond is a card that the original AI does not play
+        for (final SpellAbility sa : ComputerUtilAbility.getSpellAbilities(ComputerUtilAbility.getAvailableCards(ai.getGame(), ai), ai)) {
             final Card c = sa.getHostCard();
             if (c == null || !sa.isSpell()) {
                 continue;
