@@ -1482,4 +1482,49 @@ public class RivalTest extends AITest {
     public void acererakLoopsWithAlurenAtTwoLife() {
         acererakLoops("Aluren");
     }
+
+    @Test
+    public void sneakAttackTwiceForTheWin() {
+        addCards("Volcanic Island", 2, ai);
+        final Card sneak = addCard("Sneak Attack", ai);
+        hand("Emrakul, the Aeons Torn");
+        hand("Atraxa, Grand Unifier");
+        hand("Ponder");
+        fillLibrary(ai, 20);
+        awake();
+        opponent.setLife(20, null);
+        for (int i = 0; i < 2; i++) {
+            final SpellAbility sa = chosen();
+            AssertJUnit.assertNotNull("activation " + i + " " + (sa == null ? why(sneak) : ""), sa);
+            AssertJUnit.assertEquals("activation " + i + " " + sa, sneak, sa.getHostCard());
+            AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+            game.getStack().resolveStack();
+            game.getAction().checkStateEffects(true);
+        }
+        AssertJUnit.assertEquals(gameStateToString(game), 2, ai.getCreaturesInPlay().size());
+    }
+
+    @Test
+    public void omniscienceLooksForTheWin() {
+        addCard("Omniscience", ai);
+        hand("Force of Will");
+        final Card ponder = hand("Ponder");
+        fillLibrary(ai, 20);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(why(ponder), sa);
+        AssertJUnit.assertEquals(ponder, sa.getHostCard());
+    }
+
+    @Test
+    public void omniscienceCastsEmrakul() {
+        addCard("Omniscience", ai);
+        final Card emrakul = hand("Emrakul, the Aeons Torn");
+        hand("Ponder");
+        fillLibrary(ai, 20);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(why(emrakul), sa);
+        AssertJUnit.assertEquals(emrakul, sa.getHostCard());
+    }
 }
