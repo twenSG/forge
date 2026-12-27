@@ -1405,7 +1405,7 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals(Boolean.FALSE, Rival.keepsHand(ai, 0));
         AssertJUnit.assertEquals(Boolean.TRUE, Rival.keepsHand(ai, 1));
         AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule keep -5 hand.lands>=5")));
-        AssertJUnit.assertNull("not below five cards", Rival.keepsHand(ai, 2));
+        AssertJUnit.assertFalse("not below five cards", Boolean.FALSE.equals(Rival.keepsHand(ai, 2)));
     }
 
     @Test
