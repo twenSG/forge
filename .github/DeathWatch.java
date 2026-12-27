@@ -15,6 +15,8 @@ public final class DeathWatch {
     private final Game game;
     private final Map<Player, Map<String, Integer>> lost = new HashMap<>();
     private final Map<Player, String> last = new HashMap<>();
+    /** Library to graveyard or exile, and poison: by what. */
+    private final Map<Player, Map<String, Integer>> milled = new HashMap<>(), poison = new HashMap<>();
     private Player open;
     private String openKey;
     private int openAmount;
@@ -35,6 +37,22 @@ public final class DeathWatch {
         if (open != null) { add(open, openKey, openAmount); open = null; }
     }
 
+    private void count(final Map<Player, Map<String, Integer>> in, final Player p) {
+        if (p == null) { return; }
+        final SpellAbility sa = game.getStack().isResolving() ? game.getStack().peekAbility() : null;
+        final String key = sa == null || sa.getHostCard() == null ? "combat or cost" : (p.equals(sa.getActivatingPlayer()) ? "own:" : "") + sa.getHostCard().getName();
+        in.computeIfAbsent(p, k -> new TreeMap<>()).merge(key, 1, Integer::sum);
+    }
+
+    private static String most(final Map<String, Integer> by) {
+        String best = "?";
+        int n = 0;
+        for (final Map.Entry<String, Integer> e : by == null ? Collections.<String, Integer>emptyMap().entrySet() : by.entrySet()) {
+            if (e.getValue() > n) { n = e.getValue(); best = e.getKey(); }
+        }
+        return best;
+    }
+
     @Subscribe
     public void receive(final GameEvent event) {
         try {
@@ -49,6 +67,12 @@ public final class DeathWatch {
                 if (sa != null && sa.getHostCard() != null) {
                     openKey = (open.equals(sa.getActivatingPlayer()) ? "own:" : "") + sa.getHostCard().getName();
                 }
+            } else if (event instanceof GameEventCardChangeZone) {
+                final GameEventCardChangeZone e = (GameEventCardChangeZone) event;
+                if (e.from() == null || e.to() == null || e.from().zoneType() != ZoneType.Library || e.to().zoneType() != ZoneType.Graveyard && e.to().zoneType() != ZoneType.Exile) { return; }
+                count(milled, find(e.from().player().getId()));
+            } else if (event instanceof GameEventPlayerPoisoned) {
+                count(poison, find(((GameEventPlayerPoisoned) event).receiver().getId()));
             } else if (event instanceof GameEventPlayerDamaged) {
                 final GameEventPlayerDamaged e = (GameEventPlayerDamaged) event;
                 final CardView source = e.source();
@@ -70,8 +94,9 @@ public final class DeathWatch {
         if (game.getOutcome() == null || game.getOutcome().isDraw()) { return "none"; }
         for (final Player p : game.getRegisteredPlayers()) {
             if (game.getOutcome().isWinner(p.getRegisteredPlayer())) { continue; }
-            final Player w = p.getSingleOpponent() != null ? p.getSingleOpponent() : null;
             String reason = p.getOutcome() == null ? "?" : p.getOutcome().lossState + (p.getOutcome().loseConditionSpell == null ? "" : ":" + p.getOutcome().loseConditionSpell);
+            if (reason.startsWith("Milled")) { reason += ":" + most(milled.get(p)); }
+            if (reason.startsWith("Poisoned")) { reason += ":" + most(poison.get(p)); }
             for (final Player o : game.getRegisteredPlayers()) {
                 if (o != p && o.getOutcome() != null && o.getOutcome().altWinSourceName != null) { reason += ":" + o.getOutcome().altWinSourceName; }
             }
