@@ -1459,11 +1459,16 @@ public class RivalTest extends AITest {
         int casts = 0;
         while (!game.isGameOver() && casts < 40) {
             final SpellAbility sa = Rival.first(ai, new java.util.ArrayList<>(), x -> true);
-            AssertJUnit.assertNotNull("cast " + casts + " life " + opponent.getLife(), sa);
+            AssertJUnit.assertNotNull("cast " + casts + " life " + opponent.getLife() + (casts > 40 ? "" : gameStateToString(game).replaceAll("(  (Runeclaw Bear|Island).*\n)+", "")), sa);
             AssertJUnit.assertEquals("Acererak the Archlich", sa.getHostCard().getName());
             AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
             casts++;
-            playUntilStackClear(game);
+            do {
+                game.getStack().resolveStack();
+                game.getAction().checkStateEffects(true);
+                game.getTriggerHandler().runWaitingTriggers();
+                game.getStack().addAllTriggeredAbilitiesToStack();
+            } while (!game.isGameOver() && !game.getStack().isEmpty());
         }
         AssertJUnit.assertTrue("life " + opponent.getLife() + " after " + casts, opponent.getLife() <= 0 || game.isGameOver());
     }
