@@ -164,6 +164,37 @@ public final class DeckReader {
         return seen;
     }
 
+    /** The deck to play around: the recognized one, or while that is not sure a random one of the same format. */
+    static Archetype imagine(final Player opponent, final Player ai, final java.util.Random random) {
+        final Reading reading = read(opponent);
+        if (reading.archetype != null && reading.confidence >= 50) {
+            return reading.archetype;
+        }
+        final Reading own = own(ai);
+        final String format = own.archetype == null ? null : own.archetype.format;
+        final List<Archetype> all;
+        synchronized (DeckReader.class) {
+            all = archetypes();
+        }
+        int sum = 0;
+        for (final Archetype a : all) {
+            sum += format == null || a.format.equals(format) ? a.decks : 0;
+        }
+        if (sum <= 0) {
+            return null;
+        }
+        int at = random.nextInt(sum);
+        for (final Archetype a : all) {
+            if (format == null || a.format.equals(format)) {
+                at -= a.decks;
+                if (at < 0) {
+                    return a;
+                }
+            }
+        }
+        return null;
+    }
+
     //---- a match: what the opponent showed in the games before counts too, and is forgotten with the match
 
     private static final class Memory {

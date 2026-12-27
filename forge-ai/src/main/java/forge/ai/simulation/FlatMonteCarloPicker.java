@@ -1895,6 +1895,7 @@ public final class FlatMonteCarloPicker {
             final Player simAi = sim.getSimulatedAiPlayer();
             simGame.AI_TIMEOUT = Math.min(simGame.AI_TIMEOUT, ROLLOUT_AI_TIMEOUT_SECONDS);
             HiddenInfoShuffler.shuffle(simGame, sim.getGameCopier(), player, new Random(seed ^ HIDDEN_INFO_SALT));
+            forge.ai.rival.Rival.playsFair(simGame, sim.getGameCopier(), player, new Random(seed));
 
             final Long value;
             switch (mode) {

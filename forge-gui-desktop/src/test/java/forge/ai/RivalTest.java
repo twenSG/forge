@@ -1302,4 +1302,31 @@ public class RivalTest extends AITest {
         sa = chosen();
         AssertJUnit.assertTrue("" + sa, sa == null || sa.getApi() != forge.game.ability.ApiType.Clone);
     }
+
+    private Game imagined(final long seed) {
+        final forge.ai.simulation.GameCopier copier = new forge.ai.simulation.GameCopier(game);
+        final Game copy = copier.makeCopy();
+        Rival.playsFair(copy, copier, ai, new Random(seed));
+        return copy;
+    }
+
+    @Test
+    public void theLookAheadDoesNotKnowTheHandOrTheDeck() {
+        if (forge.deck.MetaDeckPack.getArchetypeCards().isEmpty()) {
+            throw new org.testng.SkipException("needs meta-decks.zip");
+        }
+        for (int i = 0; i < 3; i++) {
+            addCardToZone("Storm Crow", opponent, ZoneType.Hand); //no tournament deck has it
+        }
+        hand("Ponder");
+        final long start = System.nanoTime();
+        for (int i = 0; i < 100; i++) {
+            final Player copy = imagined(i).getPlayers().get(0);
+            AssertJUnit.assertEquals(3, copy.getCardsIn(ZoneType.Hand).size());
+            AssertJUnit.assertFalse(copy.getCardsIn(ZoneType.Hand).anyMatch(c -> c.getName().equals("Storm Crow")));
+            AssertJUnit.assertEquals(20, copy.getCardsIn(ZoneType.Library).size());
+        }
+        System.out.println("TIME 100 copies with other cards: " + (System.nanoTime() - start) / 1000000 + " ms");
+        AssertJUnit.assertEquals("Ponder", imagined(1).getPlayers().get(1).getCardsIn(ZoneType.Hand).getFirst().getName());
+    }
 }

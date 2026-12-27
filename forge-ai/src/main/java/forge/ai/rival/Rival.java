@@ -10,6 +10,7 @@ import forge.ai.ComputerUtilMana;
 import forge.ai.LobbyPlayerAi;
 import forge.ai.simulation.AntiCombo;
 import forge.ai.simulation.DeckPlan;
+import forge.game.Game;
 import forge.game.ability.ApiType;
 import forge.game.card.Card;
 import forge.game.card.CardCollection;
@@ -44,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZD");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDf");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -499,6 +500,16 @@ public final class Rival {
     /** The creature type to name, or null for the original choice. */
     public static String type(final Player ai, final SpellAbility sa) {
         return hasPiles(ai) ? guard(() -> Piles.type(sa), null) : null;
+    }
+
+    /** In a copied game: hides which cards the deck of the opponent has, not only where they are. */
+    public static void playsFair(final Game copy, final forge.ai.simulation.GameCopier copier, final Player ai, final java.util.Random random) {
+        if (has("f") && plays(ai)) {
+            guard(() -> {
+                Unknown.replace(copy, copier, ai, random);
+                return true;
+            }, false);
+        }
     }
 
     /** Whether to pay for an effect of the own spell that the original AI would leave out: Wrath of the Skies. */
