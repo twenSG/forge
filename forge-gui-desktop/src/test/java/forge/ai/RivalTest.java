@@ -892,4 +892,41 @@ public class RivalTest extends AITest {
         game.getAction().moveToLibrary(addCardToZone("Legion Extruder", ai, ZoneType.Hand), 5, null);
         aiWinsInTurns(0);
     }
+
+    @Test
+    public void welderCamStopsWithoutAWayToWin() {
+        welderCam();
+        addCardToZone("Lotus Petal", ai, ZoneType.Graveyard);
+        addCardToZone("Sol Ring", ai, ZoneType.Graveyard);
+        opponent.setLife(500, null);
+        endsTheTurn(150);
+    }
+
+    @Test
+    public void grimMonolithDoesNotTapAndUntapForNothing() {
+        final Card monolith = addCard("Grim Monolith", ai), power = addCard("Power Artifact", ai);
+        power.attachToEntity(monolith, null);
+        addCards("Wastes", 3, ai);
+        awake();
+        final SpellAbility untap = monolith.getSpellAbilities().stream().filter(sa -> !sa.isManaAbility()).findFirst().get();
+        untap.setActivatingPlayer(ai);
+        int uses = 0;
+        while (uses < 30 && !Rival.waits(ai, untap)) {
+            monolith.addAbilityActivated(untap);
+            uses++;
+        }
+        AssertJUnit.assertTrue("" + uses, uses < 10);
+        endsTheTurn(150);
+    }
+
+    private void endsTheTurn(final int mostSteps) {
+        awake();
+        final int turn = game.getPhaseHandler().getTurn();
+        int steps = 0;
+        while (steps < 1000 && !game.isGameOver() && game.getPhaseHandler().getTurn() == turn) {
+            game.getPhaseHandler().mainLoopStep();
+            steps++;
+        }
+        AssertJUnit.assertTrue(steps + " steps", steps < mostSteps);
+    }
 }

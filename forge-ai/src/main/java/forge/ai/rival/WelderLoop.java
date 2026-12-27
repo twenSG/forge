@@ -212,6 +212,10 @@ final class WelderLoop {
             out = partnerOnTable;
             back = camInYard;
         } else if (camInYard != null && partnerInYard != null) {
+            final SpellAbility again = castAgain(ai, camInYard, choices, canCast);
+            if (again != null) {
+                return again;
+            }
             out = spare(ai); //any other artifact brings the Cam back
             back = camInYard;
         } else if (camOnTable != null && partnerOnTable != null) {
@@ -301,6 +305,27 @@ final class WelderLoop {
         return deadCam != null && !emry.isTapped() && (blue > 0 || led != null) ? recast(ai, emry, deadCam, choices, canCast) : null;
     }
 
+    /** Emry brings the Cam back for blue mana that is there already. */
+    private static SpellAbility castAgain(final Player ai, final Card dead, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        if (ai.getManaPool().getAmountOfColor(MagicColor.BLUE) == 0) {
+            return null;
+        }
+        for (final SpellAbility sa : choices) {
+            if (sa.isSpell() && dead.equals(sa.getHostCard())) {
+                sa.setActivatingPlayer(ai);
+                if (sa.canPlay() && canCast.test(sa)) {
+                    return sa;
+                }
+            }
+        }
+        for (final Card c : ai.getCreaturesInPlay()) {
+            if (c.isUntapped() && !c.isSick() && recasts(c) && count(ai)) {
+                return recast(ai, c, dead, choices, canCast);
+            }
+        }
+        return null;
+    }
+
     private static SpellAbility crack(final Player ai, final Card led, final String color) {
         for (final SpellAbility sa : led.getManaAbilities()) {
             sa.setActivatingPlayer(ai);
@@ -343,18 +368,34 @@ final class WelderLoop {
         return kappa.getNetCombatDamage() < life + (kappa.isSick() ? 10 : 0) && kappa.isUntapped();
     }
 
+    /** Counts a step. False if the loop goes on too long, or too long without a result: then it is over for this turn. */
     private static boolean count(final Player ai) {
         final int turn = ai.getGame().getPhaseHandler().getTurn();
-        final int[] now = STEPS.computeIfAbsent(ai, p -> new int[] {turn, 0});
+        final int[] now = STEPS.computeIfAbsent(ai, p -> new int[] {turn, 0, 0, 0});
         if (now[0] != turn) {
             now[0] = turn;
             now[1] = 0;
+            now[2] = 0;
+        }
+        final int table = Progress.table(ai, 80).hashCode();
+        now[2] = now[3] == table ? now[2] + 1 : 0;
+        now[3] = table;
+        if (LAST.size() > 200) {
+            LAST.clear();
+        }
+        //the same table again and again, also with other ones in between
+        final int seen = LAST.merge(turn + " " + ai.getId() + " " + table, 1, Integer::sum);
+        if (now[2] >= SAME_TABLE || seen >= 3 * SAME_TABLE) {
+            now[1] = MOST_STEPS + 1;
         }
         return ++now[1] <= MOST_STEPS;
     }
 
+    private static final int SAME_TABLE = 6;
+    private static final Map<String, Integer> LAST = new java.util.concurrent.ConcurrentHashMap<>();
+
     private static Card spare(final Player ai) {
-        return cheapest(CardLists.filter(in(ai, ZoneType.Battlefield), c -> c.isArtifact() && !c.getName().equals(CAM) && !c.getName().equals(OPAL) && !c.isCreature()
+        return cheapest(CardLists.filter(in(ai, ZoneType.Battlefield), c -> c.isArtifact() && !c.getName().equals(CAM) && !c.getName().equals(OPAL) && !c.getName().equals(CAULDRON) && !c.isCreature()
                 || c.isArtifact() && c.isToken()));
     }
 

@@ -46,7 +46,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqW");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWn");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -526,6 +526,7 @@ public final class Rival {
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
         return waitsForCombat(ai, sa)
+                || PARTS.contains("n") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Progress.isMissing(ai, sa), false)
                 || !ai.getGame().isSimulationCopy() && hasWelderCam(ai) && guard(() -> WelderLoop.waits(ai, sa), false)
                 || !ai.getGame().isSimulationCopy() && hasPiles(ai) && guard(() -> Piles.waits(ai, sa), false)
                 || PARTS.contains("x") && plays(ai) && guard(() -> ShutGraveyard.waits(ai, sa), false)
