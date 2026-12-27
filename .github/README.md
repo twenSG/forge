@@ -59,7 +59,7 @@ Test of 27 December 2026: 10,892 games with 1,265 real decks that went 5-0 in MT
 
 ## How strong is it?
 
-Measured in AI games against *Hardest*, the hardest AI profile of Forge. Each deck meets random Legacy tournament decks, so 50% is not the target for each deck: only the change counts.
+Measured in AI games against *Hardest*, the hardest AI profile of Forge. Each deck meets random Legacy tournament decks, so 50% is not the target for each deck: only the change counts. These tests are older and have other opponents than the list above, so the numbers are different.
 
 | Legacy deck | Before | Now | Games |
 |---|---|---|---|
