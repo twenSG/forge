@@ -908,7 +908,7 @@ public class RivalTest extends AITest {
         power.attachToEntity(monolith, null);
         addCards("Wastes", 3, ai);
         awake();
-        final SpellAbility untap = monolith.getSpellAbilities().stream().filter(sa -> !sa.isManaAbility()).findFirst().get();
+        final SpellAbility untap = monolith.getSpellAbilities().stream().filter(sa -> sa.isActivatedAbility() && !sa.isManaAbility()).findFirst().get();
         untap.setActivatingPlayer(ai);
         int uses = 0;
         while (uses < 30 && !Rival.waits(ai, untap)) {
