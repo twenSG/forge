@@ -1,5 +1,5 @@
-minutes=26
-seed=1810
-jobs=[0,1,2,3,4,5,6,7,8,9]
-opts=-Dfive=true,-Donly=The_EPIC_Storm,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARML -Dfive=true,-Donly=The_EPIC_Storm,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJL,-Dshow=2
+minutes=30
+seed=1820
+jobs=[0,1,2,3,4,5,6,7,8,9,10,11]
+opts=-Dfive=true,-Donly=Mystic_Forge_Combo,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEAMJL -Dfive=true,-Donly=Mystic_Forge_Combo,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJL -Dfive=true,-Donly=Aluren+Sneak_and_Show,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfERMJL -Dfive=true,-Donly=Aluren+Sneak_and_Show,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJL
 play=Rival Rival on Legacy
