@@ -959,7 +959,7 @@ public class RivalTest extends AITest {
         awake();
         game.getPhaseHandler().devModeSet(PhaseType.MAIN1, opponent);
         for (final SpellAbility sa : c.getSpellAbilities()) {
-            if (!sa.isManaAbility()) {
+            if (sa.isActivatedAbility() && !sa.isManaAbility()) {
                 sa.setActivatingPlayer(opponent);
                 if (target != null) { sa.getTargets().add(target); }
                 game.getStack().add(sa);
