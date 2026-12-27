@@ -962,7 +962,7 @@ public class RivalTest extends AITest {
             if (!sa.isManaAbility()) {
                 sa.setActivatingPlayer(opponent);
                 if (target != null) { sa.getTargets().add(target); }
-                game.getAction().sacrifice(new forge.game.card.CardCollection(c), sa, false, null);
+                game.getAction().sacrifice(new forge.game.card.CardCollection(c), sa, false, forge.game.ability.AbilityKey.newMap());
                 game.getStack().add(sa);
                 break;
             }
