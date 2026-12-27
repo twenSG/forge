@@ -45,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfE");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEA");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -451,6 +451,10 @@ public final class Rival {
         if (used != null) {
             return used;
         }
+        final SpellAbility engine = has("A") ? guard(() -> FreeEngine.next(ai, choices, canCast), null) : null;
+        if (engine != null) {
+            return engine;
+        }
         if (hasPiles(ai)) {
             final SpellAbility step = guard(() -> Piles.next(ai, choices, canCast), null);
             if (step != null) {
@@ -573,6 +577,9 @@ public final class Rival {
             fromTheBrain = true;
             return wanted;
         }
+        if (has("A") && destination == ZoneType.Battlefield && origin.contains(ZoneType.Hand)) {
+            return guard(() -> FreeEngine.choose(ai, options), null);
+        }
         if (destination == ZoneType.Hand && origin.contains(ZoneType.Sideboard) && hasKarn(ai)) {
             return guard(() -> KarnWish.choose(ai, options), null);
         }
@@ -660,7 +667,8 @@ public final class Rival {
 
     private static Card searches(final Player ai, final ZoneType destination, final List<ZoneType> origin, final CardCollectionView options) {
         final String kind = "search." + destination.name().toLowerCase(java.util.Locale.ROOT);
-        if (!Brain.hasRules(kind) || !origin.contains(ZoneType.Library) && !origin.contains(ZoneType.Sideboard)) {
+        if (!Brain.hasRules(kind) || !origin.contains(ZoneType.Library) && !origin.contains(ZoneType.Sideboard)
+                && !(destination == ZoneType.Battlefield && origin.contains(ZoneType.Hand))) {
             return null;
         }
         Card best = null;

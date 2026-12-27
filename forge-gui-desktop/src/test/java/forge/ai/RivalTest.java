@@ -1407,4 +1407,32 @@ public class RivalTest extends AITest {
         AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule keep -5 hand.lands>=5")));
         AssertJUnit.assertNull("not below five cards", Rival.keepsHand(ai, 2));
     }
+
+    @Test
+    public void showAndTellPutsInAluren() {
+        addCards("Tropical Island", 3, ai);
+        hand("Atraxa, Grand Unifier");
+        final Card aluren = hand("Aluren");
+        final Card show = hand("Show and Tell");
+        final List<ZoneType> origin = java.util.Arrays.asList(ZoneType.Hand);
+        AssertJUnit.assertNull(Rival.putBack(ai, ZoneType.Battlefield, origin, ai.getCardsIn(ZoneType.Hand)));
+        hand("Acererak the Archlich");
+        AssertJUnit.assertEquals(aluren, Rival.putBack(ai, ZoneType.Battlefield, origin, ai.getCardsIn(ZoneType.Hand)));
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(show, sa.getHostCard());
+    }
+
+    @Test
+    public void alurenIsCastWithFourLands() {
+        addCards("Tropical Island", 4, ai);
+        hand("Show and Tell");
+        final Card aluren = hand("Aluren");
+        hand("Acererak the Archlich");
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(aluren, sa.getHostCard());
+    }
 }
