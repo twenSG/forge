@@ -90,8 +90,7 @@ final class Mulligan {
             return false;
         }
         final DeckReader.Reading reading = DeckReader.read(opponent);
-        final String deck = reading.archetype == null ? "" : reading.archetype.name;
-        return (deck.contains("Hogaak") || deck.contains("Dredge") || deck.contains("Reanimator") || deck.contains("Oops"))
+        return reading.archetype != null && reading.archetype.cards.entrySet().stream().anyMatch(e -> e.getValue()[0] >= 50 && Sideboard.GRAVE_SIGNS.contains(e.getKey()))
                 && hand.anyMatch(c -> HATE.contains(c.getName()));
     }
 

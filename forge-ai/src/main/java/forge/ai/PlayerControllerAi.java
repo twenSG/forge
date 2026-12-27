@@ -139,6 +139,8 @@ public class PlayerControllerAi extends PlayerController {
      * {@link SideboardAdvisor}). Returns the new main deck, or null to leave the deck as it is.
      */
     private List<PaperCard> sideboardAgainstOpponents(final List<PaperCard> main, final List<PaperCard> sideboard) {
+        final List<PaperCard> rivalPlan = forge.ai.rival.Rival.sideboards(player, main, sideboard);
+        if (rivalPlan != null) { return rivalPlan; }
         final Match match = brains.getGame().getMatch();
         final RegisteredPlayer me = player.getRegisteredPlayer();
         final List<List<PaperCard>> opponentMains = new ArrayList<>();

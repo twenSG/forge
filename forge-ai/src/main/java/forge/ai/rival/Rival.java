@@ -45,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJL");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLB");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -440,6 +440,11 @@ public final class Rival {
         }
         final SpellAbility keeps = has("S") ? guard(() -> Unused.keeps(ai, top), null) : null;
         return keeps == null && hasPiles(ai) ? guard(() -> Piles.crack(ai, top), null) : keeps;
+    }
+
+    /** The main deck for the next game of a match, or null for the original plan. */
+    public static List<forge.item.PaperCard> sideboards(final Player ai, final List<forge.item.PaperCard> main, final List<forge.item.PaperCard> sideboard) {
+        return has("B") && plays(ai) ? guard(() -> Sideboard.plan(ai, main, sideboard), null) : null;
     }
 
     /** The One Ring: more cards than the hand can hold are still better cards, while the life and the library allow it. */
