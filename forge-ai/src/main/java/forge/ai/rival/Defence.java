@@ -59,7 +59,7 @@ final class Defence {
     }
 
     private static SpellAbility removal(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
-        final boolean pressed = ATTACKS_LEFT * damage(ai) >= ai.getLife();
+        final boolean pressed = Brain.number("removal.attacks", ATTACKS_LEFT) * damage(ai) >= ai.getLife();
         for (final SpellAbility sa : choices) {
             if (!isRemoval(sa)) {
                 continue;
@@ -67,7 +67,7 @@ final class Defence {
             sa.setActivatingPlayer(ai);
             sa.resetTargets();
             final CardCollection targets = CardLists.filter(ai.getOpponents().getCreaturesInPlay(), c -> sa.canTarget(c)
-                    && !ComputerUtilCard.isUselessCreature(ai, c) && (pressed && !c.isToken() || Rival.importance(ai, c) >= IMPORTANT));
+                    && !ComputerUtilCard.isUselessCreature(ai, c) && (pressed && !c.isToken() || Rival.importance(ai, c) >= Brain.number("removal.from", IMPORTANT)));
             Card best = null;
             int most = 0;
             for (final Card c : targets) {
@@ -125,7 +125,7 @@ final class Defence {
                     most = gain;
                 }
             }
-            if (best < 0 || most < 100 || !sa.canPlay()) {
+            if (best < 0 || most < Brain.number("sweeper.from", 100) || !sa.canPlay()) {
                 sa.setXManaCostPaid(null);
                 continue;
             }

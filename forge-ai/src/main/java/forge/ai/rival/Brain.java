@@ -6,9 +6,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import forge.ai.ComputerUtilMana;
 import forge.game.card.Card;
 import forge.game.phase.PhaseType;
 import forge.game.player.Player;
+import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
 
 import org.tinylog.Logger;
@@ -22,9 +24,11 @@ import org.tinylog.Logger;
  * parts ctdpg...
  * rule target +60 card=Ocelot Pride; theirdeck~Energy        added to the value of a target
  * rule play +5 card=Exploration; mydeck~Lands; turn<=4       cast first (or, below zero, not now)
+ * rule use +5 card=Expedition Map; ability~Search           use an ability in the own main phase, once each turn
+ * rule search.hand +9 card=Echo of Eons; mana<=2             what to look for (also search.battlefield, .graveyard, .exile)
  * end
  * </pre>
- * The kinds of rules are value, counter, target, discard and play. All conditions of a rule must be true. An unknown
+ * The kinds of rules are value, counter, target, discard, play, use and search. All conditions of a rule must be true. An unknown
  * condition makes the rule false, so an old app only leaves out what it does not know.
  */
 public final class Brain {
@@ -180,11 +184,15 @@ public final class Brain {
 
     /** The sum of the rules of this kind that are true for the card. */
     static int bonus(final String kind, final Player ai, final Card c) {
+        return bonus(kind, ai, c, null);
+    }
+
+    static int bonus(final String kind, final Player ai, final Card c, final SpellAbility sa) {
         int sum = 0;
         for (final Rule rule : content.rules.getOrDefault(kind, Collections.<Rule>emptyList())) {
             boolean all = true;
             for (final Condition condition : rule.conditions) {
-                if (!isTrue(condition, ai, c)) {
+                if (!isTrue(condition, ai, c, sa)) {
                     all = false;
                     break;
                 }
@@ -194,7 +202,7 @@ public final class Brain {
         return Math.max(-MOST_BONUS, Math.min(MOST_BONUS, sum));
     }
 
-    private static boolean isTrue(final Condition condition, final Player ai, final Card c) {
+    private static boolean isTrue(final Condition condition, final Player ai, final Card c, final SpellAbility sa) {
         final Player opponent = ai.getSingleOpponent();
         if (opponent == null) {
             return false;
@@ -218,6 +226,12 @@ public final class Brain {
             case "attack": return condition.compares(attack(opponent));
             case "turn": return condition.compares((ai.getGame().getPhaseHandler().getTurn() + 1) / 2);
             case "phase": return condition.sign.equals("=") && ai.getGame().getPhaseHandler().is(PhaseType.smartValueOf(condition.value));
+            case "ability": return sa != null && condition.names(sa.getDescription());
+            case "mana": return condition.compares(ComputerUtilMana.getAvailableManaEstimate(ai, true));
+            case "storm": return condition.compares(ai.getGame().getStack().getSpellsCastThisTurn().size());
+            case "library": return condition.compares(ai.getCardsIn(ZoneType.Library).size());
+            case "iburied": return ai.getCardsIn(ZoneType.Graveyard).anyMatch(h -> h.getName().equals(condition.value));
+            case "myturn": return condition.compares(ai.getGame().getPhaseHandler().isPlayerTurn(ai) ? 1 : 0);
             case "ihave": return ai.isCardInPlay(condition.value);
             case "theyhave": return opponent.isCardInPlay(condition.value);
             case "ihold": return ai.getCardsIn(ZoneType.Hand).anyMatch(h -> h.getName().equals(condition.value));

@@ -447,6 +447,10 @@ public final class Rival {
         if (planned != null) {
             return planned;
         }
+        final SpellAbility used = Brain.hasRules("use") ? guard(() -> used(ai, choices, canCast), null) : null;
+        if (used != null) {
+            return used;
+        }
         if (hasPiles(ai)) {
             final SpellAbility step = guard(() -> Piles.next(ai, choices, canCast), null);
             if (step != null) {
@@ -500,7 +504,7 @@ public final class Rival {
 
     /** Whether what it searches for and puts back follows the plan of the deck, and not the combos of the original AI. */
     public static boolean knowsItsDeck(final Player ai) {
-        return hasPiles(ai) || hasWelderCam(ai) || hasKarn(ai);
+        return fromTheBrain || hasPiles(ai) || hasWelderCam(ai) || hasKarn(ai);
     }
 
     /** The creature type to name, or null for the original choice. */
@@ -560,8 +564,14 @@ public final class Rival {
 
     /** The card that goes from the hand to the library, or what Doomsday keeps. Null for the original choice. */
     public static Card putBack(final Player ai, final ZoneType destination, final List<ZoneType> origin, final CardCollectionView options) {
+        fromTheBrain = false;
         if (options.isEmpty() || !plays(ai)) {
             return null;
+        }
+        final Card wanted = guard(() -> searches(ai, destination, origin, options), null);
+        if (wanted != null) {
+            fromTheBrain = true;
+            return wanted;
         }
         if (destination == ZoneType.Hand && origin.contains(ZoneType.Sideboard) && hasKarn(ai)) {
             return guard(() -> KarnWish.choose(ai, options), null);
@@ -633,19 +643,78 @@ public final class Rival {
         SpellAbility best = null;
         int most = 0;
         for (final SpellAbility sa : choices) {
-            if (!sa.isSpell() || sa.getHostCard() == null || !sa.getHostCard().isInZone(ZoneType.Hand) || sa.usesTargeting()) {
+            if (!sa.isSpell() || sa.getHostCard() == null || !sa.getHostCard().isInZone(ZoneType.Hand)) {
                 continue;
             }
             final int bonus = Brain.bonus("play", ai, sa.getHostCard());
-            if (bonus > most) {
-                sa.setActivatingPlayer(ai);
-                if (sa.canPlay() && canCast.test(sa)) {
-                    best = sa;
-                    most = bonus;
-                }
+            if (bonus > most && isPossible(ai, sa, canCast)) {
+                best = sa;
+                most = bonus;
             }
         }
         return best;
+    }
+
+    /** Whether the last card of {@link #putBack} came from the rules of the brain file. */
+    private static volatile boolean fromTheBrain;
+
+    private static Card searches(final Player ai, final ZoneType destination, final List<ZoneType> origin, final CardCollectionView options) {
+        final String kind = "search." + destination.name().toLowerCase(java.util.Locale.ROOT);
+        if (!Brain.hasRules(kind) || !origin.contains(ZoneType.Library) && !origin.contains(ZoneType.Sideboard)) {
+            return null;
+        }
+        Card best = null;
+        int most = 0;
+        for (final Card c : options) {
+            final int bonus = Brain.bonus(kind, ai, c);
+            if (bonus > most) {
+                best = c;
+                most = bonus;
+            }
+        }
+        return best;
+    }
+
+    /** What the rules used this turn already. */
+    private static final java.util.Map<Player, java.util.Set<String>> USED = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /** The ability that the rules of the brain file want, each one once in a turn, so that nothing goes round in circles. */
+    private static SpellAbility used(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        final PhaseHandler phase = ai.getGame().getPhaseHandler();
+        if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai)) {
+            return null;
+        }
+        final String turn = "turn " + phase.getTurn();
+        java.util.Set<String> used = USED.get(ai);
+        if (used == null || !used.contains(turn)) {
+            used = new java.util.HashSet<>();
+            used.add(turn);
+            USED.put(ai, used);
+        }
+        SpellAbility best = null;
+        int most = 0;
+        for (final SpellAbility sa : choices) {
+            final Card c = sa.getHostCard();
+            if (!sa.isActivatedAbility() || sa.isManaAbility() || c == null || used.contains(c.getId() + " " + sa.getDescription())) {
+                continue;
+            }
+            final int bonus = Brain.bonus("use", ai, c, sa);
+            if (bonus > most && isPossible(ai, sa, canCast)) {
+                best = sa;
+                most = bonus;
+            }
+        }
+        if (best != null) {
+            used.add(best.getHostCard().getId() + " " + best.getDescription());
+        }
+        return best;
+    }
+
+    /** With targets, only if the original AI finds some. */
+    private static boolean isPossible(final Player ai, final SpellAbility sa, final Predicate<SpellAbility> canCast) {
+        sa.setActivatingPlayer(ai);
+        return sa.canPlay() && canCast.test(sa) && (!sa.usesTargeting()
+                || ((forge.ai.PlayerControllerAi) ai.getController()).getAi().canPlaySa(sa) == forge.ai.AiPlayDecision.WillPlay);
     }
 
     private static boolean waitsForTheBrain(final Player ai, final SpellAbility sa) {

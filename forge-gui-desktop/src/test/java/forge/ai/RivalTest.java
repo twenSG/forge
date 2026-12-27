@@ -1361,4 +1361,34 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals(steps.toString(), 7, ai.getCardsIn(ZoneType.Hand).size());
         AssertJUnit.assertTrue(steps + " " + ai.getManaPool().totalMana(), ai.getManaPool().totalMana() >= 3);
     }
+
+    @Test
+    public void aRuleSaysWhatToSearchFor() {
+        addCardToZone("Mox Diamond", ai, ZoneType.Library);
+        addCardToZone("Exploration", ai, ZoneType.Library);
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule search.hand +5 card=Exploration; mylands<=2", "rule search.hand +9 card=Mox Diamond; mylands>=5")));
+        final Card found = Rival.putBack(ai, ZoneType.Hand, java.util.Arrays.asList(ZoneType.Library), ai.getCardsIn(ZoneType.Library));
+        AssertJUnit.assertNotNull(found);
+        AssertJUnit.assertEquals("Exploration", found.getName());
+        AssertJUnit.assertTrue(Rival.knowsItsDeck(ai));
+        AssertJUnit.assertNull(Rival.putBack(ai, ZoneType.Graveyard, java.util.Arrays.asList(ZoneType.Library), ai.getCardsIn(ZoneType.Library)));
+        AssertJUnit.assertFalse(Rival.knowsItsDeck(ai));
+    }
+
+    @Test
+    public void aRuleUsesAnAbilityOnceInATurn() {
+        addCards("Wastes", 8, ai);
+        final Card map = addCard("Walking Ballista", ai);
+        map.setCounters(forge.game.card.CounterEnumType.P1P1, 2);
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule use +5 card=Walking Ballista; ability~Put a +1/+1 counter; mana>=4")));
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(map, sa.getHostCard());
+        final String first = sa.getDescription();
+        for (int i = 0; i < 5; i++) {
+            final SpellAbility again = Rival.first(ai, new java.util.ArrayList<>(map.getSpellAbilities()), x -> true);
+            AssertJUnit.assertTrue("" + again, again == null || !again.getDescription().equals(first));
+        }
+    }
 }
