@@ -1787,7 +1787,7 @@ public final class FlatMonteCarloPicker {
         }
         final int mana = ComputerUtilMana.getAvailableManaEstimate(player, true);
         for (final Card c : hand) {
-            if (isInstantSpeedSpell(c) && c.getCMC() <= mana) {
+            if (isInstantSpeedSpell(c) && c.getCMC() <= mana && !forge.ai.rival.Rival.isFree(player, c)) {
                 return true;
             }
         }
@@ -3538,7 +3538,7 @@ public final class FlatMonteCarloPicker {
         // Worth of each instant-speed card that can be cast, best first...
         final List<int[]> options = new ArrayList<>(); // {value, cmc, per-card cap, ETB-interaction flag}
         for (final Card c : simAi.getCardsIn(ZoneType.Hand)) {
-            if (!isInstantSpeedSpell(c) || c.getCMC() > mana) {
+            if (!isInstantSpeedSpell(c) || c.getCMC() > mana || forge.ai.rival.Rival.isFree(simAi, c)) {
                 continue;
             }
             final int value = heldCardValue(c, simAi, opponent, opponentCards, cfg.categoryHold);

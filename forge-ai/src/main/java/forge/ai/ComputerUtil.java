@@ -217,7 +217,7 @@ public class ComputerUtil {
     public static int counterSpellRestriction(final Player ai, final SpellAbility sa) {
         // Restriction Level is Based off a handful of factors
 
-        int restrict = 0;
+        int restrict = forge.ai.rival.Rival.paymentBonus(ai, sa);
 
         final Card source = sa.getHostCard();
         final TargetRestrictions tgt = sa.getTargetRestrictions();
@@ -883,6 +883,10 @@ public class ComputerUtil {
 
         if (typeList.size() < amount) {
             return new CardCollection();
+        }
+        final CardCollection rival = forge.ai.rival.Rival.returns(ai, typeList, amount);
+        if (rival != null) {
+            return rival;
         }
 
         CardLists.sortByPowerAsc(typeList);

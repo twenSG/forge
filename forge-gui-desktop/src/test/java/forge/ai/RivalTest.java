@@ -687,4 +687,42 @@ public class RivalTest extends AITest {
         play(sa);
         AssertJUnit.assertFalse(game.isGameOver());
     }
+
+    @Test
+    public void dazeNeedsNoOpenMana() {
+        addCards("Underground Sea", 2, ai);
+        hand("Daze");
+        awake();
+        AssertJUnit.assertFalse(forge.ai.simulation.FlatMonteCarloPicker.isHoldPossible(ai));
+        hand("Counterspell");
+        AssertJUnit.assertTrue(forge.ai.simulation.FlatMonteCarloPicker.isHoldPossible(ai));
+    }
+
+    @Test
+    public void dazeReturnsTheTappedIsland() {
+        final Card untapped = addCard("Island", ai), tapped = addCard("Underground Sea", ai);
+        tapped.setTapped(true);
+        final Card daze = hand("Daze");
+        hand("Moonshadow");
+        awake();
+        opponentCasts("Jace, the Mind Sculptor");
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(daze, sa.getHostCard());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        AssertJUnit.assertTrue(gameStateToString(game), tapped.isInZone(ZoneType.Hand) && untapped.isInPlay());
+    }
+
+    @Test
+    public void ponderIsCastWithDazeInTheHand() {
+        addCard("Underground Sea", ai);
+        addCard("Underground Sea", ai);
+        final Card ponder = hand("Ponder");
+        hand("Daze");
+        addCard("Murktide Regent", opponent);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(ponder, sa.getHostCard());
+    }
 }

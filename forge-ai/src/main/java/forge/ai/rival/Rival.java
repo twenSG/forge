@@ -46,7 +46,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxz");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxze");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -322,7 +322,7 @@ public final class Rival {
         int kept = 0; //for the cheapest counterspell
         for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
             final SpellAbility sa = c.getFirstSpellAbility();
-            if (!danger && !end && sa != null && sa.getApi() == ApiType.Counter && c.getCMC() <= mana) {
+            if (!danger && !end && sa != null && sa.getApi() == ApiType.Counter && c.getCMC() <= mana && !isFree(ai, c)) {
                 kept = kept == 0 ? c.getCMC() : Math.min(kept, c.getCMC());
             }
         }
@@ -449,6 +449,21 @@ public final class Rival {
     /** Whether Force of Will or Daze may be used on a spell that costs less than they are usually kept for. */
     public static boolean ignoresMinimum(final Player ai, final SpellAbility target) {
         return PARTS.contains("m") && plays(ai) && guard(() -> Timing.isWorthAFreeCounterspell(ai, target), false);
+    }
+
+    /** Whether no mana has to stay open for the counterspell (Daze). */
+    public static boolean isFree(final Player ai, final Card c) {
+        return PARTS.contains("e") && plays(ai) && guard(() -> FreeSpells.isFree(ai, c), false);
+    }
+
+    /** The lands that go back to the hand as a cost, or null for the original choice. */
+    public static CardCollection returns(final Player ai, final CardCollection options, final int amount) {
+        return PARTS.contains("e") && plays(ai) ? guard(() -> FreeSpells.returns(ai, options, amount), null) : null;
+    }
+
+    /** Of two ways to pay for a counterspell. */
+    public static int paymentBonus(final Player ai, final SpellAbility sa) {
+        return PARTS.contains("e") && plays(ai) ? guard(() -> FreeSpells.preference(ai, sa), 0) : 0;
     }
 
     /** City of Traitors gives its mana before the next land takes it away. The mana ability, or null. */
