@@ -1,0 +1,324 @@
+package forge.ai.rival;
+
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+import java.util.function.Predicate;
+
+import forge.game.ability.ApiType;
+import forge.game.card.Card;
+import forge.game.card.CardCollection;
+import forge.game.card.CardCollectionView;
+import forge.game.card.CardLists;
+import forge.game.phase.PhaseHandler;
+import forge.game.phase.PhaseType;
+import forge.game.player.Player;
+import forge.game.spellability.SpellAbility;
+import forge.game.zone.ZoneType;
+
+/**
+ * Welder Cam: Sewer-veillance Cam untaps Goblin Welder when it enters and when it leaves. So the Welder swaps the Cam for
+ * another artifact and back, again and again: Legion Extruder shoots two damage each time, Phyrexian Dragon Engine and
+ * Chromatic Star draw cards until the Extruder is found, Mox Opal gives the mana to cast it.
+ */
+final class WelderLoop {
+    private static final String WELDER = "Goblin Welder", CAM = "Sewer-veillance Cam", ENGINEER = "Goblin Engineer", OPAL = "Mox Opal", BOARD = "Skateboard";
+    private static final List<String> SHOOTS = List.of("Legion Extruder", "Twinshot Sniper"), DRAWS = List.of("Phyrexian Dragon Engine", "Chromatic Star");
+    private static final int MOST_STEPS = 200, LIBRARY_TO_KEEP = 5;
+
+    /** The turn and the number of steps in it, so that no loop goes on forever. */
+    private static final Map<Player, int[]> STEPS = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+
+    private WelderLoop() {
+    }
+
+    static boolean isDeck(final Player ai) {
+        boolean welder = false, cam = false;
+        for (final Card c : ai.getAllCards()) {
+            welder |= c.getName().equals(WELDER);
+            cam |= c.getName().equals(CAM);
+        }
+        return welder && cam;
+    }
+
+    private static Card named(final CardCollectionView cards, final String name) {
+        for (final Card c : cards) {
+            if (c.getName().equals(name)) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    private static Card oneOf(final CardCollectionView cards, final List<String> names) {
+        for (final String name : names) {
+            final Card c = named(cards, name);
+            if (c != null) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    private static CardCollectionView in(final Player ai, final ZoneType zone) {
+        return ai.getCardsIn(zone);
+    }
+
+    /** The next step in an own main phase, or null. */
+    static SpellAbility next(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        final PhaseHandler phase = ai.getGame().getPhaseHandler();
+        if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai)) {
+            return null;
+        }
+        final Card welder = readyWelder(ai);
+        if (welder != null) {
+            final SpellAbility step = loop(ai, welder, choices, canCast);
+            if (step != null) {
+                return step;
+            }
+        }
+        return deploy(ai, welder, choices, canCast);
+    }
+
+    private static Card readyWelder(final Player ai) {
+        for (final Card c : ai.getCreaturesInPlay()) {
+            if (c.getName().equals(WELDER) && c.isUntapped() && !c.isSick()) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    //---- the loop
+
+    private static SpellAbility loop(final Player ai, final Card welder, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        final CardCollectionView table = in(ai, ZoneType.Battlefield), yard = in(ai, ZoneType.Graveyard);
+        final Card camOnTable = named(table, CAM), camInYard = named(yard, CAM);
+        if (camOnTable == null && camInYard == null) {
+            return null;
+        }
+        final Card shooterInHand = oneOf(in(ai, ZoneType.Hand), SHOOTS);
+        final boolean shoots = oneOf(table, SHOOTS) != null || oneOf(yard, SHOOTS) != null;
+        if (!shoots && shooterInHand != null) {
+            final SpellAbility cast = cast(ai, shooterInHand, choices, canCast);
+            if (cast != null) {
+                return cast; //it shoots once now, and the loop does the rest
+            }
+        }
+        List<String> partners = SHOOTS;
+        if (!shoots) {
+            final boolean mana = shooterInHand != null && (named(table, OPAL) != null || named(yard, OPAL) != null)
+                    && CardLists.count(table, Card::isArtifact) >= 3;
+            if (mana) {
+                final SpellAbility tap = tap(ai, named(table, OPAL));
+                if (tap != null) {
+                    return tap;
+                }
+                partners = List.of(OPAL);
+            } else if (in(ai, ZoneType.Library).size() > LIBRARY_TO_KEEP && oneOf(in(ai, ZoneType.Library), SHOOTS) != null
+                    || shooterInHand != null && named(yard, DRAWS.get(0)) != null) { //the Dragon Engine discards it: then the Welder can take it
+                partners = DRAWS;
+            } else {
+                return null;
+            }
+        }
+        final Card partnerOnTable = oneOf(table, partners), partnerInYard = oneOf(yard, partners);
+        Card out = null, back = null;
+        if (camOnTable != null && partnerInYard != null) {
+            out = camOnTable;
+            back = partnerInYard;
+        } else if (camInYard != null && partnerOnTable != null) {
+            out = partnerOnTable;
+            back = camInYard;
+        } else if (camInYard != null && partnerInYard != null) {
+            out = spare(ai); //any other artifact brings the Cam back
+            back = camInYard;
+        } else if (camOnTable != null && partnerOnTable != null) {
+            out = camOnTable; //through any other artifact card
+            back = cheapest(CardLists.filter(yard, c -> c.isArtifact() && !c.equals(camOnTable)));
+        }
+        return out == null || back == null || !count(ai) ? null : weld(ai, welder, out, back, choices, canCast);
+    }
+
+    private static boolean count(final Player ai) {
+        final int turn = ai.getGame().getPhaseHandler().getTurn();
+        final int[] now = STEPS.computeIfAbsent(ai, p -> new int[] {turn, 0});
+        if (now[0] != turn) {
+            now[0] = turn;
+            now[1] = 0;
+        }
+        return ++now[1] <= MOST_STEPS;
+    }
+
+    private static Card spare(final Player ai) {
+        return cheapest(CardLists.filter(in(ai, ZoneType.Battlefield), c -> c.isArtifact() && !c.getName().equals(CAM) && !c.getName().equals(OPAL) && !c.isCreature()
+                || c.isArtifact() && c.isToken()));
+    }
+
+    private static Card cheapest(final CardCollection cards) {
+        Card best = null;
+        for (final Card c : cards) {
+            if (best == null || c.getCMC() < best.getCMC()) {
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    private static SpellAbility weld(final Player ai, final Card welder, final Card out, final Card back, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        for (final SpellAbility sa : choices) {
+            if (welder.equals(sa.getHostCard()) && isWeld(sa)) {
+                sa.setActivatingPlayer(ai);
+                sa.resetTargets();
+                sa.getSubAbility().resetTargets();
+                if (!sa.canPlay() || !sa.canTarget(out)) {
+                    continue;
+                }
+                sa.getTargets().add(out);
+                if (sa.getSubAbility().canTarget(back)) {
+                    sa.getSubAbility().getTargets().add(back);
+                    if (canCast.test(sa)) {
+                        RivalLog.time("swaps " + out.getName() + " for " + back.getName(), welder);
+                        return sa;
+                    }
+                }
+                sa.resetTargets();
+                sa.getSubAbility().resetTargets();
+            }
+        }
+        return null;
+    }
+
+    private static boolean isWeld(final SpellAbility sa) {
+        return sa.getHostCard() != null && sa.getHostCard().getName().equals(WELDER) && sa.getApi() == ApiType.TargetOnly && sa.getSubAbility() != null && sa.getSubAbility().usesTargeting();
+    }
+
+    private static SpellAbility tap(final Player ai, final Card opal) {
+        if (opal != null && opal.isUntapped()) {
+            for (final SpellAbility sa : opal.getManaAbilities()) {
+                sa.setActivatingPlayer(ai);
+                if (sa.canPlay()) {
+                    return sa;
+                }
+            }
+        }
+        return null;
+    }
+
+    //---- the pieces on the table
+
+    private static SpellAbility deploy(final Player ai, final Card ready, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        final CardCollectionView table = in(ai, ZoneType.Battlefield), hand = in(ai, ZoneType.Hand), yard = in(ai, ZoneType.Graveyard);
+        final Card welder = named(table, WELDER);
+        if (welder == null) {
+            final SpellAbility cast = cast(ai, named(hand, WELDER), choices, canCast);
+            if (cast != null) {
+                return cast;
+            }
+        }
+        if (named(table, CAM) == null && named(yard, CAM) == null && welder != null) {
+            final SpellAbility cast = cast(ai, named(hand, CAM), choices, canCast);
+            if (cast != null) {
+                return cast;
+            }
+        }
+        final boolean cam = named(table, CAM) != null || named(yard, CAM) != null, shooter = oneOf(table, SHOOTS) != null || oneOf(yard, SHOOTS) != null;
+        if (!cam || !shooter) { //it brings what is missing
+            final SpellAbility cast = cast(ai, named(hand, ENGINEER), choices, canCast);
+            if (cast != null) {
+                return cast;
+            }
+        }
+        if (ready == null && welder != null && welder.isUntapped() && cam && shooter) { //haste for the win this turn
+            final Card board = named(table, BOARD);
+            if (board == null) {
+                return cast(ai, named(hand, BOARD), choices, canCast);
+            }
+            for (final SpellAbility sa : choices) {
+                if (board.equals(sa.getHostCard()) && sa.isEquip() && !welder.equals(board.getEquipping())) {
+                    sa.setActivatingPlayer(ai);
+                    sa.resetTargets();
+                    if (sa.canPlay() && sa.canTarget(welder)) {
+                        sa.getTargets().add(welder);
+                        if (canCast.test(sa)) {
+                            return sa;
+                        }
+                        sa.resetTargets();
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static SpellAbility cast(final Player ai, final Card c, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        if (c == null) {
+            return null;
+        }
+        for (final SpellAbility sa : choices) {
+            if (sa.isSpell() && sa.getHostCard() != null && sa.getHostCard().getName().equals(c.getName()) && sa.getHostCard().isInZone(ZoneType.Hand) && !sa.usesTargeting()) {
+                sa.setActivatingPlayer(ai);
+                if (sa.canPlay() && canCast.test(sa)) {
+                    RivalLog.time("for the loop", sa.getHostCard());
+                    return sa;
+                }
+            }
+        }
+        return null;
+    }
+
+    //---- choices
+
+    /** The Cam untaps the Welder; the Extruder shoots the player if the loop goes on. Whether the ability is aimed now. */
+    static boolean aims(final Player ai, final SpellAbility sa) {
+        final Card c = sa.getHostCard();
+        if (c == null || !sa.isTrigger() || !ai.equals(sa.getActivatingPlayer())) {
+            return false;
+        }
+        if (c.getName().equals(CAM) && sa.getApi() == ApiType.TapOrUntap) {
+            for (final Card welder : ai.getCreaturesInPlay()) {
+                if (welder.getName().equals(WELDER) && welder.isTapped() && !welder.isSick()) {
+                    sa.resetTargets();
+                    if (sa.canTarget(welder)) {
+                        sa.getTargets().add(welder);
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+        final int[] now = STEPS.get(ai);
+        final boolean loops = now != null && now[0] == ai.getGame().getPhaseHandler().getTurn() && now[1] > 0 && now[1] <= MOST_STEPS;
+        if (loops && SHOOTS.contains(c.getName()) && sa.getApi() == ApiType.DealDamage) {
+            for (final Player opponent : ai.getOpponents()) {
+                sa.resetTargets();
+                if (sa.canTarget(opponent)) {
+                    sa.getTargets().add(opponent);
+                    return true;
+                }
+            }
+        }
+        return loops && c.getName().equals(DRAWS.get(0)) && sa.getApi() == ApiType.Draw && in(ai, ZoneType.Library).size() > LIBRARY_TO_KEEP;
+    }
+
+    /** What Goblin Engineer puts into the graveyard, or Urza's Saga brings: what the loop still needs. */
+    static Card search(final Player ai, final ZoneType destination, final CardCollectionView options) {
+        final CardCollectionView table = in(ai, ZoneType.Battlefield), yard = in(ai, ZoneType.Graveyard), hand = in(ai, ZoneType.Hand);
+        final boolean cam = named(table, CAM) != null || named(yard, CAM) != null || named(hand, CAM) != null;
+        if (destination == ZoneType.Battlefield) {
+            if (!cam) {
+                return named(options, CAM);
+            }
+            final Card welder = named(table, WELDER);
+            return welder != null && welder.isSick() ? named(options, BOARD) : null;
+        }
+        final boolean shooter = oneOf(table, SHOOTS) != null || oneOf(yard, SHOOTS) != null;
+        final Card c = !cam ? named(options, CAM) : shooter ? null : oneOf(options, SHOOTS);
+        return c != null ? c : cam && !shooter ? oneOf(options, DRAWS) : null;
+    }
+
+    /** The Welder waits for the loop; the original AI does not know what it swaps for. */
+    static boolean waits(final Player ai, final SpellAbility sa) {
+        return isWeld(sa);
+    }
+}

@@ -46,7 +46,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeq");
+    private static final String PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqW");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -401,6 +401,12 @@ public final class Rival {
                 return step;
             }
         }
+        if (hasWelderCam(ai)) {
+            final SpellAbility step = guard(() -> WelderLoop.next(ai, choices, canCast), null);
+            if (step != null) {
+                return step;
+            }
+        }
         final SpellAbility land = PARTS.contains("w") ? guard(() -> Timing.wasteland(ai, choices), null) : null;
         final SpellAbility look = land == null && PARTS.contains("u") ? guard(() -> Bauble.next(ai, choices, canCast), null) : land;
         return look == null && PARTS.contains("v") ? guard(() -> Growth.next(ai, choices, canCast), null) : look;
@@ -417,6 +423,20 @@ public final class Rival {
     /** Whether the AI plays a Doomsday deck, which has its own rules ({@link Piles}). */
     public static boolean hasPiles(final Player ai) {
         return PARTS.contains("z") && plays(ai) && guard(() -> Piles.isDeck(ai), false);
+    }
+
+    private static boolean hasWelderCam(final Player ai) {
+        return PARTS.contains("W") && plays(ai) && guard(() -> WelderLoop.isDeck(ai), false);
+    }
+
+    /** Whether what it searches for and puts back follows the plan of the deck, and not the combos of the original AI. */
+    public static boolean knowsItsDeck(final Player ai) {
+        return hasPiles(ai) || hasWelderCam(ai);
+    }
+
+    /** Aims a triggered ability of the own deck. False for the original choice. */
+    public static boolean aims(final Player ai, final SpellAbility sa) {
+        return sa.isTrigger() && hasWelderCam(ai) && guard(() -> WelderLoop.aims(ai, sa), false);
     }
 
     /** The order for the top of the library, bottom first, or null for the original one. */
@@ -442,7 +462,13 @@ public final class Rival {
 
     /** The card that goes from the hand to the library, or what Doomsday keeps. Null for the original choice. */
     public static Card putBack(final Player ai, final ZoneType destination, final List<ZoneType> origin, final CardCollectionView options) {
-        if (destination != ZoneType.Library || !plays(ai) || options.isEmpty()) {
+        if (options.isEmpty() || !plays(ai)) {
+            return null;
+        }
+        if ((destination == ZoneType.Graveyard || destination == ZoneType.Battlefield) && origin.contains(ZoneType.Library) && hasWelderCam(ai)) {
+            return guard(() -> WelderLoop.search(ai, destination, options), null);
+        }
+        if (destination != ZoneType.Library) {
             return null;
         }
         final boolean fromHand = origin.size() == 1 && origin.contains(ZoneType.Hand), doomsday = origin.contains(ZoneType.Library) && origin.contains(ZoneType.Graveyard);
@@ -500,6 +526,7 @@ public final class Rival {
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
         return waitsForCombat(ai, sa)
+                || !ai.getGame().isSimulationCopy() && hasWelderCam(ai) && guard(() -> WelderLoop.waits(ai, sa), false)
                 || !ai.getGame().isSimulationCopy() && hasPiles(ai) && guard(() -> Piles.waits(ai, sa), false)
                 || PARTS.contains("x") && plays(ai) && guard(() -> ShutGraveyard.waits(ai, sa), false)
                 || PARTS.contains("u") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Bauble.waits(ai, sa), false)

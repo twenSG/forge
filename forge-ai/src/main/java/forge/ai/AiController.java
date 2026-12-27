@@ -3000,7 +3000,7 @@ public class AiController {
      * (and, for Strix Serenade, a Bird to the opponent). The same test as {@link forge.ai.ability.CounterAi}.
      */
     private static boolean wastedCounter(final SpellAbility sa, final SpellAbility top) {
-        if (forge.ai.rival.Rival.wastesCounter(player, sa, top)) {
+        if (sa != null && forge.ai.rival.Rival.wastesCounter(sa.getActivatingPlayer(), sa, top)) {
             return true;
         }
         return sa != null && top != null && sa.getApi() == ApiType.Counter && top.isSpell() && !top.isCounterableBy(sa);
@@ -3766,6 +3766,8 @@ public class AiController {
     public boolean doTrigger(SpellAbility sa, boolean mandatory) {
         if (sa instanceof WrappedAbility)
             return doTrigger(((WrappedAbility) sa).getWrappedAbility(), mandatory);
+        if (forge.ai.rival.Rival.aims(player, sa))
+            return true;
         if (sa.getApi() != null)
             return SpellApiToAi.Converter.get(sa).doTrigger(player, sa, mandatory);
         if (sa.getPayCosts().isFree() && !sa.usesTargeting()) {
@@ -4257,7 +4259,7 @@ public class AiController {
                 return rampPick;
             }
             final Card rivalPick = forge.ai.rival.Rival.putBack(player, destination, origin, fetchList);
-            if (rivalPick != null && (deckPlan(player).combos.isEmpty() || forge.ai.rival.Rival.hasPiles(player))) {
+            if (rivalPick != null && (deckPlan(player).combos.isEmpty() || forge.ai.rival.Rival.knowsItsDeck(player))) {
                 return rivalPick;
             }
             final Card forCombo = deckPlan(player).combos.choose(player, destination, origin, fetchList);

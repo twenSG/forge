@@ -776,4 +776,56 @@ public class RivalTest extends AITest {
         AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
         AssertJUnit.assertTrue(gameStateToString(game), daze.isInZone(ZoneType.Exile));
     }
+
+    /** Goblin Welder and a Cam in play; the other cards of the loop where the test wants them. */
+    private void welderCam() {
+        addCard("Goblin Welder", ai);
+        addCard("Sewer-veillance Cam", ai);
+        addCards("Mountain", 2, ai);
+        opponent.setLife(20, null);
+        addCard("Runeclaw Bear", opponent);
+    }
+
+    @Test
+    public void welderCamShootsWithTheExtruderFromTheGraveyard() {
+        welderCam();
+        addCardToZone("Legion Extruder", ai, ZoneType.Graveyard);
+        aiWinsInTurns(0);
+    }
+
+    @Test
+    public void welderCamCastsTheExtruderFirst() {
+        welderCam();
+        addCardToZone("Lotus Petal", ai, ZoneType.Graveyard);
+        hand("Legion Extruder");
+        aiWinsInTurns(0);
+    }
+
+    @Test
+    public void welderCamStartsWithTheCamInTheGraveyard() {
+        addCard("Goblin Welder", ai);
+        addCard("Lotus Petal", ai);
+        addCardToZone("Sewer-veillance Cam", ai, ZoneType.Graveyard);
+        addCardToZone("Legion Extruder", ai, ZoneType.Graveyard);
+        aiWinsInTurns(0);
+    }
+
+    @Test
+    public void welderCamDrawsUntilItFindsTheExtruder() {
+        welderCam();
+        addCardToZone("Phyrexian Dragon Engine", ai, ZoneType.Graveyard);
+        hand("Island");
+        addCardToZone("Legion Extruder", ai, ZoneType.Library);
+        ai.shuffle(null);
+        aiWinsInTurns(0);
+    }
+
+    @Test
+    public void goblinEngineerFindsTheExtruder() {
+        welderCam();
+        hand("Goblin Engineer");
+        addCardToZone("Legion Extruder", ai, ZoneType.Library);
+        addCardToZone("Kappa Cannoneer", ai, ZoneType.Library);
+        aiWinsInTurns(0);
+    }
 }
