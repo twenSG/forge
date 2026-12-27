@@ -432,6 +432,11 @@ public final class Rival {
         return keeps == null && hasPiles(ai) ? guard(() -> Piles.crack(ai, top), null) : keeps;
     }
 
+    /** Whether Acererak goes through the dungeon again and again, for nothing. */
+    public static boolean loopsFree(final Player ai) {
+        return ai != null && has("A") && plays(ai) && guard(() -> FreeEngine.loops(ai), false);
+    }
+
     /** The search for a storm turn found nothing: seven new cards with Echo of Eons. */
     public static SpellAbility withoutASureWin(final Player ai, final Predicate<SpellAbility> canCast) {
         return has("E") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> EchoLine.isDeck(ai), false)

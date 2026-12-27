@@ -13,16 +13,18 @@ import forge.game.zone.ZoneType;
 
 /**
  * Aluren or Omniscience with Acererak the Archlich wins at once: Acererak comes back to the hand each time and goes through
- * Lost Mine of Phandelver, whose Dark Pool takes a life. The original AI plays that loop when the engine is in play. Here:
- * how the engine gets there. Show and Tell puts in the engine, and not Atraxa or Acererak itself.
+ * Lost Mine of Phandelver, whose Dark Pool takes a life. The original AI plays that loop only with Aluren and more than four
+ * life. Here: with both, and how the engine gets there. Show and Tell puts in the engine, and not Atraxa or Acererak itself;
+ * Omniscience first, because all else is free then too.
  */
 final class FreeEngine {
     private static final String ALUREN = "Aluren", OMNISCIENCE = "Omniscience", ACERERAK = "Acererak the Archlich", SHOW = "Show and Tell";
+    private static final int MOST_CASTS = 250;
 
     private FreeEngine() {
     }
 
-    private static Card named(final CardCollectionView cards, final String name) {
+    private static Card named(final Iterable<Card> cards, final String name) {
         for (final Card c : cards) {
             if (c.getName().equals(name)) {
                 return c;
@@ -31,25 +33,74 @@ final class FreeEngine {
         return null;
     }
 
+    private static boolean hasEngine(final Player ai) {
+        return ai.isCardInPlay(OMNISCIENCE) || named(ai.getGame().getCardsIn(ZoneType.Battlefield), ALUREN) != null;
+    }
+
+    private static boolean canLoop(final Player ai) {
+        return named(ai.getCardsIn(ZoneType.Hand), ACERERAK) != null && named(ai.getCompletedDungeons(), "Tomb of Annihilation") == null;
+    }
+
+    /** Whether the loop is there, so that the dungeon has to be Lost Mine of Phandelver. */
+    static boolean loops(final Player ai) {
+        return hasEngine(ai) && (canLoop(ai) || ai.isCardInPlay(ACERERAK));
+    }
+
+    /** Acererak once more, for nothing, until the opponent has no life. */
+    private static SpellAbility again(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        final Player opponent = ai.getWeakestOpponent();
+        //each way through the dungeon draws a card
+        if (!canLoop(ai) || opponent == null || !opponent.canLoseLife() || ai.getCardsIn(ZoneType.Library).size() < 3
+                || ai.getGame().getStack().getSpellsCastThisTurn().size() > MOST_CASTS) {
+            return null;
+        }
+        final Card acererak = named(ai.getCardsIn(ZoneType.Hand), ACERERAK);
+        final List<SpellAbility> all = new java.util.ArrayList<>(choices);
+        all.addAll(acererak.getAllPossibleAbilities(ai, true));
+        for (final SpellAbility sa : all) {
+            if (sa.getHostCard() == null || !sa.getHostCard().equals(acererak) || !sa.isSpell()) {
+                continue;
+            }
+            sa.setActivatingPlayer(ai);
+            final boolean free = sa.getMayPlay() != null || sa.getPayCosts() != null && (sa.getPayCosts().getTotalMana() == null || sa.getPayCosts().getTotalMana().isZero());
+            if (free && sa.canPlay() && canCast.test(sa)) {
+                return sa;
+            }
+        }
+        return null;
+    }
+
     /** Acererak in the hand, no engine in play, and Tomb of Annihilation not completed. */
     private static boolean isReady(final Player ai) {
-        return named(ai.getCardsIn(ZoneType.Hand), ACERERAK) != null && !ai.isCardInPlay(ALUREN) && !ai.isCardInPlay(OMNISCIENCE)
-                && named(ai.getCompletedDungeons(), "Tomb of Annihilation") == null;
+        return !hasEngine(ai) && canLoop(ai);
     }
 
     /** What an effect puts from the hand onto the battlefield; null for the original choice. */
     static Card choose(final Player ai, final CardCollectionView options) {
-        if (!isReady(ai)) {
+        if (hasEngine(ai)) {
             return null;
         }
-        final Card aluren = named(options, ALUREN);
-        return aluren != null ? aluren : named(options, OMNISCIENCE);
+        final Card omniscience = named(options, OMNISCIENCE);
+        if (omniscience != null) {
+            for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+                if (!c.isLand() && !c.getName().equals(OMNISCIENCE) && (c.getCMC() >= 5 || c.getName().equals(ACERERAK) && isReady(ai))) {
+                    return omniscience;
+                }
+            }
+        }
+        return isReady(ai) ? named(options, ALUREN) : null;
     }
 
     /** Aluren itself if there is mana for it, because Show and Tell also gives the opponent a card; else Show and Tell. */
     static SpellAbility next(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
-        if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai) || !isReady(ai)) {
+        if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai)) {
+            return null;
+        }
+        if (hasEngine(ai)) {
+            return again(ai, choices, canCast);
+        }
+        if (!isReady(ai)) {
             return null;
         }
         final CardCollectionView hand = ai.getCardsIn(ZoneType.Hand);

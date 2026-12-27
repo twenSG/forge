@@ -1435,4 +1435,46 @@ public class RivalTest extends AITest {
         AssertJUnit.assertNotNull(sa);
         AssertJUnit.assertEquals(aluren, sa.getHostCard());
     }
+
+    @Test
+    public void omniscienceGoesInBeforeAlurenAndAtraxa() {
+        hand("Atraxa, Grand Unifier");
+        final Card omniscience = hand("Omniscience");
+        final List<ZoneType> origin = java.util.Arrays.asList(ZoneType.Hand);
+        AssertJUnit.assertEquals(omniscience, Rival.putBack(ai, ZoneType.Battlefield, origin, ai.getCardsIn(ZoneType.Hand)));
+        hand("Aluren");
+        hand("Acererak the Archlich");
+        AssertJUnit.assertEquals(omniscience, Rival.putBack(ai, ZoneType.Battlefield, origin, ai.getCardsIn(ZoneType.Hand)));
+    }
+
+    private void acererakLoops(final String engine) {
+        ai.setLife(2, null);
+        opponent.setLife(3, null);
+        addCard(engine, ai);
+        final Card acererak = hand("Acererak the Archlich");
+        for (int i = 0; i < 20; i++) {
+            addCardToZone("Island", ai, ZoneType.Library);
+        }
+        awake();
+        int casts = 0;
+        while (!game.isGameOver() && casts < 40) {
+            final SpellAbility sa = Rival.first(ai, new java.util.ArrayList<>(), x -> true);
+            AssertJUnit.assertNotNull("cast " + casts + " life " + opponent.getLife(), sa);
+            AssertJUnit.assertEquals("Acererak the Archlich", sa.getHostCard().getName());
+            AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+            casts++;
+            playUntilStackClear(game);
+        }
+        AssertJUnit.assertTrue("life " + opponent.getLife() + " after " + casts, opponent.getLife() <= 0 || game.isGameOver());
+    }
+
+    @Test
+    public void acererakLoopsWithOmniscience() {
+        acererakLoops("Omniscience");
+    }
+
+    @Test
+    public void acererakLoopsWithAlurenAtTwoLife() {
+        acererakLoops("Aluren");
+    }
 }

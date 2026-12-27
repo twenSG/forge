@@ -1,5 +1,5 @@
 minutes=40
-seed=1730
+seed=1731
 jobs=[0,1,2,3]
 opts=-Dfive=true,-Donly=Aluren,-Dshow=2,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfE -Dfive=true,-Donly=Aluren,-Dshow=2,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEA
 play=Rival Rival on Legacy

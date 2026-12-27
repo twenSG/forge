@@ -462,6 +462,7 @@ public final class AlurenPlan {
 
     /** The dungeon of the Acererak loop: Lost Mine of Phandelver, whose Dark Pool drains. Null: no opinion. */
     public static String dungeon(final Player ai) {
+        if (forge.ai.rival.Rival.loopsFree(ai)) { return "Lost Mine of Phandelver"; }
         return ai != null && isAlurenDeck(ai) && LoopRunner.inPlay(ai, ALUREN) != null && accessible(ai, ACERERAK)
                 ? "Lost Mine of Phandelver" : null;
     }
