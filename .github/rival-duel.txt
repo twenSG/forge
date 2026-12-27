@@ -1,5 +1,5 @@
-minutes=20
-seed=1710
-jobs=[0,1,2,3,4,5,6,7,8,9,10,11]
-opts=-Dfive=true,-Donly=The_EPIC_Storm,-Dshow=2,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfE -Dfive=true,-Donly=The_EPIC_Storm,-Dshow=2,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDf
+minutes=65
+seed=1720
+jobs=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]
+opts=-Dfive=true,-Dall=true
 play=Rival Rival on Legacy
