@@ -93,7 +93,8 @@ final class LandsLine {
 
     static SpellAbility next(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
-        if (!ai.getGame().getStack().isEmpty()) {
+        //in decks without the card (Selesnya Depths) this lost some games in the tests
+        if (!ai.getGame().getStack().isEmpty() || !ai.getAllCards().anyMatch(c -> c.getName().equals(LOAM))) {
             return null;
         }
         if (phase.is(PhaseType.END_OF_TURN) && phase.getPlayerTurn().isOpponentOf(ai)) {

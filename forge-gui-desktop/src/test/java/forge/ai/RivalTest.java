@@ -1641,6 +1641,7 @@ public class RivalTest extends AITest {
         addCards("Forest", 3, ai);
         final Card rotation = hand("Crop Rotation");
         addCardToZone("The Tabernacle at Pendrell Vale", ai, ZoneType.Library);
+        addCardToZone("Life from the Loam", ai, ZoneType.Library);
         addCardToZone("Wasteland", ai, ZoneType.Library);
         addCards("Llanowar Elves", 4, opponent);
         awake();
