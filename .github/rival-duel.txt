@@ -1,5 +1,5 @@
-minutes=15
-seed=1700
-jobs=[1,2,3,4,5,6]
-opts=-Dlearn=true,-Dfail=true
-play=Rival Hardest on Legacy Modern Pauper Standard Pioneer Vintage
+minutes=20
+seed=1710
+jobs=[0,1,2,3,4,5,6,7,8,9,10,11]
+opts=-Dfive=true,-Donly=The_EPIC_Storm,-Dshow=2,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfE -Dfive=true,-Donly=The_EPIC_Storm,-Dshow=2,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDf
+play=Rival Rival on Legacy
