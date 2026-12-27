@@ -104,7 +104,15 @@ jobs:
       - name: Build unsigned IPA
         # SKIP_CACHE_CLEAR reuses the (content-hashed, safe) RoboVM AOT cache
         # restored above — cuts rebuild time dramatically on cache hits.
-        run: SKIP_CACHE_CLEAR=1 bash forge-gui-ios/pipeline/ios-pipeline.sh ipa
+        # A download that fails is tried again; any other error is not.
+        run: |
+          set -o pipefail
+          for try in 1 2 3; do
+            SKIP_CACHE_CLEAR=1 bash forge-gui-ios/pipeline/ios-pipeline.sh ipa 2>&1 | tee "$RUNNER_TEMP/ipa.log" && exit 0
+            grep -qE "No plugin found|Could not transfer|Could not resolve|Connection reset|timed out" "$RUNNER_TEMP/ipa.log" || exit 1
+            echo "::warning::A download failed (try $try)"; sleep 60
+          done
+          exit 1
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v6
