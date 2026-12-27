@@ -2503,6 +2503,11 @@ public class AiController {
         }
         final boolean topOwnedByAI = top != null && top.getActivatingPlayer().equals(player);
 
+        final SpellAbility rivalGoesOn = topOwnedByAI ? forge.ai.rival.Rival.goesOn(player, top) : null;
+        if (rivalGoesOn != null && !isFailedCast(rivalGoesOn)) {
+            return rivalGoesOn;
+        }
+
         if (topOwnedByAI && flatMonteCarloActive()) {
             // Stiflenought: the AI's own "sacrifice it unless" trigger is answered with Stifle, which nothing else would do
             final SpellAbility stifle = StifleCombo.stifleOwnTrigger(player, top);
@@ -2521,10 +2526,6 @@ public class AiController {
                     ComputerUtilAbility.getSpellAbilities(cards, player), this::loopApproved);
             if (ringsTap != null && !isFailedCast(ringsTap)) {
                 return ringsTap;
-            }
-            final SpellAbility rivalGoesOn = forge.ai.rival.Rival.goesOn(player, top);
-            if (rivalGoesOn != null && !isFailedCast(rivalGoesOn)) {
-                return rivalGoesOn;
             }
             // Thassa's Oracle trigger on the stack: Demonic Consultation exiles the library in response, the Oracle wins
             final SpellAbility consultation = ConsultationWin.response(player);
