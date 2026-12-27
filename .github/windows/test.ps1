@@ -29,7 +29,10 @@ foreach ($i in 1..8) {
     Write-Host "TEST after $($i * 15) s: $(if ($running) { "$([int](($running | Measure-Object WorkingSet64 -Sum).Sum / 1MB)) MB, window '$(($running | Where-Object MainWindowTitle).MainWindowTitle)'" } else { 'not running' })"
 }
 Get-ChildItem "$env:APPDATA\Forge" | Format-Table Name, Length
-foreach ($i in 1, 2, 8) { Write-Host "PICTURE windows/$i.jpg $([Convert]::ToBase64String([IO.File]::ReadAllBytes("$Shots\$i.jpg")))" }
+foreach ($i in 1, 2, 8) { # short lines, the log leaves out long ones
+    $data = [Convert]::ToBase64String([IO.File]::ReadAllBytes("$Shots\$i.jpg"))
+    for ($at = 0; $at -lt $data.Length; $at += 4000) { Write-Host "PICTURE windows/$i.jpg $($data.Substring($at, [Math]::Min(4000, $data.Length - $at)))" }
+}
 $running = Get-Process Forge -ErrorAction SilentlyContinue
 if (!$running) { throw 'The app closed by itself' }
 if (!($running | Where-Object MainWindowTitle -like 'Forge*')) { throw 'No window' }
