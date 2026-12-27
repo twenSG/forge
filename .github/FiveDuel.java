@@ -113,6 +113,11 @@ final class FiveDuel {
             for (final Player p : game.getRegisteredPlayers()) { life.append(' ').append(p.getLife()); }
             System.out.println("PAIR FIVE | " + names.get(a) + " | " + names.get(b) + " | " + result + " | turn " + game.getPhaseHandler().getTurn()
                     + " | life" + life + " | " + (System.currentTimeMillis() - start) / 1000 + "s");
+            int side = 0;
+            for (final Player p : game.getRegisteredPlayers()) {
+                if (!result.equals("none")) { System.out.println("PAIR HAND | " + names.get(side == 0 ? a : b).split("\\|")[0] + " | " + (result.equals("win") == (side == 0) ? "win" : "loss") + " | " + death.hands.get(p)); }
+                side++;
+            }
             if (shown < Integer.getInteger("show", 0) && result.equals("loss")) {
                 shown++;
                 final List<GameLogEntry> log = new ArrayList<>(game.getGameLog().getLogEntries(null));

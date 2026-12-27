@@ -21,6 +21,22 @@ private final Map<Player, List<Object[]>> open = new HashMap<>();
 
     DeathWatch(final Game game0) { game = game0; }
 
+    /** The hands at the start of the first turn, after the mulligans. */
+    final Map<Player, String> hands = new HashMap<>();
+
+    @Subscribe
+    public void begins(final GameEventTurnBegan e) {
+        if (!hands.isEmpty()) { return; }
+        for (final Player p : game.getRegisteredPlayers()) {
+            final StringBuilder s = new StringBuilder(game.getStartingPlayer() == p ? "play" : "draw");
+            int lands = 0;
+            for (final Card c : p.getCardsIn(ZoneType.Hand)) { lands += c.isLand() ? 1 : 0; }
+            s.append(" | ").append(p.getCardsIn(ZoneType.Hand).size()).append(" | ").append(lands).append(" | ");
+            for (final Card c : p.getCardsIn(ZoneType.Hand)) { s.append(c.getName()).append("; "); }
+            hands.put(p, s.toString());
+        }
+    }
+
     private Player find(final int id) {
         for (final Player p : game.getRegisteredPlayers()) { if (p.getId() == id) { return p; } }
         return null;

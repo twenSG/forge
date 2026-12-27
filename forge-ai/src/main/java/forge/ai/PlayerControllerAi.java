@@ -919,6 +919,8 @@ public class PlayerControllerAi extends PlayerController {
         if (isBasicLandDeckVariant()) {
             return true; // Momir Basic / MoJhoSto: the deck is all basic lands and the avatar does the work, there is nothing to mulligan for
         }
+        final Boolean rivalKeeps = forge.ai.rival.Rival.keepsHand(player, cardsToReturn);
+        if (rivalKeeps != null) { return rivalKeeps; }
         if (brains.useSmartMulligan()) {
             try {
                 return OpeningHand.keep(player, player.getCardsIn(ZoneType.Hand), cardsToReturn,

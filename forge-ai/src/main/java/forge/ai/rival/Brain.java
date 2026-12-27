@@ -28,7 +28,8 @@ import org.tinylog.Logger;
  * rule search.hand +9 card=Echo of Eons; mana<=2             what to look for (also search.battlefield, .graveyard, .exile)
  * end
  * </pre>
- * The kinds of rules are value, counter, target, discard, play, use and search. All conditions of a rule must be true. An unknown
+ * The kinds of rules are value, counter, target, discard, play, use, search and keep (an opening hand: above zero yes,
+ * below zero no; it knows only mydeck, theirdeck, ihold and hand.size, .lands, .fast, .cheap; "or" in a list is |). All conditions of a rule must be true. An unknown
  * condition makes the rule false, so an old app only leaves out what it does not know.
  */
 public final class Brain {
@@ -207,6 +208,9 @@ public final class Brain {
         if (opponent == null) {
             return false;
         }
+        if (c == null && CARD_KEYS.contains(condition.key)) {
+            return false;
+        }
         switch (condition.key) {
             case "card": return condition.names(DeckReader.name(c));
             case "type": return c.getType().hasStringType(condition.value);
@@ -234,9 +238,38 @@ public final class Brain {
             case "myturn": return condition.compares(ai.getGame().getPhaseHandler().isPlayerTurn(ai) ? 1 : 0);
             case "ihave": return ai.isCardInPlay(condition.value);
             case "theyhave": return opponent.isCardInPlay(condition.value);
-            case "ihold": return ai.getCardsIn(ZoneType.Hand).anyMatch(h -> h.getName().equals(condition.value));
+            case "ihold": return ai.getCardsIn(ZoneType.Hand).anyMatch(h -> java.util.Arrays.asList(condition.value.split("\\|")).contains(h.getName()));
+            case "hand.size": return condition.compares(handSize >= 0 ? handSize : ai.getCardsIn(ZoneType.Hand).size());
+            case "hand.lands": return condition.compares(count(ai, h -> h.isLand()));
+            case "hand.fast": return condition.compares(count(ai, h -> EchoLine.mana(h.getName()) > 0 || h.getName().equals("Mox Opal") || h.getName().equals("Mox Diamond")));
+            case "hand.cheap": return condition.compares(count(ai, h -> !h.isLand() && h.getCMC() <= 2));
             default: return false;
         }
+    }
+
+    private static final java.util.Set<String> CARD_KEYS = new java.util.HashSet<>(java.util.Arrays.asList("card", "type", "text", "cost", "power"));
+    /** While an opening hand is judged: its size after the cards that go to the bottom. */
+    private static volatile int handSize = -1;
+
+    private static int count(final Player ai, final java.util.function.Predicate<Card> what) {
+        int result = 0;
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            result += what.test(c) ? 1 : 0;
+        }
+        return result;
+    }
+
+    /** Whether to keep the opening hand; null: no rule says something. */
+    static Boolean keeps(final Player ai, final int cardsToReturn) {
+        final int size = ai.getCardsIn(ZoneType.Hand).size() - cardsToReturn;
+        handSize = size;
+        final int bonus;
+        try {
+            bonus = bonus("keep", ai, null);
+        } finally {
+            handSize = -1;
+        }
+        return bonus > 0 ? Boolean.TRUE : bonus < 0 && size > number("keep.least", 5) ? Boolean.FALSE : null;
     }
 
     private static int attack(final Player p) {

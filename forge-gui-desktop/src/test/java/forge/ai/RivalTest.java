@@ -1392,4 +1392,19 @@ public class RivalTest extends AITest {
             AssertJUnit.assertTrue("" + again, again == null || !again.getDescription().equals(first));
         }
     }
+
+    @Test
+    public void aRuleSaysWhichHandToKeep() {
+        for (int i = 0; i < 5; i++) {
+            hand("Mountain");
+        }
+        hand("Lion's Eye Diamond");
+        hand("Gamble");
+        AssertJUnit.assertNull(Rival.keepsHand(ai, 0));
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule keep -5 hand.lands>=5", "rule keep +9 ihold=Gamble|Burning Wish; hand.fast>=1; hand.size<=6", "rule keep +50 card=Gamble")));
+        AssertJUnit.assertEquals(Boolean.FALSE, Rival.keepsHand(ai, 0));
+        AssertJUnit.assertEquals(Boolean.TRUE, Rival.keepsHand(ai, 1));
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule keep -5 hand.lands>=5")));
+        AssertJUnit.assertNull("not below five cards", Rival.keepsHand(ai, 2));
+    }
 }

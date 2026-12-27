@@ -89,7 +89,7 @@ final class EchoLine {
     private static final int SAMPLES = 300;
 
     /** The mana of a card in a storm turn, less its cost. */
-    private static int mana(final String name) {
+    static int mana(final String name) {
         switch (name) {
             case LED: return 3;
             case "Dark Ritual": case "Seething Song": return 2;
@@ -154,6 +154,10 @@ final class EchoLine {
             return true;
         }
         final int now = chance(ai, ready, 7), later = Math.max(now, chance(ai, ready + 1, 7));
+        final int reckless = Brain.number("storm.reckless", 0);
+        if (reckless > 0) {
+            return now >= reckless; //a fixed limit in percent
+        }
         final int risk = Brain.number("storm.risk", 12) + Brain.number("storm.answer", 3) * answers + 100 * damage / Math.max(1, ai.getLife());
         return 100 * now >= later * (100 - Math.min(90, risk));
     }

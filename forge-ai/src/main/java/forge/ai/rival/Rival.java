@@ -675,6 +675,11 @@ public final class Rival {
         return best;
     }
 
+    /** Whether to keep the opening hand, by the rules of the brain file; null: as the original AI does. */
+    public static Boolean keepsHand(final Player ai, final int cardsToReturn) {
+        return Brain.hasRules("keep") && plays(ai) ? guard(() -> Brain.keeps(ai, cardsToReturn), null) : null;
+    }
+
     /** What the rules used this turn already. */
     private static final java.util.Map<Player, java.util.Set<String>> USED = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
