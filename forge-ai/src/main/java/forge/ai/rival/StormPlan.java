@@ -33,6 +33,7 @@ final class StormPlan {
     /** What a player of this deck is about to do. */
     private static final class Mind {
         int turn = -1;
+        java.lang.ref.WeakReference<forge.game.Game> game;
         boolean going;
         String target, imprint, key;
         int cracks;
@@ -47,13 +48,15 @@ final class StormPlan {
     }
 
     private static Mind mind(final Player ai) {
-        final Mind mind = MINDS.computeIfAbsent(ai, p -> new Mind());
         final int turn = ai.getGame().getPhaseHandler().getTurn();
-        if (mind.turn != turn) {
-            MINDS.put(ai, new Mind());
-            MINDS.get(ai).turn = turn;
+        Mind mind = MINDS.get(ai);
+        if (mind == null || mind.turn != turn || mind.game.get() != ai.getGame()) { //players of two games can be equal
+            mind = new Mind();
+            mind.turn = turn;
+            mind.game = new java.lang.ref.WeakReference<>(ai.getGame());
+            MINDS.put(ai, mind);
         }
-        return MINDS.get(ai);
+        return mind;
     }
 
     static boolean isDeck(final Player ai) {
