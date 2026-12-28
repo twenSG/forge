@@ -668,6 +668,7 @@ public final class Rival {
     /** The card that goes from the hand to the library, or what Doomsday keeps. Null for the original choice. */
     public static Card putBack(final Player ai, final ZoneType destination, final List<ZoneType> origin, final CardCollectionView options) {
         fromTheBrain = false;
+        takesNone = false;
         if (options.isEmpty() || !plays(ai)) {
             return null;
         }
@@ -679,6 +680,7 @@ public final class Rival {
         if (destination == ZoneType.Exile && origin.contains(ZoneType.Hand)) {
             final Card imprint = guard(() -> Plans.best("pick.imprint", ai, null, options), null);
             fromTheBrain = imprint != null;
+            takesNone = imprint == null && Brain.hasRules("pick.imprint") && guard(() -> options.allMatch(c -> Brain.bonus("pick.imprint", ai, c) <= Plans.NEVER), false);
             return imprint;
         }
         if (has("A") && destination == ZoneType.Battlefield && origin.contains(ZoneType.Hand)) {
@@ -803,6 +805,12 @@ public final class Rival {
 
     /** Whether the last card of {@link #putBack} came from the rules of the brain file. */
     private static volatile boolean fromTheBrain;
+    /** The rules never want one of the cards that {@link #putBack} was asked about. */
+    private static volatile boolean takesNone;
+
+    public static boolean takesNone() {
+        return takesNone;
+    }
 
     private static Card searches(final Player ai, final ZoneType destination, final List<ZoneType> origin, final CardCollectionView options) {
         final String kind = "search." + destination.name().toLowerCase(java.util.Locale.ROOT);

@@ -46,7 +46,7 @@ import forge.game.zone.ZoneType;
  */
 final class Plans {
     /** A choice with this or less is never made. */
-    private static final int NEVER = -100;
+    static final int NEVER = -100;
 
     private Plans() {
     }
