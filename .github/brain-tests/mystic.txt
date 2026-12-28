@@ -10,6 +10,8 @@ rule do +82 mydeck~Mystic Forge; card=The One Ring; from=Hand; !ihave=The One Ri
 rule do +80 mydeck~Mystic Forge; card=$keys; from=Hand
 rule do +78 mydeck~Mystic Forge; card=Mystic Forge; from=Hand; !ihave=Mystic Forge
 rule do +76 mydeck~Mystic Forge; card=Tezzeret, Cruel Captain; from=Hand; !ihave=Tezzeret, Cruel Captain
+rule do +10 mydeck~Mystic Forge; card=Tezzeret, Cruel Captain; from=Hand; ihave=$monoliths; !ihave=Tezzeret, Cruel Captain
+rule do +8 mydeck~Mystic Forge; card=Mystic Forge; from=Hand; mana>=4; !ihave=Mystic Forge
 # untap the Monolith for mana, then the Ring for cards
 rule do +74 mydeck~Mystic Forge; card=Tezzeret, Cruel Captain; from=Battlefield; ability~Untap target; do.target=Grim Monolith|Basalt Monolith&@tapped
 rule do +73 mydeck~Mystic Forge; card=Tezzeret, Cruel Captain; from=Battlefield; ability~Untap target; do.target=The One Ring&@tapped
