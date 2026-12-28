@@ -1,5 +1,5 @@
-minutes=25
-seed=2302
-jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]
-opts=-Dfive=true,-Dbrain=all,-Dshow=8,-Donly=The_EPIC_Storm -Dfive=true,-Dbrain=all,-Dshow=8,-Donly=Beanstalk_Control -Dfive=true,-Dbrain=all,-Dshow=8,-Donly=Lands
+minutes=20
+seed=2310
+jobs=[0,1,2,3,4,5,6,7,8,9,10,11]
+opts=-Dfive=true,-Dbrain=all,-Dshow=14,-Donly=Sneak_and_Show,-Dagainst=Energy -Dfive=true,-Dbrain=all,-Dshow=14,-Donly=Sneak_and_Show,-Dagainst=Eldrazi -Dfive=true,-Dbrain=all,-Dshow=14,-Donly=Aluren,-Dagainst=Energy -Dfive=true,-Dbrain=all,-Dshow=14,-Donly=Azorius_Tempo,-Dagainst=Energy
 play=Rival Rival on Legacy
