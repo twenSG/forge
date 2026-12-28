@@ -1,5 +1,5 @@
 minutes=40
-seed=2060
+seed=2070
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
 opts=-Dfive=true,-Donly=Sneak_and_Show -Dfive=true,-Donly=Sneak_and_Show,-Dbrain=omni -Dfive=true,-Donly=Hogaak_Tempo,-Drival.n.convoke.small=99 -Dfive=true,-Donly=Hogaak_Tempo
 play=Rival Rival on Legacy

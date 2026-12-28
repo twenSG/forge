@@ -1868,13 +1868,16 @@ public class RivalTest extends AITest {
     @Test
     public void atraxaAgainForEmrakul() {
         AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule play +9 card=Emrakul, the Aeons Torn; ihave=Omniscience",
-                "rule play +6 card=Atraxa, Grand Unifier; ihave=Omniscience; library>=15")));
+                "rule play +6 card=Atraxa, Grand Unifier; ihave=Omniscience; library>=15; phase=Main2")));
         addCard("Omniscience", ai);
         fillLibrary(ai, 30);
         addCard("Atraxa, Grand Unifier", ai);
         final Card again = hand("Atraxa, Grand Unifier");
         awake();
         SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("attack first: " + sa, sa == null || !again.equals(sa.getHostCard()));
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
+        sa = chosen();
         AssertJUnit.assertNotNull(why(again), sa);
         AssertJUnit.assertEquals(again, sa.getHostCard());
         final Card emrakul = hand("Emrakul, the Aeons Torn");
