@@ -672,6 +672,11 @@ public final class Rival {
             fromTheBrain = true;
             return wanted;
         }
+        if (destination == ZoneType.Exile && origin.contains(ZoneType.Hand)) {
+            final Card imprint = guard(() -> Plans.best("pick.imprint", ai, null, options), null);
+            fromTheBrain = imprint != null;
+            return imprint;
+        }
         if (has("A") && destination == ZoneType.Battlefield && origin.contains(ZoneType.Hand)) {
             final Card engine = guard(() -> FreeEngine.choose(ai, options), null);
             fromTheBrain = engine != null;

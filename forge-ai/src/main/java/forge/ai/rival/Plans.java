@@ -80,6 +80,7 @@ final class Plans {
                 return top != null && compares.test(ai.equals(top.getActivatingPlayer()) ? 1 : 0);
             case "margin": return compares.test(swing(ai) - ai.getSingleOpponent().getLife());
             case "pool": return compares.test(ai.getManaPool().totalMana());
+            case "kill": return compares.test(2 * (ai.getGame().getStack().getSpellsCastThisTurn().size() + 1) - ai.getSingleOpponent().getLife()); //with Tendrils of Agony
             case "burst": return compares.test(EchoLine.burst(ai));
             case "fuel": return compares.test(EchoLine.fuel(ai));
             case "handlands": return compares.test(count(ai, ZoneType.Hand, "@Land"));
@@ -125,6 +126,7 @@ final class Plans {
         switch (word) {
             case "@any": return true;
             case "@untapped": return c.isUntapped();
+            case "@tapped": return c.isTapped();
             case "@sick": return c.isCreature() && c.isSick();
             case "@ready": return c.isCreature() && CombatUtil.canAttack(c);
             case "@small": return c.isCreature() && c.getNetPower() <= 2;
