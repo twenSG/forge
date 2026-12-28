@@ -501,9 +501,9 @@ public final class Rival {
         if (!plays(ai) || ai.getGame().isSimulationCopy()) {
             return null;
         }
-        final SpellAbility step = guard(() -> Plans.next(ai, canCast), null);
-        if (step != null) {
-            return step;
+        final SpellAbility plan = guard(() -> Plans.next(ai, canCast), null);
+        if (plan != null) {
+            return plan;
         }
         final SpellAbility planned = Brain.hasRules("play") ? guard(() -> planned(ai, choices, canCast), null) : null;
         if (planned != null) {
