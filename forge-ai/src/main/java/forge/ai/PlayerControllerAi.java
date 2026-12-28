@@ -558,6 +558,8 @@ public class PlayerControllerAi extends PlayerController {
         if (effectSA != null) {
             effectSA.setActivatingPlayer(host.getController());
         }
+        final Boolean rivalDredges = forge.ai.rival.Rival.dredges(player, replacementEffect);
+        if (rivalDredges != null) { return rivalDredges; }
         return brains.aiShouldRun(replacementEffect, effectSA, host, affected);
     }
 
@@ -1454,7 +1456,8 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public ReplacementEffect chooseSingleReplacementEffect(List<ReplacementEffect> possibleReplacers) {
-        return brains.chooseSingleReplacementEffect(possibleReplacers);
+        final ReplacementEffect rivalDredge = forge.ai.rival.Rival.dredge(player, possibleReplacers);
+        return rivalDredge != null ? rivalDredge : brains.chooseSingleReplacementEffect(possibleReplacers);
     }
 
     @Override
@@ -1986,6 +1989,8 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public String chooseCardName(SpellAbility sa, Predicate<ICardFace> cpp, String valid, String message) {
+        final String rivalName = forge.ai.rival.Rival.names(player, sa);
+        if (rivalName != null) { return rivalName; }
         if (sa.hasParam("AILogic")) {
             CardCollectionView aiLibrary = player.getCardsIn(ZoneType.Library);
             CardCollectionView oppLibrary = player.getStrongestOpponent().getCardsIn(ZoneType.Library);

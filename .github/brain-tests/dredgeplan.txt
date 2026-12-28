@@ -1,0 +1,64 @@
+brain 1 dredge-plan-1
+# The plan of a player for LED Dredge. A dredger into the graveyard, then replace every draw; Therapies with the creatures that come
+# back; Dread Return for the kill or for more cards; and never dredge the whole library away.
+rule list.dredgers +0 card=Golgari Grave-Troll|Stinkweed Imp|Golgari Thug|Shambling Shell|Darkblast|Dakmor Salvage
+rule list.red +0 card=Mountain|Volcanic Island|Badlands|Steam Vents|Blood Crypt
+rule list.helpers +0 card=Poxwalkers|Narcomoeba|Ichorid|Prized Amalgam
+# a red land first: Looting on turn one, and haste from Anger
+rule search.battlefield +8 mydeck~Dredge; card=Volcanic Island
+rule search.battlefield +5 mydeck~Dredge; card=Mountain
+# 1 find a dredger
+rule do +70 mydeck~Dredge; card=Otherworldly Gaze; from=Hand; !ihold=$dredgers; !iburied=$dredgers
+rule do +12 mydeck~Dredge; card=Otherworldly Gaze; library>=15
+# 2 put it into the graveyard: Therapy on oneself, then Looting
+rule do +60 mydeck~Dredge; card=Cabal Therapy; from=Hand; ihold=$dredgers; !iburied=$dredgers; do.target=me; do.name=$dredgers
+rule do +50 mydeck~Dredge; card=Faithless Looting; from=Hand; library>=10
+rule do +48 mydeck~Dredge; card=Careful Study; from=Hand; library>=10
+# 3 dredge with every draw
+rule do +47 mydeck~Dredge; card=Faithless Looting; from=Graveyard; iburied=$dredgers; library>=16
+rule do +46 mydeck~Dredge; card=Cephalid Coliseum; from=Battlefield; ability~hreshold; iburied=$dredgers; library>=20; do.target=me
+rule do +45 mydeck~Dredge; card=Ox of Agonas; from=Graveyard; iburied=$dredgers; library>=20
+rule do +44 mydeck~Dredge; card=Breakthrough; from=Hand; iburied=$dredgers; library>=26
+# 4 Lion's Eye Diamond pays for the flashback, and the rest of the hand goes where it belongs
+rule do +40 mydeck~Dredge; card=Lion's Eye Diamond; from=Hand; iburied=$dredgers; iburied=Faithless Looting; library>=16
+rule do +40 mydeck~Dredge; card=Lion's Eye Diamond; from=Hand; iburied=$dredgers; iburied=Ox of Agonas; count me graveyard @any>=9; library>=20
+rule do +39 mydeck~Dredge; card=Lion's Eye Diamond; from=Battlefield; iburied=$dredgers; iburied=Faithless Looting; library>=16; do.color=R
+rule do +39 mydeck~Dredge; card=Lion's Eye Diamond; from=Battlefield; iburied=$dredgers; iburied=Ox of Agonas; count me graveyard @any>=9; library>=20; do.color=R
+rule do +38 mydeck~Dredge; card=Lion's Eye Diamond; from=Hand; ihold=$dredgers; ihold=Faithless Looting; !ihave=$red
+rule do +37 mydeck~Dredge; card=Lion's Eye Diamond; from=Battlefield; ihold=$dredgers; ihold=Faithless Looting; !ihave=$red; do.color=R
+# 5 Therapy with a creature that comes back, or that makes Zombies with Bridge from Below
+rule do +30 mydeck~Dredge; card=Cabal Therapy; from=Graveyard; ihave=$helpers; do.target=them
+rule wait -10 mydeck~Dredge; card=Cabal Therapy; from=Graveyard; !ihave=$helpers
+rule pick.sacrifice +30 mydeck~Dredge; card=Poxwalkers
+rule pick.sacrifice +20 mydeck~Dredge; card=Narcomoeba|Ichorid|Prized Amalgam
+rule pick.sacrifice -200 mydeck~Dredge; card=Ashen Rider|Ox of Agonas|Griselbrand|Archon of Cruelty; source=Cabal Therapy|Dread Return
+# 6 Dread Return: Ashen Rider if that kills now, else Ox of Agonas for more dredging
+rule do +25 mydeck~Dredge; card=Dread Return; from=Graveyard; iburied=Anger; ihave=$red; margin<=-1
+rule do +25 mydeck~Dredge; card=Dread Return; from=Graveyard; phase=Main2
+rule wait -10 mydeck~Dredge; card=Dread Return; from=Graveyard; phase=Main1
+rule pick.target +60 mydeck~Dredge; source=Dread Return; card=Ashen Rider; iburied=Anger; ihave=$red; margin>=-5
+rule pick.target +40 mydeck~Dredge; source=Dread Return; card=Ox of Agonas; library>=20
+rule pick.target +30 mydeck~Dredge; source=Dread Return; card=Ashen Rider
+rule pick.target +20 mydeck~Dredge; source=Dread Return; card=Golgari Grave-Troll
+rule pick.target +5 mydeck~Dredge; source=Dread Return; power>=3
+# what to throw away
+rule pick.discard +40 mydeck~Dredge; card=$dredgers
+rule pick.discard +30 mydeck~Dredge; card=Bridge from Below|Anger
+rule pick.discard +25 mydeck~Dredge; card=Dread Return|Cabal Therapy|Poxwalkers|Narcomoeba|Ox of Agonas|Ashen Rider|Ichorid
+rule pick.discard -5 mydeck~Dredge; card=Faithless Looting|Breakthrough|Careful Study
+rule pick.discard -10 mydeck~Dredge; type=Land; mylands<=1
+rule pick.discard -20 mydeck~Dredge; card=Lion's Eye Diamond
+rule pick.surveil +40 mydeck~Dredge; card=$dredgers|Bridge from Below|Anger|Dread Return|Cabal Therapy|Poxwalkers|Narcomoeba|Ox of Agonas|Ashen Rider|Ichorid
+rule pick.surveil -5 mydeck~Dredge; type=Land; mylands<=0; handlands<=0
+rule pick.surveil +5 mydeck~Dredge; type=Land; mylands>=2
+# Ox of Agonas eats what does nothing any more
+rule pick.exile +20 mydeck~Dredge; source=Ox of Agonas; type=Land
+rule pick.exile +15 mydeck~Dredge; source=Ox of Agonas; card=Breakthrough|Careful Study|Lion's Eye Diamond|Otherworldly Gaze
+rule pick.exile -20 mydeck~Dredge; source=Ox of Agonas; card=$dredgers|Bridge from Below
+rule pick.exile -15 mydeck~Dredge; source=Ox of Agonas; card=Dread Return|Cabal Therapy|Poxwalkers|Anger|Ashen Rider|Faithless Looting
+# the biggest dredger, while enough cards are left to draw
+rule pick.dredge +20 mydeck~Dredge; left>=8
+rule pick.dredge +5 mydeck~Dredge; dredge>=5; left>=8
+rule pick.dredge +2 mydeck~Dredge; dredge>=6; left>=8
+rule pick.dredge -50 mydeck~Dredge; left<=7
+end

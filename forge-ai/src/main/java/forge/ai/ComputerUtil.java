@@ -644,6 +644,7 @@ public class ComputerUtil {
         if (source.hasKeyword(Keyword.CASUALTY)) {
             typeList = CardLists.filter(typeList, CardPredicates.hasSVar("AIDontSacToCasualty").negate());
         }
+        typeList = forge.ai.rival.Rival.sacrifices(ai, ability, typeList, amount);
 
         if (typeList.size() < amount) {
             return null;

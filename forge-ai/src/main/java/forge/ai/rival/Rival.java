@@ -411,6 +411,10 @@ public final class Rival {
         if (!plays(ai) || ai.getGame().getStack().isEmpty() || ai.getGame().isSimulationCopy()) {
             return null;
         }
+        final SpellAbility response = guard(() -> Plans.next(ai, canCast), null);
+        if (response != null) {
+            return response;
+        }
         final SpellAbility lage = has("L") ? guard(() -> LandsLine.answer(ai, ai.getGame().getStack().peekAbility(), choices, canCast), null) : null;
         if (lage != null) {
             return lage;
@@ -432,6 +436,10 @@ public final class Rival {
         if (!plays(ai) || ai.getGame().isSimulationCopy()) {
             return null;
         }
+        final SpellAbility response = guard(() -> Plans.next(ai, sa -> forge.ai.ComputerUtilCost.canPayCost(sa, ai, false)), null);
+        if (response != null) {
+            return response;
+        }
         if (has("J") && guard(() -> EchoLine.isDeck(ai), false)) {
             final SpellAbility diamond = guard(() -> EchoLine.respond(ai, top), null);
             if (diamond != null) {
@@ -449,6 +457,10 @@ public final class Rival {
 
     /** Two legends with one name: the fresh Ring without burden, the creature that does not leave at end of turn; null: the original choice. */
     public static Card keepsLegend(final Player ai, final Iterable<Card> options) {
+        final Card wanted = plays(ai) ? guard(() -> Plans.best("pick.legend", ai, null, options), null) : null;
+        if (wanted != null) {
+            return wanted;
+        }
         return has("R") && plays(ai) ? guard(() -> {
             Card best = null;
             int least = 0;
@@ -488,6 +500,10 @@ public final class Rival {
     public static SpellAbility first(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         if (!plays(ai) || ai.getGame().isSimulationCopy()) {
             return null;
+        }
+        final SpellAbility step = guard(() -> Plans.next(ai, canCast), null);
+        if (step != null) {
+            return step;
         }
         final SpellAbility planned = Brain.hasRules("play") ? guard(() -> planned(ai, choices, canCast), null) : null;
         if (planned != null) {
@@ -539,8 +555,37 @@ public final class Rival {
         return look == null && has("v") ? guard(() -> Growth.next(ai, choices, canCast), null) : look;
     }
 
+    /** What to throw away from the own hand, or null for the original choice. */
+    public static CardCollection throwsAway(final Player ai, final SpellAbility sa, final CardCollectionView options, final int amount) {
+        return plays(ai) ? guard(() -> Plans.best("pick.discard", ai, sa, options, amount), null) : null;
+    }
+
+    /** What may pay for a cost that sacrifices something. */
+    public static CardCollection sacrifices(final Player ai, final SpellAbility sa, final CardCollection options, final int amount) {
+        return plays(ai) ? guard(() -> Plans.sacrifices(ai, sa, options, amount), options) : options;
+    }
+
+    /** The card name for a spell that asks for one, or null for the original choice. */
+    public static String names(final Player ai, final SpellAbility sa) {
+        return plays(ai) ? guard(() -> Plans.name(ai, sa), null) : null;
+    }
+
+    /** Which card to dredge back, or null for the original choice. */
+    public static forge.game.replacement.ReplacementEffect dredge(final Player ai, final List<forge.game.replacement.ReplacementEffect> options) {
+        return plays(ai) && Brain.hasRules("pick.dredge") ? guard(() -> Plans.dredge(ai, options), null) : null;
+    }
+
+    /** Whether to dredge, or null for the original choice. */
+    public static Boolean dredges(final Player ai, final forge.game.replacement.ReplacementEffect effect) {
+        return plays(ai) && Brain.hasRules("pick.dredge") ? guard(() -> Plans.dredges(ai, effect), null) : null;
+    }
+
     /** Surveil: whether the card goes to the graveyard, where the original AI wants the given result. */
     public static boolean mills(final Player ai, final Card c, final boolean original) {
+        final int bonus = plays(ai) && Brain.hasRules("pick.surveil") ? guard(() -> Brain.bonus("pick.surveil", ai, c), 0) : 0;
+        if (bonus != 0) {
+            return bonus > 0;
+        }
         if (hasPiles(ai)) {
             return guard(() -> Piles.mills(ai, c, original), original);
         }
@@ -685,6 +730,10 @@ public final class Rival {
 
     /** The cards from the hand that pay for a counterspell, or null for the original choice. */
     public static CardCollection pitches(final Player ai, final CardCollection options, final int amount, final SpellAbility sa) {
+        final CardCollection wanted = plays(ai) ? guard(() -> Plans.best("pick.exile", ai, sa, options, amount), null) : null;
+        if (wanted != null) {
+            return wanted;
+        }
         return has("q") && plays(ai) ? guard(() -> FreeSpells.pitches(ai, options, amount, sa), null) : null;
     }
 
@@ -820,6 +869,7 @@ public final class Rival {
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
         return waitsForCombat(ai, sa) || waitsForTheBrain(ai, sa)
+                || plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Plans.waits(ai, sa), false)
                 || has("L") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> LandsLine.waits(ai, sa), false)
                 || has("A") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> FreeEngine.waits(ai, sa), false)
                 || has("J") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> EchoLine.waits(ai, sa), false)

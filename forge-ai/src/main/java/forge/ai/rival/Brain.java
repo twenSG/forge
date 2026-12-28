@@ -31,19 +31,24 @@ import org.tinylog.Logger;
  * The kinds of rules are value, counter, target, discard, play, use, search and keep (an opening hand: above zero yes,
  * below zero no; it knows only mydeck, theirdeck, ihold and hand.size, .lands, .fast, .cheap; "or" in a list is |). All conditions of a rule must be true. An unknown
  * condition makes the rule false, so an old app only leaves out what it does not know.
+ * Whole plans, step by step, are rules too: see {@link Plans}.
  */
 public final class Brain {
     public static final int VERSION = 1;
     private static final int MOST_RULES = 2000, MOST_BONUS = 300;
 
     private static final class Condition {
-        final String key, sign, value;
+        String key;
+        final String sign;
+        String value;
+        String[] names;
         final int number;
 
         Condition(final String key0, final String sign0, final String value0) {
             key = key0;
             sign = sign0;
             value = value0;
+            names = value0.split("\\|");
             int n = Integer.MIN_VALUE;
             try {
                 n = Integer.parseInt(value0);
@@ -63,7 +68,23 @@ public final class Brain {
         }
 
         boolean names(final String now) {
-            return now != null && (sign.equals("=") ? now.equals(value) : sign.equals("~") && now.contains(value));
+            if (now != null) {
+                for (final String name : names) {
+                    if (sign.equals("=") ? now.equals(name) : sign.equals("~") && now.contains(name)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        boolean anyNamed(final Iterable<Card> cards) {
+            for (final Card c : cards) {
+                if (names(c.getName())) {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 
@@ -149,11 +170,35 @@ public final class Brain {
                     return null;
                 }
             }
+            for (final List<Rule> rules : result.rules.values()) {
+                for (final Rule rule : rules) {
+                    for (final Condition condition : rule.conditions) {
+                        if (condition.key.startsWith("count ") || condition.key.startsWith("!count ")) {
+                            final int filter = condition.key.lastIndexOf(' ', condition.key.indexOf('$')) + 1;
+                            condition.key = condition.key.indexOf('$') < 0 ? condition.key : condition.key.substring(0, filter) + withLists(result, condition.key.substring(filter));
+                        }
+                        if (condition.value.indexOf('$') >= 0) {
+                            condition.value = withLists(result, condition.value);
+                            condition.names = condition.value.split("\\|");
+                        }
+                    }
+                }
+            }
             return whole ? result : null;
         } catch (final RuntimeException e) {
             Logger.warn(e, "Not a brain file");
             return null;
         }
+    }
+
+    /** "$dredgers" is what "rule list.dredgers +0 card=..." says. */
+    private static String withLists(final Content all, final String value) {
+        final StringBuilder text = new StringBuilder();
+        for (final String name : value.split("\\|")) {
+            final List<Rule> list = name.startsWith("$") ? all.rules.get("list." + name.substring(1)) : null;
+            text.append(text.length() == 0 ? "" : "|").append(list == null ? name : list.get(0).conditions.get(0).value);
+        }
+        return text.toString();
     }
 
     private static Condition condition(final String text) {
@@ -179,6 +224,20 @@ public final class Brain {
         return parts == null ? otherwise : parts;
     }
 
+    /** Whether a rule of this kind can be about the card at all: quick, because most cards are in no plan. */
+    static boolean names(final String kind, final Card c) {
+        for (final Rule rule : content.rules.getOrDefault(kind, Collections.<Rule>emptyList())) {
+            boolean can = true;
+            for (final Condition condition : rule.conditions) {
+                can &= !condition.key.equals("card") || condition.names(DeckReader.name(c));
+            }
+            if (can) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static boolean hasRules(final String kind) {
         return content.rules.containsKey(kind);
     }
@@ -189,29 +248,65 @@ public final class Brain {
     }
 
     static int bonus(final String kind, final Player ai, final Card c, final SpellAbility sa) {
-        int sum = 0;
+        return match(kind, ai, c, sa, false).sum;
+    }
+
+    /** What the rules of a kind say about a card. */
+    static final class Match {
+        int sum;
+        /** How to do it: the values of "do.target=me" and so on, from the strongest rules last. */
+        final Map<String, String> how = new HashMap<>();
+        private int strongest = Integer.MIN_VALUE;
+    }
+
+    /** With timed: only the rules that name a phase or a turn. */
+    static Match match(final String kind, final Player ai, final Card c, final SpellAbility sa, final boolean timed) {
+        final Match result = new Match();
         for (final Rule rule : content.rules.getOrDefault(kind, Collections.<Rule>emptyList())) {
-            boolean all = true;
+            boolean all = true, named = !timed;
             for (final Condition condition : rule.conditions) {
-                if (!isTrue(condition, ai, c, sa)) {
+                named |= condition.key.equals("phase") || condition.key.equals("myturn");
+                if (!condition.key.startsWith("do.") && !holds(condition, ai, c, sa)) {
                     all = false;
                     break;
                 }
             }
-            sum += all ? rule.bonus : 0;
+            if (!all || !named) {
+                continue;
+            }
+            result.sum += rule.bonus;
+            for (final Condition condition : rule.conditions) {
+                if (condition.key.startsWith("do.") && (rule.bonus >= result.strongest || !result.how.containsKey(condition.key))) {
+                    result.how.put(condition.key, condition.value);
+                }
+            }
+            result.strongest = Math.max(result.strongest, rule.bonus);
         }
-        return Math.max(-MOST_BONUS, Math.min(MOST_BONUS, sum));
+        result.sum = Math.max(-MOST_BONUS, Math.min(MOST_BONUS, result.sum));
+        return result;
     }
 
-    private static boolean isTrue(final Condition condition, final Player ai, final Card c, final SpellAbility sa) {
+    /** "!key" is the opposite. What this app does not know is false in both ways. */
+    private static boolean holds(final Condition condition, final Player ai, final Card c, final SpellAbility sa) {
+        final boolean not = condition.key.startsWith("!");
+        final String key = not ? condition.key.substring(1).trim() : condition.key;
+        if (ai.getSingleOpponent() == null || c == null && CARD_KEYS.contains(key)) {
+            return false;
+        }
+        final Boolean plan = Plans.isTrue(key, condition.value, condition::compares, condition::names, ai, c, sa);
+        if (plan != null) {
+            return plan != not;
+        }
+        return KEYS.contains(key) && isTrue(key, condition, ai, c, sa) != not;
+    }
+
+    private static final java.util.Set<String> KEYS = new java.util.HashSet<>(java.util.Arrays.asList("card", "type", "text", "cost", "power", "mydeck", "theirdeck",
+            "mylife", "theirlife", "myhand", "theirhand", "mylands", "theirlands", "mycreatures", "theircreatures", "attack", "turn", "phase", "ability", "mana", "storm",
+            "library", "iburied", "myturn", "ihave", "theyhave", "ihold", "hand.size", "hand.lands", "hand.fast", "hand.cheap"));
+
+    private static boolean isTrue(final String key, final Condition condition, final Player ai, final Card c, final SpellAbility sa) {
         final Player opponent = ai.getSingleOpponent();
-        if (opponent == null) {
-            return false;
-        }
-        if (c == null && CARD_KEYS.contains(condition.key)) {
-            return false;
-        }
-        switch (condition.key) {
+        switch (key) {
             case "card": return condition.names(DeckReader.name(c));
             case "type": return c.getType().hasStringType(condition.value);
             case "text": return condition.names(c.getOracleText());
@@ -234,11 +329,11 @@ public final class Brain {
             case "mana": return condition.compares(ComputerUtilMana.getAvailableManaEstimate(ai, true));
             case "storm": return condition.compares(ai.getGame().getStack().getSpellsCastThisTurn().size());
             case "library": return condition.compares(ai.getCardsIn(ZoneType.Library).size());
-            case "iburied": return ai.getCardsIn(ZoneType.Graveyard).anyMatch(h -> h.getName().equals(condition.value));
+            case "iburied": return condition.anyNamed(ai.getCardsIn(ZoneType.Graveyard));
             case "myturn": return condition.compares(ai.getGame().getPhaseHandler().isPlayerTurn(ai) ? 1 : 0);
-            case "ihave": return ai.isCardInPlay(condition.value);
-            case "theyhave": return opponent.isCardInPlay(condition.value);
-            case "ihold": return ai.getCardsIn(ZoneType.Hand).anyMatch(h -> java.util.Arrays.asList(condition.value.split("\\|")).contains(h.getName()));
+            case "ihave": return condition.anyNamed(ai.getCardsIn(ZoneType.Battlefield));
+            case "theyhave": return condition.anyNamed(opponent.getCardsIn(ZoneType.Battlefield));
+            case "ihold": return condition.anyNamed(ai.getCardsIn(ZoneType.Hand));
             case "hand.size": return condition.compares(handSize >= 0 ? handSize : ai.getCardsIn(ZoneType.Hand).size());
             case "hand.lands": return condition.compares(count(ai, h -> h.isLand()));
             case "hand.fast": return condition.compares(count(ai, h -> EchoLine.mana(h.getName()) > 0 || h.getName().equals("Mox Opal") || h.getName().equals("Mox Diamond")));

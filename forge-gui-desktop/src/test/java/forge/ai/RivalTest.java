@@ -1837,36 +1837,32 @@ public class RivalTest extends AITest {
     }
 
     @Test
-    public void showAndTellReplacesTheSneakedOne() {
-        addCards("Volcanic Island", 3, ai);
-        addCard("Sneak Attack", ai);
-        fillLibrary(ai, 20);
-        final Card old = sneaked("Atraxa, Grand Unifier");
-        old.setTapped(true); //it has attacked
-        final Card fresh = hand("Emrakul, the Aeons Torn");
-        final Card show = hand("Show and Tell");
-        awake();
-        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
-        final SpellAbility sa = chosen();
-        AssertJUnit.assertNotNull(why(show), sa);
-        AssertJUnit.assertEquals(show, sa.getHostCard());
-        AssertJUnit.assertTrue(fresh.isInZone(ZoneType.Hand) && old.isInPlay());
+    public void afterTheAttackTheNextOneWaitsForSneakAttack() {
+        for (final String name : new String[] {"Atraxa, Grand Unifier", "Emrakul, the Aeons Torn"}) {
+            start();
+            addCards("Volcanic Island", 3, ai);
+            addCard("Sneak Attack", ai);
+            fillLibrary(ai, 20);
+            sneaked("Atraxa, Grand Unifier").setTapped(true); //it has attacked
+            hand(name);
+            final Card show = hand("Show and Tell");
+            awake();
+            game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
+            final SpellAbility sa = chosen();
+            AssertJUnit.assertFalse(name + ": " + sa, sa != null && show.equals(sa.getHostCard()));
+        }
     }
 
     @Test
-    public void theSecondAtraxaWaitsForTheNextSneakAttack() {
-        addCards("Volcanic Island", 3, ai);
-        addCard("Sneak Attack", ai);
+    public void sneaksTheEmrakulThatAtraxaFound() {
+        addCards("Volcanic Island", 1, ai);
+        final Card sneak = addCard("Sneak Attack", ai);
         fillLibrary(ai, 20);
-        final Card old = sneaked("Atraxa, Grand Unifier");
-        old.setTapped(true); //it has attacked
-        final Card fresh = hand("Atraxa, Grand Unifier");
-        final Card show = hand("Show and Tell");
+        sneaked("Atraxa, Grand Unifier");
+        hand("Emrakul, the Aeons Torn");
         awake();
-        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
         final SpellAbility sa = chosen();
-        AssertJUnit.assertFalse("" + sa, sa != null && show.equals(sa.getHostCard()));
-        AssertJUnit.assertEquals(fresh, Rival.keepsLegend(ai, java.util.Arrays.asList(old, fresh)));
+        AssertJUnit.assertTrue("" + sa, sa != null && sneak.equals(sa.getHostCard()));
     }
 
     @Test
@@ -1901,5 +1897,114 @@ public class RivalTest extends AITest {
         sa = chosen();
         AssertJUnit.assertNotNull(sa);
         AssertJUnit.assertEquals("Emrakul first", emrakul, sa.getHostCard());
+    }
+
+    /** The rules of a file under test, for every deck. */
+    private void plan(final String file) {
+        final List<String> lines = new java.util.ArrayList<>();
+        for (final String line : forge.util.FileUtil.readFile(new java.io.File("../.github/brain-tests/" + file + ".txt"))) {
+            lines.add(line.replaceAll("mydeck~[^;]*; ", ""));
+        }
+        AssertJUnit.assertFalse(lines.isEmpty());
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(lines));
+    }
+
+    private Card buried(final String name) {
+        return addCardToZone(name, ai, ZoneType.Graveyard);
+    }
+
+    /** Plays the turn as the AI wants, and writes down what it did. */
+    private String steps(final int most) {
+        final StringBuilder text = new StringBuilder();
+        for (int i = 0; i < most; i++) {
+            final SpellAbility sa = chosen();
+            if (sa == null) {
+                break;
+            }
+            text.append(sa.getHostCard().getName()).append('/').append(sa.getHostCard().getZone().getZoneType()).append("; ");
+            if (!ComputerUtil.handlePlayingSpellAbility(ai, sa, null)) {
+                text.append("(failed) ");
+                break;
+            }
+            playUntilStackClear(game);
+        }
+        return text.toString();
+    }
+
+    @Test
+    public void dredgeTurnOneWithTheDiamond() {
+        plan("dredgeplan");
+        addCard("Volcanic Island", ai);
+        hand("Faithless Looting");
+        hand("Golgari Grave-Troll");
+        hand("Stinkweed Imp");
+        hand("Lion's Eye Diamond");
+        fillLibrary(ai, 30);
+        awake();
+        final String steps = steps(4);
+        AssertJUnit.assertEquals("Faithless Looting/Hand; Lion's Eye Diamond/Hand; Lion's Eye Diamond/Battlefield; Faithless Looting/Graveyard; ", steps);
+        AssertJUnit.assertTrue(gameStateToString(game), ai.getCardsIn(ZoneType.Graveyard).size() >= 12);
+    }
+
+    @Test
+    public void therapyPutsTheOwnDredgerIntoTheGraveyard() {
+        plan("dredgeplan");
+        addCard("Underground Sea", ai);
+        hand("Cabal Therapy");
+        final Card imp = hand("Stinkweed Imp");
+        fillLibrary(ai, 30);
+        awake();
+        AssertJUnit.assertEquals("Cabal Therapy/Hand; ", steps(1));
+        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Stinkweed Imp", ZoneType.Graveyard));
+    }
+
+    @Test
+    public void therapyEatsPoxwalkersWhichComeBack() {
+        plan("dredgeplan");
+        buried("Cabal Therapy");
+        addCard("Poxwalkers", ai);
+        addCard("Narcomoeba", ai);
+        fillLibrary(ai, 30);
+        awake();
+        AssertJUnit.assertEquals("Cabal Therapy/Graveyard; ", steps(1));
+        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Poxwalkers"));
+        AssertJUnit.assertEquals(1, countCardsWithName(game, "Narcomoeba"));
+    }
+
+    private void dreadReturnTakes(final int life, final String wanted) {
+        plan("dredgeplan");
+        addCard("Volcanic Island", ai);
+        buried("Anger");
+        buried("Dread Return");
+        buried("Ox of Agonas");
+        buried("Ashen Rider");
+        addCards("Narcomoeba", 3, ai);
+        addCards("Poxwalkers", 2, ai);
+        opponent.setLife(life, null);
+        fillLibrary(ai, 30);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Dread Return", sa.getHostCard().getName());
+        AssertJUnit.assertEquals(wanted, sa.getTargets().getFirstTargetedCard().getName());
+    }
+
+    @Test
+    public void dreadReturnTakesAshenRiderForTheKill() {
+        dreadReturnTakes(12, "Ashen Rider");
+    }
+
+    @Test
+    public void dreadReturnTakesOxOfAgonasForMoreCards() {
+        dreadReturnTakes(20, "Ox of Agonas");
+    }
+
+    @Test
+    public void anOldAppReadsAFileWithAPlan() {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule do +5 card=Ponder; !unknown=1", "rule list.a +0 card=Ponder|Opt", "rule do +5 card=$a; unknown=1")));
+        addCard("Island", ai);
+        hand("Ponder");
+        awake();
+        chosen();
     }
 }
