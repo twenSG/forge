@@ -130,7 +130,7 @@ final class FiveDuel {
             }
             if (shown < Integer.getInteger("show", 0) && result.equals("loss")) {
                 shown++;
-                for (final String end : death.ends) { System.out.println("LOG END " + shown + " " + end); }
+                for (final String had : death.ends) { System.out.println("LOG END " + shown + " " + had); }
                 final List<GameLogEntry> log = new ArrayList<>(game.getGameLog().getLogEntries(null));
                 Collections.reverse(log);
                 for (final GameLogEntry e : log) {
