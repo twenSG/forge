@@ -83,6 +83,7 @@ final class Plans {
                 return top != null && compares.test(ai.equals(top.getActivatingPlayer()) ? 1 : 0);
             case "margin": return compares.test(swing(ai) - ai.getSingleOpponent().getLife());
             case "pool": return compares.test(ai.getManaPool().totalMana());
+            case "blue": return compares.test(looksBlue(ai.getSingleOpponent()) ? 1 : 0);
             case "kill": return compares.test(2 * (ai.getGame().getStack().getSpellsCastThisTurn().size() + 1) - ai.getSingleOpponent().getLife()); //with Tendrils of Agony
             case "burst": return compares.test(EchoLine.burst(ai));
             case "fuel": return compares.test(EchoLine.fuel(ai));
@@ -90,6 +91,21 @@ final class Plans {
             case "opponent.board": return compares.test(count(ai.getSingleOpponent(), ZoneType.Battlefield, "@Creature&@untapped"));
             default: return null;
         }
+    }
+
+    /** Only from what the player has shown: blue cards, and lands that give or find blue mana. */
+    static boolean looksBlue(final Player p) {
+        if (p == null) {
+            return false;
+        }
+        for (final ZoneType zone : new ZoneType[] {ZoneType.Battlefield, ZoneType.Graveyard, ZoneType.Exile, ZoneType.Stack}) {
+            for (final Card c : p.getCardsIn(zone)) {
+                if (!c.isFaceDown() && (c.getColor().hasBlue() || c.isLand() && (c.getType().hasStringType("Island") || c.getOracleText().contains("Island") || c.getOracleText().contains("Add {U}")))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static ZoneType zone(final String name) {

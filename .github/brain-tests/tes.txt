@@ -6,7 +6,7 @@ rule list.blue +0 card=Island|Underground Sea|Volcanic Island|Tundra|Tropical Is
 # 1 the kill
 rule do +90 mydeck~TES|EPIC|Epic|Storm; card=Tendrils of Agony; kill>=0; do.target=them
 # 2 look at the hand of a blue deck once, if the rest is strong enough
-rule do +80 mydeck~TES|EPIC|Epic|Storm; card=Thoughtseize; from=Hand; count me library Gaea's Will>=1; count me library Tendrils of Agony>=1; fuel>=5; burst>=6; ihold=Beseech the Mirror; count them battlefield $blue>=1; storm<=2; do.target=them
+rule do +80 mydeck~TES|EPIC|Epic|Storm; card=Thoughtseize; from=Hand; count me library Gaea's Will>=1; count me library Tendrils of Agony>=1; fuel>=5; burst>=6; ihold=Beseech the Mirror; blue>=1; storm<=2; do.target=them
 # 3 rituals, Beseech the Mirror for Gaea's Will, all of it again, Beseech for Tendrils
 rule do +64 mydeck~TES|EPIC|Epic|Storm; card=$free; from=Hand; count me library Gaea's Will>=1; count me library Tendrils of Agony>=1; fuel>=5; burst>=6; ihold=Beseech the Mirror
 rule do +62 mydeck~TES|EPIC|Epic|Storm; card=$rituals; from=Hand; count me library Gaea's Will>=1; count me library Tendrils of Agony>=1; fuel>=5; burst>=6; ihold=Beseech the Mirror

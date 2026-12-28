@@ -244,6 +244,9 @@ final class EchoLine {
                 return finish;
             }
         }
+        if (Brain.number("echo.blue", 1) == 0 && Plans.looksBlue(ai.getSingleOpponent())) {
+            return null; //seven new cards for the opponent are also new counterspells
+        }
         if (cast != null && ai.getManaPool().totalMana() >= 3) {
             return cast; //the mana is there, and it does not wait
         }
