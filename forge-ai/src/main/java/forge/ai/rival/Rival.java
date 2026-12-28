@@ -719,9 +719,21 @@ public final class Rival {
                 continue;
             }
             final int bonus = Brain.bonus("play", ai, sa.getHostCard());
-            if (bonus > most && isPossible(ai, sa, canCast)) {
+            if (bonus <= most) {
+                continue;
+            }
+            if (isPossible(ai, sa, canCast)) {
                 best = sa;
                 most = bonus;
+                continue;
+            }
+            //free with Omniscience, or for another cost
+            for (final SpellAbility other : forge.ai.ComputerUtilAbility.getOriginalAndAltCostAbilities(java.util.Collections.singletonList(sa), ai)) {
+                if (other != sa && isPossible(ai, other, canCast)) {
+                    best = other;
+                    most = bonus;
+                    break;
+                }
             }
         }
         return best;
