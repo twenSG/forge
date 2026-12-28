@@ -1,0 +1,11 @@
+brain 1 sneak-counter
+rule list.key +0 card=Show and Tell|Omniscience|Sneak Attack|Emrakul, the Aeons Torn|Atraxa, Grand Unifier
+rule list.engine +0 card=Sneak Attack|Omniscience
+rule list.big +0 card=Atraxa, Grand Unifier|Emrakul, the Aeons Torn|Griselbrand|Omniscience
+rule list.now +0 card=Volcanic Island|Island|Steam Vents
+rule counter -70 mydeck~Sneak|Omni; type=Creature; cost<=3; !card=Thalia, Guardian of Thraben|Containment Priest|Drannith Magistrate|Collector Ouphe
+rule counter -40 mydeck~Sneak|Omni; card=Green Sun's Zenith|Ponder|Brainstorm|Stock Up|Once Upon a Time|Aether Vial|Expedition Map|Exploration
+rule counter +25 mydeck~Sneak|Omni; card=Force of Will|Force of Negation|Consign to Memory|Flusterstorm|Mindbreak Trap|Pyroblast|Red Elemental Blast; ihave=$engine
+rule pick.exile -60 mydeck~Sneak|Omni; source=Force of Will|Force of Negation; card=$key
+rule pick.exile +10 mydeck~Sneak|Omni; source=Force of Will|Force of Negation; card=Ponder|Brainstorm|Stock Up|Consign to Memory|Force of Negation|Flusterstorm
+end
