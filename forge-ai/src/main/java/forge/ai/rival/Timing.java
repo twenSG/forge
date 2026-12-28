@@ -115,8 +115,14 @@ final class Timing {
             return false;
         }
         final int mana = ComputerUtilMana.getAvailableManaEstimate(ai, true);
-        return hand.anyMatch(c -> !c.isLand() && c.getFirstSpellAbility() != null && isInstantDraw(c.getFirstSpellAbility()) && putsBack(c.getFirstSpellAbility()) && c.getCMC() <= mana)
+        return hand.anyMatch(c -> !c.isLand() && c.getFirstSpellAbility() != null && isInstantDraw(c.getFirstSpellAbility()) && putsBack(c.getFirstSpellAbility()) && c.getCMC() <= mana && (!Rival.has("N") || canPay(ai, c.getFirstSpellAbility())))
                 && ai.getLandsInPlay().anyMatch(c -> c.isUntapped() && c.getSpellAbilities().anyMatch(Timing::isFetch));
+    }
+
+    /** With the right colors: Ancient Tomb does not pay for a Brainstorm. */
+    private static boolean canPay(final Player ai, final SpellAbility sa) {
+        sa.setActivatingPlayer(ai);
+        return ComputerUtilMana.canPayManaCost(sa, ai, 0, false);
     }
 
     private static boolean isInstantDraw(final SpellAbility sa) {

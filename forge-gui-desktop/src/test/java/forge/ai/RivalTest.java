@@ -2371,4 +2371,51 @@ public class RivalTest extends AITest {
         final SpellAbility sa = chosen();
         AssertJUnit.assertTrue("" + sa, sa != null && land.equals(sa.getHostCard()));
     }
+
+    private void fetches(final String result) {
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && "Flooded Strand".equals(sa.getHostCard().getName()));
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        while (!game.getStack().isEmpty()) {
+            game.getStack().resolveStack();
+        }
+        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, result));
+    }
+
+    @Test
+    public void theFetchLandFindsTheColorOfTheHand() {
+        addCard("Ancient Tomb", ai);
+        addCard("Flooded Strand", ai);
+        hand("Ancient Tomb");
+        hand("Boseiju, Who Endures");
+        hand("Ponder");
+        hand("Brainstorm");
+        hand("Atraxa, Grand Unifier");
+        for (final String land : new String[] {"Savannah", "Plains", "Tundra", "Tropical Island"}) {
+            addCardToZone(land, ai, ZoneType.Library);
+        }
+        addCardToZone("Aluren", ai, ZoneType.Library);
+        awake();
+        ai.addMaxLandPlays(game.getNextTimestamp(), -1);
+        fetches("Tropical Island");
+    }
+
+    @Test
+    public void theFetchLandFindsTheSecondColor() {
+        addCard("Island", ai);
+        addCard("Flooded Strand", ai);
+        hand("Swords to Plowshares");
+        hand("Ponder");
+        for (final String land : new String[] {"Island", "Plains", "Volcanic Island"}) {
+            addCardToZone(land, ai, ZoneType.Library);
+        }
+        addCard("Grizzly Bears", opponent);
+        awake();
+        ai.addMaxLandPlays(game.getNextTimestamp(), -1);
+        SpellAbility sa = chosen();
+        for (int i = 0; i < 3 && sa != null && !sa.getHostCard().isLand(); i++) {
+            sa = play(sa);
+        }
+        fetches("Plains");
+    }
 }
