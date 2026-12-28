@@ -584,6 +584,7 @@ public class DamageDealAi extends DamageAiBase {
         if (chooseLethalValakutBatchTarget(ai, sa, tgt, dmg)) {
             return true;
         }
+        if (forge.ai.rival.Rival.aimsTogether(ai, sa, dmg)) { return true; }
 
         // Do not use if would kill self
         if ("SelfDamage".equals(logic) && ai.getLife() <= Integer.parseInt(source.getSVar("SelfDamageAmount"))) {

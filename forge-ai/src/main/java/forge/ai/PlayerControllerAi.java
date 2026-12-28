@@ -1587,6 +1587,7 @@ public class PlayerControllerAi extends PlayerController {
     @Override
     public void orderAndPlaySimultaneousSa(List<SpellAbility> activePlayerSAs) {
         final AiController brains = getAi();
+        forge.ai.rival.Rival.together(player, activePlayerSAs);
         final int previousValakutTriggers = brains.getSimultaneousValakutDamageTriggers();
         int valakutTriggers = 0;
         for (final SpellAbility pending : activePlayerSAs) {

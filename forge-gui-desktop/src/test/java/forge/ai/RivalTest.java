@@ -2225,4 +2225,32 @@ public class RivalTest extends AITest {
         sa = chosen();
         AssertJUnit.assertTrue("" + sa, sa != null && ring.equals(sa.getHostCard()));
     }
+
+    @Test
+    public void bowmastersKillASmallCreature() {
+        addCards("Swamp", 2, ai);
+        addCard("Dragon's Rage Channeler", opponent);
+        hand("Orcish Bowmasters");
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        playUntilStackClear(game);
+        AssertJUnit.assertEquals(gameStateToString(game), 0, countCardsWithName(game, "Dragon's Rage Channeler"));
+    }
+
+    @Test
+    public void bowmastersAnswerBrainstormAndKillTogether() {
+        addCards("Swamp", 2, ai);
+        addCard("Trinket Mage", opponent); //2/2
+        addCard("Island", opponent);
+        final Card archers = hand("Orcish Bowmasters");
+        awake();
+        opponentCasts("Brainstorm");
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && archers.equals(sa.getHostCard()));
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        playUntilStackClear(game);
+        AssertJUnit.assertEquals(gameStateToString(game), 0, countCardsWithName(game, "Trinket Mage"));
+    }
 }

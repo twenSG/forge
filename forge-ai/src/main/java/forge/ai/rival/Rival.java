@@ -45,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLB");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBO");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -415,6 +415,10 @@ public final class Rival {
         if (response != null) {
             return response;
         }
+        final SpellAbility archers = has("O") ? guard(() -> Pings.answer(ai, ai.getGame().getStack().peekAbility(), choices, canCast), null) : null;
+        if (archers != null) {
+            return archers;
+        }
         final SpellAbility lage = has("L") ? guard(() -> LandsLine.answer(ai, ai.getGame().getStack().peekAbility(), choices, canCast), null) : null;
         if (lage != null) {
             return lage;
@@ -429,6 +433,22 @@ public final class Rival {
         }
         final SpellAbility answer = has("y") ? guard(() -> GraveyardAnswer.find(ai, choices, canCast), null) : null;
         return answer == null && has("b") ? guard(() -> Timing.answer(ai, choices, canCast), null) : answer;
+    }
+
+    /** Triggers that go on the stack at the same time. */
+    public static void together(final Player ai, final List<SpellAbility> triggers) {
+        if (has("O") && plays(ai)) {
+            Pings.together(triggers);
+        }
+    }
+
+    /** Several small damage triggers kill one creature together: aims this one, or false for the original choice. */
+    public static boolean aimsTogether(final Player ai, final SpellAbility sa, final int damage) {
+        final Card c = has("O") && plays(ai) ? guard(() -> Pings.aim(ai, sa, damage), null) : null;
+        if (c != null) {
+            sa.getTargets().add(c);
+        }
+        return c != null;
     }
 
     /** What to do with an own spell or ability on the stack, or null for nothing. */
