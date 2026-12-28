@@ -21,6 +21,8 @@ rule do +68 mydeck~Mystic Forge; card=Karn, the Great Creator; from=Hand; !ihave
 # a fresh copy of The One Ring: protection again, no burden, and it is not tapped
 rule do +60 mydeck~Mystic Forge; card=The One Ring; from=Hand; count me battlefield The One Ring&@tapped>=1
 rule do +60 mydeck~Mystic Forge; card=The One Ring; from=Hand; ihave=The One Ring; mylife<=12
+rule do +60 mydeck~Mystic Forge; card=The One Ring; from=Hand; ihave=The One Ring; attack>=5
+rule do +60 mydeck~Mystic Forge; card=The One Ring; from=Hand; ihave=The One Ring; theirdeck~Energy; turn<=6
 # nothing happens on turn one: a new hand
 rule keep -6 mydeck~Mystic Forge; hand.size>=6
 rule keep +10 mydeck~Mystic Forge; ihold=Ancient Tomb|City of Traitors|Lotus Petal|Mox Opal|Urza's Workshop|Voltaic Key|Manifold Key
