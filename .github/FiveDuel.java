@@ -62,6 +62,7 @@ final class FiveDuel {
         if (only != null) { types.keySet().removeIf(k -> !Arrays.asList(only.replace('_', ' ').split("\\+")).contains(k)); }
         final String against = System.getProperty("against");
         if (against != null) { field.removeIf(d -> !names.get(d).contains(against.replace('_', ' '))); }
+        final java.util.Set<String> planned = new java.util.HashSet<>();
         final int[] logs = {0};
         int shown = 0;
         RivalLog.to(s -> { if (logs[0]++ < 40) { System.out.println("LOG " + s); } });
@@ -123,6 +124,13 @@ final class FiveDuel {
             for (final Player p : game.getRegisteredPlayers()) { life.append(' ').append(p.getLife()); }
             System.out.println("PAIR FIVE | " + names.get(a) + " | " + names.get(b) + " | " + result + " | turn " + game.getPhaseHandler().getTurn()
                     + " | life" + life + " | " + (System.currentTimeMillis() - start) / 1000 + "s");
+            int seat = 0;
+            for (final Player p : game.getRegisteredPlayers()) { //what the AI thinks that its deck is for
+                final Deck d = seat++ == 0 ? a : b;
+                if (planned.add(d.getName() + names.get(d))) {
+                    try { System.out.println("PAIR PLAN | " + names.get(d) + " | " + ((forge.ai.PlayerControllerAi) p.getController()).getAi().deckPlan(p)); } catch (RuntimeException e) { System.out.println("PAIR PLAN | " + e); }
+                }
+            }
             int side = 0;
             for (final Player p : game.getRegisteredPlayers()) {
                 if (!result.equals("none")) { System.out.println("PAIR HAND | " + names.get(side == 0 ? a : b).split("\\|")[0] + " | " + (result.equals("win") == (side == 0) ? "win" : "loss") + " | " + death.hands.get(p)); }
