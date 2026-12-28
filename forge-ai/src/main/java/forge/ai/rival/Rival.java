@@ -842,6 +842,12 @@ public final class Rival {
             }
             int power = 0;
             for (final Card small : creatures) {
+                if (!CombatUtil.canAttack(small)) {
+                    continue; //summoning sick: it costs no damage
+                }
+                if (small.getNetCombatDamage() > Brain.number("convoke.small", 2)) {
+                    return false;
+                }
                 power += Math.max(0, small.getNetCombatDamage());
             }
             return c.getNetPower() >= 4 && c.getNetPower() >= 2 * power;

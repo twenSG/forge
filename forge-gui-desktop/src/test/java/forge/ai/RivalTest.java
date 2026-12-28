@@ -160,6 +160,30 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals(why(hogaak), hogaak, sa.getHostCard());
     }
 
+    private SpellAbility hogaakPaidWith(final String big, final boolean sick) {
+        addCardToZone("Hogaak, Arisen Necropolis", ai, ZoneType.Graveyard);
+        for (int i = 0; i < 6; i++) {
+            addCardToZone("Ponder", ai, ZoneType.Graveyard);
+        }
+        addCard("Stitcher's Supplier", ai);
+        final Card c = addCard(big, ai);
+        awake();
+        c.setSickness(sick);
+        return chosen();
+    }
+
+    @Test
+    public void hogaakIsNotPaidWithABigAttacker() {
+        final SpellAbility sa = hogaakPaidWith("Gurmag Angler", false);
+        AssertJUnit.assertTrue("" + sa, sa == null || !"Hogaak, Arisen Necropolis".equals(sa.getHostCard().getName()));
+    }
+
+    @Test
+    public void hogaakIsPaidWithABigSickCreature() {
+        final SpellAbility sa = hogaakPaidWith("Gurmag Angler", true);
+        AssertJUnit.assertTrue("" + sa, sa != null && "Hogaak, Arisen Necropolis".equals(sa.getHostCard().getName()));
+    }
+
     private void cityOfTraitorsPaysFor(final String spell, final String result) {
         addCard("City of Traitors", ai);
         hand("Island");
