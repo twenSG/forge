@@ -95,8 +95,8 @@ final class EchoLine {
         return wish;
     }
 
-    /** Burning Wish, Lion's Eye Diamond in response, Echo of Eons from the sideboard: eight mana, with one Diamond in it. */
-    private static boolean canWish(final Player ai) {
+    /** All the mana of this turn: the pool, what is in play, and the rituals and free artifacts in the hand. */
+    static int burst(final Player ai) {
         int mana = ai.getManaPool().totalMana();
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
             mana += c.isUntapped() && !c.getManaAbilities().isEmpty() ? Math.max(1, mana(c.getName())) : 0;
@@ -104,7 +104,21 @@ final class EchoLine {
         for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
             mana += mana(c.getName());
         }
-        return count(ai, ZoneType.Battlefield, LED) + count(ai, ZoneType.Hand, LED) > 0 && count(ai, ZoneType.Sideboard, ECHO) > 0 && mana >= Brain.number("wish.mana", 8);
+        return mana;
+    }
+
+    /** The spells of this turn, with the rituals and free artifacts that are still in the hand. */
+    static int fuel(final Player ai) {
+        int spells = ai.getGame().getStack().getSpellsCastThisTurn().size();
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            spells += !c.isLand() && (mana(c.getName()) > 0 || c.getCMC() == 0 && c.isArtifact()) ? 1 : 0;
+        }
+        return spells;
+    }
+
+    /** Burning Wish, Lion's Eye Diamond in response, Echo of Eons from the sideboard: eight mana, with one Diamond in it. */
+    private static boolean canWish(final Player ai) {
+        return count(ai, ZoneType.Battlefield, LED) + count(ai, ZoneType.Hand, LED) > 0 && count(ai, ZoneType.Sideboard, ECHO) > 0 && burst(ai) >= Brain.number("wish.mana", 8);
     }
 
     /** The own Burning Wish is on the stack: now the hand may go. */

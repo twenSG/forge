@@ -80,6 +80,8 @@ final class Plans {
                 return top != null && compares.test(ai.equals(top.getActivatingPlayer()) ? 1 : 0);
             case "margin": return compares.test(swing(ai) - ai.getSingleOpponent().getLife());
             case "pool": return compares.test(ai.getManaPool().totalMana());
+            case "burst": return compares.test(EchoLine.burst(ai));
+            case "fuel": return compares.test(EchoLine.fuel(ai));
             case "handlands": return compares.test(count(ai, ZoneType.Hand, "@Land"));
             case "opponent.board": return compares.test(count(ai.getSingleOpponent(), ZoneType.Battlefield, "@Creature&@untapped"));
             default: return null;

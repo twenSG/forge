@@ -1,0 +1,8 @@
+brain 1 taxes-show
+# The opponent's Show and Tell: the card that stops Emrakul and Atraxa (a player's advice: a hate card comes in with it)
+rule search.battlefield +14 mydeck~Death; theirdeck~Sneak|Show|Omni; myturn<=0; card=Containment Priest
+rule search.battlefield +12 mydeck~Death; theirdeck~Sneak|Show|Omni; myturn<=0; card=Karakas; !ihave=Karakas
+rule search.battlefield +10 mydeck~Death; theirdeck~Sneak|Show|Omni; myturn<=0; card=Solitude
+rule search.battlefield +8 mydeck~Death; theirdeck~Sneak|Show|Omni; myturn<=0; card=Loran of the Third Path|Witch Enchanter
+rule search.battlefield +5 mydeck~Death; theirdeck~Sneak|Show|Omni; myturn<=0; card=Skyclave Apparition
+end

@@ -1,0 +1,7 @@
+brain 1 hogaak-delver
+# Against Delver decks: first kill what they have, then win slowly (a player's advice)
+rule play +9 mydeck~Hogaak; theirdeck~Delver|Tempo|Murktide; card=Fatal Push|Snuff Out|Witherbloom Command; theircreatures>=1
+rule play +8 mydeck~Hogaak; theirdeck~Delver|Tempo|Murktide; card=Orcish Bowmasters
+rule target +60 mydeck~Hogaak; theirdeck~Delver|Tempo|Murktide; card=Dragon's Rage Channeler|Delver of Secrets|Insectile Aberration|Murktide Regent|Cori-Steel Cutter
+rule counter +15 mydeck~Hogaak; theirdeck~Delver|Tempo|Murktide; card=Dragon's Rage Channeler|Delver of Secrets|Murktide Regent|Cori-Steel Cutter
+end

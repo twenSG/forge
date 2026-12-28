@@ -2009,4 +2009,49 @@ public class RivalTest extends AITest {
         awake();
         chosen();
     }
+
+    @Test
+    public void stormMakesGoblinsWithoutAKill() {
+        plan("teswarrens");
+        addCard("Badlands", ai);
+        addCard("Badlands", ai);
+        hand("Burning Wish");
+        hand("Lotus Petal");
+        hand("Lotus Petal");
+        hand("Rite of Flame");
+        hand("Lion's Eye Diamond");
+        addCardToZone("Empty the Warrens", ai, ZoneType.Sideboard);
+        awake();
+        final StringBuilder text = new StringBuilder();
+        for (int i = 0; i < 12; i++) {
+            final SpellAbility sa = chosen();
+            if (sa == null) {
+                break;
+            }
+            text.append(sa.getHostCard().getName()).append("; ");
+            AssertJUnit.assertTrue(text.toString(), ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+            if (!game.getStack().isEmpty() && game.getStack().peekAbility().getHostCard().getName().equals("Burning Wish")) {
+                continue; //the Diamond answers it
+            }
+            while (!game.getStack().isEmpty()) {
+                game.getStack().resolveStack();
+            }
+        }
+        AssertJUnit.assertTrue(text + gameStateToString(game), countCardsWithName(game, "Goblin Token") >= 10);
+    }
+
+    @Test
+    public void taxesPutsKarakasInWithShowAndTell() {
+        final List<String> lines = new java.util.ArrayList<>();
+        for (final String line : forge.util.FileUtil.readFile(new java.io.File("../.github/brain-tests/taxes.txt"))) {
+            lines.add(line.replaceAll("(my|their)deck~[^;]*; ", ""));
+        }
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(lines));
+        hand("Stoneforge Mystic");
+        hand("Karakas");
+        addCardToZone("Emrakul, the Aeons Torn", opponent, ZoneType.Hand);
+        opponentCasts("Show and Tell");
+        playUntilStackClear(game);
+        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Karakas"));
+    }
 }
