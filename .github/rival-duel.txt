@@ -1,5 +1,5 @@
 minutes=40
-seed=2320
+seed=2330
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Donly=Sneak_and_Show -Dfive=true,-Donly=Sneak_and_Show,-Dbrain=sneakfast
+opts=-Dfive=true,-Dbrain=all,-Donly=Azorius_Tempo+Beanstalk_Control+Selesnya_Depths+Death_and_Taxes,-Drival.not.C=A -Dfive=true,-Dbrain=all,-Donly=Azorius_Tempo+Beanstalk_Control+Selesnya_Depths+Death_and_Taxes
 play=Rival Rival on Legacy
