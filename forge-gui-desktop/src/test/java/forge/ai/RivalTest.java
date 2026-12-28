@@ -2259,7 +2259,7 @@ public class RivalTest extends AITest {
     }
 
     private String reanimates(final String... cards) {
-        plan("reanimator2");
+        plan("reanimator3");
         for (final String card : cards) {
             hand(card);
         }
