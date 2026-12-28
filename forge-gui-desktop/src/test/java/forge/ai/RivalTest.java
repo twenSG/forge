@@ -2438,12 +2438,14 @@ public class RivalTest extends AITest {
         final SpellAbility sa = chosen();
         AssertJUnit.assertTrue("" + sa, sa != null && depths.equals(sa.getHostCard()));
         AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        depths.setCounters(forge.game.card.CounterType.getType("ICE"), 10);
         final SpellAbility next = chosen();
         AssertJUnit.assertTrue(next + " " + why(ai.getLandsInPlay().stream().filter(c -> c.getName().equals("Thespian's Stage")).findFirst().get()) + ((PlayerControllerAi) ai.getController()).getAi().deckPlan(ai).combos + gameStateToString(game), next != null && "Thespian's Stage".equals(next.getHostCard().getName()));
     }
 
     @Test
     public void elvishReclaimerFindsDarkDepths() {
+        plan("depths");
         addCards("Savannah", 4, ai);
         addCard("Thespian's Stage", ai);
         addCard("Elvish Reclaimer", ai);

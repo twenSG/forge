@@ -1,0 +1,19 @@
+brain 1 depths-plan
+# Marit Lage: Crop Rotation, Elvish Reclaimer and Knight of the Reliquary find the half that is missing
+rule list.stage +0 card=Thespian's Stage
+rule list.finder +0 card=Elvish Reclaimer|Knight of the Reliquary
+rule land +20 mydeck~Depths; card=Thespian's Stage; ihave=Dark Depths; !ihave=$stage
+rule land +19 mydeck~Depths; card=Dark Depths; ihave=$stage; !ihave=Dark Depths; mylands>=2
+rule do +60 mydeck~Depths; card=$finder; from=Battlefield; ability~library; ihave=$stage; !ihave=Dark Depths; !ihold=Dark Depths; count me library Dark Depths>=1; mylands>=3
+rule do +60 mydeck~Depths; card=$finder; from=Battlefield; ability~library; ihave=Dark Depths; !ihave=$stage; !ihold=$stage; count me library $stage>=1; mylands>=3
+rule do +30 mydeck~Depths; card=$finder; from=Battlefield; ability~library; !ihave=Dark Depths; !ihave=$stage; !ihold=$stage; count me library $stage>=1; mylands>=3
+rule do +60 mydeck~Depths; card=Crop Rotation; from=Hand; ihave=$stage; !ihave=Dark Depths; !ihold=Dark Depths; count me library Dark Depths>=1; mana>=4
+rule do +60 mydeck~Depths; card=Crop Rotation; from=Hand; ihave=Dark Depths; !ihave=$stage; !ihold=$stage; count me library $stage>=1; mana>=4
+rule search.battlefield +40 mydeck~Depths; card=Thespian's Stage; ihave=Dark Depths; !ihave=$stage
+rule search.battlefield +40 mydeck~Depths; card=Dark Depths; ihave=$stage; !ihave=Dark Depths
+rule search.battlefield +20 mydeck~Depths; card=Thespian's Stage; source=$finder; !ihave=$stage; !ihave=Dark Depths
+rule pick.sacrifice -200 mydeck~Depths; card=Dark Depths|Thespian's Stage; source=$finder|Crop Rotation
+rule pick.sacrifice +40 mydeck~Depths; card=Flagstones of Trokair; source=$finder|Crop Rotation
+rule pick.sacrifice +20 mydeck~Depths; is=@tapped; source=$finder|Crop Rotation
+rule pick.sacrifice +10 mydeck~Depths; card=Bojuka Bog|Sejiri Steppe|Talon Gates of Madara|Dryad Arbor; source=$finder|Crop Rotation
+end
