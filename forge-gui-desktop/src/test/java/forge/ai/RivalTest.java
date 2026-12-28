@@ -2070,7 +2070,7 @@ public class RivalTest extends AITest {
 
     /** Turn one of The EPIC Storm with this hand: every step until the AI stops. */
     private String storm(final String... cards) {
-        plan("tes");
+        plan("tes2");
         for (final Card c : new CardCollection(ai.getCardsIn(ZoneType.Library))) {
             game.getAction().moveTo(ZoneType.None, c, null, null);
         }
@@ -2199,5 +2199,16 @@ public class RivalTest extends AITest {
         final String steps = landsTurn("Crop Rotation", "Yavimaya, Cradle of Growth");
         System.out.println("[ERROR] LANDS THREE " + steps + gameStateToString(game).replaceAll("(?s)Runeclaw Bear.*", ""));
         AssertJUnit.assertTrue(steps, steps.contains("Crop Rotation"));
+    }
+
+    @Test
+    public void stormFindsTheKillWithBeseech() {
+        addCard("Badlands", ai);
+        addCards("Lotus Petal", 1, ai);
+        addCard("Mox Opal", ai);
+        opponent.setLife(12, null);
+        final String steps = storm("Dark Ritual", "Beseech the Mirror", "Lotus Petal", "Lion's Eye Diamond", "Chrome Mox");
+        System.out.println("[ERROR] STORM FOUR " + steps);
+        AssertJUnit.assertTrue(steps, opponent.getLife() <= 0);
     }
 }

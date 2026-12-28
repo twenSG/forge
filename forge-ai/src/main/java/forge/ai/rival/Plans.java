@@ -85,6 +85,7 @@ final class Plans {
             case "pool": return compares.test(ai.getManaPool().totalMana());
             case "blue": return compares.test(looksBlue(ai.getSingleOpponent()) ? 1 : 0);
             case "kill": return compares.test(2 * (ai.getGame().getStack().getSpellsCastThisTurn().size() + 1) - ai.getSingleOpponent().getLife()); //with Tendrils of Agony
+            case "fuelkill": return compares.test(2 * (EchoLine.fuel(ai) + 1) - ai.getSingleOpponent().getLife()); //after all rituals and free artifacts
             case "burst": return compares.test(EchoLine.burst(ai));
             case "fuel": return compares.test(EchoLine.fuel(ai));
             case "handlands": return compares.test(count(ai, ZoneType.Hand, "@Land"));

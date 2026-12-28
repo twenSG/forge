@@ -1,0 +1,59 @@
+brain 1 tes-plan-2-no-echo-against-blue
+number echo.blue 0
+# The plan of a player for The EPIC Storm. It goes off early: a kill with Gaea's Will, else seven new cards, else Goblins.
+rule list.free +0 card=Lotus Petal|Lion's Eye Diamond|Chrome Mox|Mox Opal
+rule list.rituals +0 card=Dark Ritual|Rite of Flame|Cabal Ritual|Seething Song
+rule list.blue +0 card=Island|Underground Sea|Volcanic Island|Tundra|Tropical Island|Undercity Sewers|Flooded Strand|Polluted Delta|Misty Rainforest|Scalding Tarn
+# 0 a kill with what is there: all rituals and free artifacts, then the card that finds Tendrils
+rule do +84 mydeck~TES|EPIC|Epic|Storm; card=$free; from=Hand; ihold=Tendrils of Agony; fuelkill>=0; burst>=4
+rule do +82 mydeck~TES|EPIC|Epic|Storm; card=$rituals; from=Hand; ihold=Tendrils of Agony; fuelkill>=0; burst>=4
+rule do +84 mydeck~TES|EPIC|Epic|Storm; card=$free; from=Hand; ihold=Beseech the Mirror; fuelkill>=-2; burst>=4; count me library Tendrils of Agony>=1
+rule do +82 mydeck~TES|EPIC|Epic|Storm; card=$rituals; from=Hand; ihold=Beseech the Mirror; fuelkill>=-2; burst>=4; count me library Tendrils of Agony>=1
+rule do +84 mydeck~TES|EPIC|Epic|Storm; card=$free; from=Hand; ihold=Burning Wish; fuelkill>=-2; burst>=6; count me sideboard Tendrils of Agony>=1
+rule do +82 mydeck~TES|EPIC|Epic|Storm; card=$rituals; from=Hand; ihold=Burning Wish; fuelkill>=-2; burst>=6; count me sideboard Tendrils of Agony>=1
+rule do +84 mydeck~TES|EPIC|Epic|Storm; card=$free; from=Hand; ihold=Gamble; fuelkill>=-2; burst>=5; count me library Tendrils of Agony>=1
+rule do +82 mydeck~TES|EPIC|Epic|Storm; card=$rituals; from=Hand; ihold=Gamble; fuelkill>=-2; burst>=5; count me library Tendrils of Agony>=1
+rule do +78 mydeck~TES|EPIC|Epic|Storm; card=Beseech the Mirror; from=Hand; kill>=-2; count me library Tendrils of Agony>=1; count me battlefield @Artifact>=1
+rule do +76 mydeck~TES|EPIC|Epic|Storm; card=Burning Wish; from=Hand; kill>=-2; burst>=6; count me sideboard Tendrils of Agony>=1
+rule do +74 mydeck~TES|EPIC|Epic|Storm; card=Gamble; from=Hand; kill>=-2; burst>=5; count me library Tendrils of Agony>=1
+# without a plan for this turn, what makes storm stays in the hand
+rule wait -10 mydeck~TES|EPIC|Epic|Storm; card=Lotus Petal|Lion's Eye Diamond; from=Hand; storm<=2
+# 1 the kill
+rule do +90 mydeck~TES|EPIC|Epic|Storm; card=Tendrils of Agony; kill>=0; do.target=them
+# 2 look at the hand of a blue deck once, if the rest is strong enough
+rule do +80 mydeck~TES|EPIC|Epic|Storm; card=Thoughtseize; from=Hand; count me library Gaea's Will>=1; count me library Tendrils of Agony>=1; fuel>=5; burst>=6; ihold=Beseech the Mirror; blue>=1; storm<=2; do.target=them
+# 3 rituals, Beseech the Mirror for Gaea's Will, all of it again, Beseech for Tendrils
+rule do +64 mydeck~TES|EPIC|Epic|Storm; card=$free; from=Hand; count me library Gaea's Will>=1; count me library Tendrils of Agony>=1; fuel>=5; burst>=6; ihold=Beseech the Mirror
+rule do +62 mydeck~TES|EPIC|Epic|Storm; card=$rituals; from=Hand; count me library Gaea's Will>=1; count me library Tendrils of Agony>=1; fuel>=5; burst>=6; ihold=Beseech the Mirror
+rule do +60 mydeck~TES|EPIC|Epic|Storm; card=Beseech the Mirror; from=Hand; count me library Gaea's Will>=1; count me library Tendrils of Agony>=1; fuel>=5; burst>=6; storm>=4
+rule respond +60 mydeck~TES|EPIC|Epic|Storm; card=Lotus Petal|Lion's Eye Diamond; from=Battlefield; stack=Gaea's Will; stack.mine=1; do.color=B
+rule do +64 mydeck~TES|EPIC|Epic|Storm; card=$free; from=Graveyard
+rule do +62 mydeck~TES|EPIC|Epic|Storm; card=$rituals; from=Graveyard
+rule do +60 mydeck~TES|EPIC|Epic|Storm; card=Beseech the Mirror; from=Graveyard
+rule do +58 mydeck~TES|EPIC|Epic|Storm; card=Burning Wish; from=Graveyard
+rule search.exile +60 mydeck~TES|EPIC|Epic|Storm; card=Tendrils of Agony; kill>=0
+rule search.exile +50 mydeck~TES|EPIC|Epic|Storm; card=Gaea's Will; count me graveyard $rituals>=1; count me graveyard Dark Ritual|Rite of Flame|Cabal Ritual|Lotus Petal>=2
+rule search.exile +20 mydeck~TES|EPIC|Epic|Storm; card=Echo of Eons; ihave=Lion's Eye Diamond; blue<=0
+rule search.hand +60 mydeck~TES|EPIC|Epic|Storm; card=Tendrils of Agony; kill>=0
+rule pick.sacrifice +40 mydeck~TES|EPIC|Epic|Storm; source=Beseech the Mirror; is=@tapped
+rule pick.sacrifice +30 mydeck~TES|EPIC|Epic|Storm; source=Beseech the Mirror; card=Lotus Petal
+rule pick.sacrifice +20 mydeck~TES|EPIC|Epic|Storm; source=Beseech the Mirror; card=Chrome Mox|Mox Opal
+rule pick.sacrifice +10 mydeck~TES|EPIC|Epic|Storm; source=Beseech the Mirror; card=Lion's Eye Diamond
+# 4 Echo of Eons: one Diamond throws it away and pays, a second Diamond stays for the new hand
+rule do +56 mydeck~TES|EPIC|Epic|Storm; card=Echo of Eons; from=Graveyard; pool>=3; blue<=0
+rule do +50 mydeck~TES|EPIC|Epic|Storm; card=Lion's Eye Diamond; from=Battlefield; ihold=Echo of Eons; do.color=U; blue<=0
+rule do +50 mydeck~TES|EPIC|Epic|Storm; card=Lion's Eye Diamond; from=Battlefield; iburied=Echo of Eons; pool<=2; do.color=U; blue<=0
+rule do +48 mydeck~TES|EPIC|Epic|Storm; card=$free; from=Hand; ihold=Burning Wish|Gamble; ihold=Lion's Eye Diamond; !iburied=Echo of Eons; blue<=0
+rule do +48 mydeck~TES|EPIC|Epic|Storm; card=$free; from=Hand; ihold=Burning Wish|Gamble; ihave=Lion's Eye Diamond; !iburied=Echo of Eons; blue<=0
+rule do +46 mydeck~TES|EPIC|Epic|Storm; card=Burning Wish; from=Hand; ihave=Lion's Eye Diamond; count me sideboard Echo of Eons>=1; !ihold=Echo of Eons; !iburied=Echo of Eons; blue<=0
+rule search.hand +25 mydeck~TES|EPIC|Epic|Storm; card=Echo of Eons; ihave=Lion's Eye Diamond; !ihold=Echo of Eons; !iburied=Echo of Eons; kill<=-1
+rule pick.imprint +20 mydeck~TES|EPIC|Epic|Storm; card=Burning Wish; ihold=Gamble
+rule pick.imprint +20 mydeck~TES|EPIC|Epic|Storm; card=Beseech the Mirror; ihold=Burning Wish
+rule pick.imprint +15 mydeck~TES|EPIC|Epic|Storm; card=Veil of Summer|Hexing Squelcher|Song of Creation|Runehorn Hellkite
+# 5 Goblins, if no Diamond is there for Echo
+rule do +34 mydeck~TES|EPIC|Epic|Storm; card=Lion's Eye Diamond|Lotus Petal|Mox Opal|Chrome Mox; from=Hand; ihold=Burning Wish; count me sideboard Empty the Warrens>=1; turn<=4; storm<=7; fuel>=4; burst>=6
+rule do +32 mydeck~TES|EPIC|Epic|Storm; card=Dark Ritual|Rite of Flame|Cabal Ritual; from=Hand; ihold=Burning Wish; count me sideboard Empty the Warrens>=1; turn<=4; storm<=7; fuel>=4; burst>=6
+rule do +30 mydeck~TES|EPIC|Epic|Storm; card=Burning Wish; from=Hand; storm>=3; storm<=7; count me sideboard Empty the Warrens>=1; turn<=4; burst>=6
+rule search.hand +30 mydeck~TES|EPIC|Epic|Storm; card=Empty the Warrens; storm>=4; storm<=8; turn<=4
+rule do +60 mydeck~TES|EPIC|Epic|Storm; card=Empty the Warrens; from=Hand; storm>=4
+end
