@@ -47,6 +47,10 @@ final class FadingLand {
 
     /** Whether a card in the hand can be cast with the City, now or in the next turn, but not with another land in its place. */
     private static boolean needsCity(final Player ai, final Card city) {
+        final CardCollectionView hand = ai.getCardsIn(ZoneType.Hand);
+        if (hand.size() == 1 && hand.get(0).isLand()) {
+            return true; //nothing to cast yet, and the City makes more than the only land in its place
+        }
         int all = 0;
         for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
             all += mana(c);
