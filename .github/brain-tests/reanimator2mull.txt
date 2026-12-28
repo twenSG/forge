@@ -1,0 +1,65 @@
+brain 1 reanimator-plan-2-mulligan
+# The plan of a player for Rakdos Reanimator: a huge creature into the graveyard on turn one, back into play, and Griselbrand draws at once
+rule list.fat +0 card=Griselbrand|Atraxa, Grand Unifier|Archon of Cruelty|Borborygmos Enraged|Raph & Mikey, Troublemakers|Valgavoth, Terror Eater|Koma, World-Eater
+rule list.back +0 card=Reanimate|Animate Dead|Shallow Grave|Exhume|Necromancy
+rule list.out +0 card=Faithless Looting|Cabal Therapy|Unmask|Thoughtseize|Collective Brutality|Bitter Triumph|Careful Study|Chart a Course|Hapless Researcher|Putrid Imp
+# 0 a land that is untapped now, if this turn can be the turn
+rule list.now +0 card=Badlands|Underground Sea|Swamp|Snow-Covered Swamp|Bayou|Scrubland
+rule search.battlefield +9 mydeck~Reanimator; card=Badlands; ihold=$back; ihold=$out; ihold=$fat; mylands<=1
+rule search.battlefield +7 mydeck~Reanimator; card=$now; ihold=$back; ihold=$out; ihold=$fat; mylands<=1
+rule search.battlefield +7 mydeck~Reanimator; card=$now; ihold=$back; iburied=$fat; mylands<=1
+rule land +9 mydeck~Reanimator; card=$now; ihold=$back; ihold=$out; ihold=$fat; mylands<=1
+rule land +9 mydeck~Reanimator; card=$now; ihold=$back; iburied=$fat; mylands<=1
+# 1 Griselbrand in play: cards for life, before anything else
+rule do +95 mydeck~Reanimator; card=Griselbrand; from=Battlefield; mylife>=15; library>=10; do.times=2
+rule do +95 mydeck~Reanimator; card=Griselbrand; from=Battlefield; mylife<=14; mylife>=10; spare>=10; library>=10; do.times=1
+rule wait -10 mydeck~Reanimator; card=Griselbrand; from=Battlefield; mylife<=14; spare<=9
+# 2 a huge creature is in the graveyard: bring it back
+rule do +90 mydeck~Reanimator; card=Lotus Petal; from=Hand; iburied=$fat; ihold=$back; mana<=1
+rule do +88 mydeck~Reanimator; card=Dark Ritual; from=Hand; iburied=$fat; ihold=Animate Dead|Shallow Grave|Exhume; !ihold=Reanimate; mana<=1
+rule do +86 mydeck~Reanimator; card=Reanimate; from=Hand; iburied=$fat; mylife>=9
+rule do +84 mydeck~Reanimator; card=Animate Dead|Exhume|Necromancy; from=Hand; iburied=$fat
+rule do +82 mydeck~Reanimator; card=Shallow Grave; from=Hand; iburied=$fat; !ihave=$fat; phase=Main1
+rule pick.target +60 mydeck~Reanimator; source=Reanimate|Animate Dead|Necromancy; card=Griselbrand
+rule pick.target +50 mydeck~Reanimator; source=Reanimate|Animate Dead|Necromancy; card=Atraxa, Grand Unifier
+rule pick.target +40 mydeck~Reanimator; source=Reanimate|Animate Dead|Necromancy; card=Archon of Cruelty|Valgavoth, Terror Eater|Koma, World-Eater
+rule pick.target +30 mydeck~Reanimator; source=Reanimate|Animate Dead|Necromancy; card=$fat
+rule pick.target -25 mydeck~Reanimator; source=Reanimate; card=Griselbrand; mylife<=15
+rule pick.target -25 mydeck~Reanimator; source=Animate Dead|Necromancy; card=Griselbrand; mylife<=7
+rule pick.target +30 mydeck~Reanimator; source=Reanimate|Animate Dead|Necromancy; card=Archon of Cruelty; theircreatures>=1; theircreatures<=2; attack>=4
+rule pick.target -60 mydeck~Reanimator; source=Reanimate; power<=4
+rule pick.target -200 mydeck~Reanimator; source=Reanimate|Animate Dead|Necromancy; copy>=1
+rule wait -10 mydeck~Reanimator; card=Reanimate; mylife<=8
+rule wait -10 mydeck~Reanimator; card=Reanimate; mylife<=12; ihave=$fat
+rule wait -10 mydeck~Reanimator; card=Thoughtseize; mylife<=5
+rule wait -10 mydeck~Reanimator; card=Animate Dead; mylife<=7; count me graveyard $fat>=1; theircreatures<=0; ihave=$fat
+rule wait -10 mydeck~Reanimator; card=Dark Ritual; !iburied=$fat; !ihold=$out
+rule wait -10 mydeck~Reanimator; card=Dark Ritual; !ihold=$back; !ihold=Unmask|Collective Brutality
+rule wait -10 mydeck~Reanimator; card=$back; !iburied=$fat; count them graveyard @Creature&@big<=0; !count me graveyard @Creature&@big>=1
+# 3 put it there: the own hand is the target
+rule do +76 mydeck~Reanimator; card=Lotus Petal; from=Hand; ihold=$fat; ihold=$back; ihold=$out; !iburied=$fat; !ihave=$fat; mana<=2
+rule do +74 mydeck~Reanimator; card=Dark Ritual; from=Hand; ihold=$fat; ihold=$back; ihold=$out; !iburied=$fat; !ihave=$fat; mana<=2
+rule do +70 mydeck~Reanimator; card=Cabal Therapy; from=Hand; ihold=$fat; !iburied=$fat; !ihave=$fat; do.target=me; do.name=$fat
+rule do +68 mydeck~Reanimator; card=Unmask; from=Hand; free>=1; count me hand Thoughtseize|Cabal Therapy|Dark Ritual|Raph & Mikey, Troublemakers|Archon of Cruelty>=1; ihold=$fat; ihold=$back; !iburied=$fat; !ihave=$fat; do.target=me
+rule do +66 mydeck~Reanimator; card=Thoughtseize; from=Hand; ihold=$fat; ihold=$back; !iburied=$fat; !ihave=$fat; do.target=me
+rule do +69 mydeck~Reanimator; card=Faithless Looting; from=Hand; library>=4
+rule do +62 mydeck~Reanimator; card=Faithless Looting; from=Graveyard; library>=4; !iburied=$fat
+rule do +69 mydeck~Reanimator; card=Careful Study; from=Hand; library>=4
+rule do +60 mydeck~Reanimator; card=Chart a Course; from=Hand; ihold=$fat; !iburied=$fat; library>=4; phase=Main1
+rule pick.discard -15 mydeck~Reanimator; card=Force of Will|Brainstorm
+rule pick.discard +50 mydeck~Reanimator; card=Griselbrand; !iburied=$fat
+rule pick.discard +45 mydeck~Reanimator; card=Atraxa, Grand Unifier; !iburied=$fat
+rule pick.discard +40 mydeck~Reanimator; card=$fat
+rule pick.discard -30 mydeck~Reanimator; card=$back
+rule pick.discard -20 mydeck~Reanimator; card=Dark Ritual|Lotus Petal
+rule pick.discard +10 mydeck~Reanimator; type=Land; mylands>=2
+rule pick.exile +20 mydeck~Reanimator; source=Unmask; card=Thoughtseize|Cabal Therapy|Dark Ritual
+rule pick.exile +15 mydeck~Reanimator; source=Unmask; card=Raph & Mikey, Troublemakers|Archon of Cruelty|Unmask
+rule pick.exile -20 mydeck~Reanimator; source=Unmask; card=Griselbrand|Atraxa, Grand Unifier
+rule pick.exile -40 mydeck~Reanimator; source=Unmask; card=$back
+# no way to throw the creature away, or none to bring it back: no plan, a new hand
+rule keep -8 mydeck~Reanimator; hand.size>=6; !ihold=$out
+rule keep -8 mydeck~Reanimator; hand.size>=6; !ihold=$back; !ihold=Faithless Looting
+rule keep +5 mydeck~Reanimator; hand.size>=6; ihold=$out; ihold=$back; hand.lands>=1
+rule keep +5 mydeck~Reanimator; hand.size>=6; ihold=Faithless Looting; hand.lands>=1
+end

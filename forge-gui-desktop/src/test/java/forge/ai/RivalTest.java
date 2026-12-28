@@ -2259,7 +2259,7 @@ public class RivalTest extends AITest {
     }
 
     private String reanimates(final String... cards) {
-        plan("reanimator");
+        plan("reanimator2");
         for (final String card : cards) {
             hand(card);
         }
@@ -2288,5 +2288,16 @@ public class RivalTest extends AITest {
         final String steps = reanimates("Careful Study", "Atraxa, Grand Unifier", "Force of Will", "Reanimate", "Lotus Petal", "Underground Sea", "Brainstorm");
         System.out.println("[ERROR] REANIMATOR BLUE " + steps);
         AssertJUnit.assertEquals(steps, 1, countCardsWithName(game, "Atraxa, Grand Unifier"));
+    }
+
+    @Test
+    public void reanimatorDoesNotKillItself() {
+        ai.setLife(2, null);
+        addCard("Atraxa, Grand Unifier", ai);
+        addCards("Swamp", 3, ai);
+        buried("Archon of Cruelty");
+        final String steps = reanimates("Thoughtseize", "Reanimate", "Griselbrand", "Cabal Therapy");
+        System.out.println("[ERROR] REANIMATOR LOW " + steps);
+        AssertJUnit.assertEquals(steps, 2, ai.getLife());
     }
 }

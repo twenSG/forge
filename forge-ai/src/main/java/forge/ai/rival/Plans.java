@@ -85,6 +85,13 @@ final class Plans {
                 return top != null && compares.test(ai.equals(top.getActivatingPlayer()) ? 1 : 0);
             case "margin": return compares.test(swing(ai) - ai.getSingleOpponent().getLife());
             case "ringturns": return compares.test(ringTurns(ai));
+            case "spare": //the life that is left after the next attack
+                int attack = 0;
+                for (final Card creature : ai.getSingleOpponent().getCreaturesInPlay()) {
+                    attack += Math.max(0, creature.getNetCombatDamage());
+                }
+                return compares.test(ai.getLife() - attack);
+            case "copy": return c != null && compares.test(c.getType().isLegendary() && ai.isCardInPlay(c.getName()) ? 1 : 0);
             case "pool": return compares.test(ai.getManaPool().totalMana());
             case "blue": return compares.test(looksBlue(ai.getSingleOpponent()) ? 1 : 0);
             case "kill": return compares.test(2 * (ai.getGame().getStack().getSpellsCastThisTurn().size() + 1) - ai.getSingleOpponent().getLife()); //with Tendrils of Agony
