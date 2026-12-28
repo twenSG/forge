@@ -2282,4 +2282,11 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals(steps, 1, countCardsWithName(game, "Griselbrand"));
         AssertJUnit.assertEquals(steps, 6, ai.getLife());
     }
+
+    @Test
+    public void blueReanimatorTurnOne() {
+        final String steps = reanimates("Careful Study", "Atraxa, Grand Unifier", "Force of Will", "Reanimate", "Lotus Petal", "Underground Sea", "Brainstorm");
+        System.out.println("[ERROR] REANIMATOR BLUE " + steps);
+        AssertJUnit.assertEquals(steps, 1, countCardsWithName(game, "Atraxa, Grand Unifier"));
+    }
 }

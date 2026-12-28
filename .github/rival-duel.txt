@@ -1,5 +1,5 @@
 minutes=40
-seed=2200
-jobs=[0,1,2,3,4,5,6,7,8]
-opts=-Dfive=true,-Donly=Rakdos_Reanimator -Dfive=true,-Donly=Rakdos_Reanimator,-Dbrain=reanimator -Dfive=true,-Donly=Rakdos_Reanimator,-Dbrain=reanimatormull
+seed=2210
+jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13]
+opts=-Dfive=true,-Donly=Rakdos_Reanimator -Dfive=true,-Donly=Rakdos_Reanimator,-Dbrain=reanimator -Dfive=true,-Donly=Rakdos_Reanimator,-Dbrain=reanimatormull -Dfive=true,-Donly=Reanimator -Dfive=true,-Donly=Reanimator,-Dbrain=reanimator -Dfive=true,-Donly=The_EPIC_Storm -Dfive=true,-Donly=The_EPIC_Storm,-Dbrain=tes3
 play=Rival Rival on Legacy
