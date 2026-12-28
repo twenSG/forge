@@ -1,22 +1,25 @@
 brain 1 lands-plan-1
 # Marit Lage on turn two or three (a player's advice): both halves with Exploration and Mox Diamond, or Crop Rotation for the other half
 rule list.stage +0 card=Thespian's Stage
+rule list.spare +0 card=Riftstone Portal|Bojuka Bog|Karakas|Otawara, Soaring City|Boseiju, Who Endures|Blast Zone|Forest|Yavimaya, Cradle of Growth|Wasteland|Ghost Quarter|Ancient Tomb|The Tabernacle at Pendrell Vale|Maze of Ith|Glacial Chasm
 rule land +20 mydeck~Lands; card=Thespian's Stage; ihold=Dark Depths
 rule land +20 mydeck~Lands; card=Thespian's Stage; ihave=Dark Depths
 rule land +19 mydeck~Lands; card=Dark Depths; ihave=Thespian's Stage
 rule land +22 mydeck~Lands; card=Dark Depths; ihold=Riftstone Portal; ihold=Mox Diamond; !ihold=Thespian's Stage
 rule land +22 mydeck~Lands; card=Dark Depths; iburied=Riftstone Portal; !ihave=Dark Depths
-rule do +80 mydeck~Lands; card=Mox Diamond; from=Hand; handlands>=2
+rule do +80 mydeck~Lands; card=Mox Diamond; from=Hand; handlands>=2; count me hand $spare>=1
+rule wait -10 mydeck~Lands; card=Mox Diamond; count me hand $spare<=0; handlands<=2
 rule do +79 mydeck~Lands; card=Mox Diamond; from=Hand; handlands>=1; ihold=Life from the Loam
 rule do +70 mydeck~Lands; card=Exploration; from=Hand; !ihave=Exploration
 rule pick.discard +30 mydeck~Lands; card=Riftstone Portal; source=Mox Diamond
 rule pick.discard +20 mydeck~Lands; card=Bojuka Bog|Karakas|Otawara, Soaring City|Boseiju, Who Endures|Blast Zone; source=Mox Diamond
-rule pick.discard +10 mydeck~Lands; card=Forest|Yavimaya, Cradle of Growth|Wasteland|Ghost Quarter; source=Mox Diamond
+rule pick.discard +10 mydeck~Lands; card=Forest|Yavimaya, Cradle of Growth|Wasteland|Ghost Quarter|Ancient Tomb|Maze of Ith|Glacial Chasm|The Tabernacle at Pendrell Vale; source=Mox Diamond
 rule pick.discard -30 mydeck~Lands; card=Dark Depths|Thespian's Stage
 rule pick.discard -10 mydeck~Lands; card=Urza's Saga; source=Mox Diamond
 # Crop Rotation for the other half: first the mana of the land that is given away
 rule do +62 mydeck~Lands; type=Land; from=Battlefield; !card=Dark Depths|Urza's Saga; ihold=Crop Rotation; ihave=Dark Depths; !ihave=$stage; count me library $stage>=1; mana>=3; pool<=0; do.color=G
 rule do +61 mydeck~Lands; card=Crop Rotation; from=Hand; ihave=Dark Depths; !ihave=$stage; count me library $stage>=1; mana>=2; pool>=1
+rule wait -10 mydeck~Lands; card=Crop Rotation; ihave=Dark Depths; !ihave=$stage; mylands<=1; myturn>=1
 rule do +60 mydeck~Lands; card=Crop Rotation; from=Hand; ihave=$stage; !ihave=Dark Depths; count me library Dark Depths>=1; mana>=4
 rule search.battlefield +40 mydeck~Lands; card=Thespian's Stage; ihave=Dark Depths; !ihave=$stage
 rule search.battlefield +40 mydeck~Lands; card=Dark Depths; ihave=$stage; !ihave=Dark Depths

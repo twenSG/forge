@@ -1406,7 +1406,7 @@ public class AiController {
     }
 
     public CardCollection getCardsToDiscard(final int min, final int max, final CardCollection validCards, final SpellAbility sa) {
-        final CardCollection rivalDiscards = forge.ai.rival.Rival.throwsAway(player, sa, validCards, min);
+        final CardCollection rivalDiscards = forge.ai.rival.Rival.throwsAway(player, sa, validCards, min, max);
         if (rivalDiscards != null) { return rivalDiscards; }
         if (validCards.size() > min) {
             // the High Tide loop keeps its Stroke of Genius, High Tide, untap spells and counterspells

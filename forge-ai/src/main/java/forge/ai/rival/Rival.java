@@ -556,8 +556,12 @@ public final class Rival {
     }
 
     /** What to throw away from the own hand, or null for the original choice. */
-    public static CardCollection throwsAway(final Player ai, final SpellAbility sa, final CardCollectionView options, final int amount) {
-        return plays(ai) ? guard(() -> Plans.best("pick.discard", ai, sa, options, amount), null) : null;
+    public static CardCollection throwsAway(final Player ai, final SpellAbility sa, final CardCollectionView options, final int min, final int max) {
+        if (min == 0 && max > 0 && plays(ai)) { //"you may" (Mox Diamond)
+            final Card one = guard(() -> Plans.best("pick.discard", ai, sa, options), null);
+            return one == null ? null : new CardCollection(one);
+        }
+        return plays(ai) ? guard(() -> Plans.best("pick.discard", ai, sa, options, min), null) : null;
     }
 
     /** What may pay for a cost that sacrifices something. */
