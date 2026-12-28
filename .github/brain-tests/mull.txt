@@ -1,0 +1,439 @@
+brain 1 hands-1
+# which 7 cards win less than a new hand: from the opening hands of the test games
+rule group.Doomsday +0 own=Doomsday
+rule mull.Doomsday -73 hand.size>=7
+rule mull.Doomsday -8 ihold=Lion's Eye Diamond
+rule mull.Doomsday +8 ihold=Daze
+rule mull.Doomsday +30 ihold=Dark Ritual
+rule mull.Doomsday +11 ihold=Polluted Delta
+rule mull.Doomsday +26 ihold=Underground Sea
+rule mull.Doomsday +9 ihold=Street Wraith
+rule mull.Doomsday +10 ihold=Ponder
+rule mull.Doomsday +8 ihold=Undercity Sewers
+rule mull.Doomsday +15 ihold=Lotus Petal
+rule mull.Doomsday -6 ihold=Thoughtseize
+rule mull.Doomsday +11 ihold=Flow State
+rule mull.Doomsday +38 ihold=Personal Tutor
+rule mull.Doomsday +11 ihold=Misty Rainforest
+rule mull.Doomsday +8 ihold=Force of Will
+rule mull.Doomsday +15 ihold=Flooded Strand
+rule mull.Doomsday +8 ihold=Swamp
+rule mull.Doomsday +22 ihold=Tamiyo, Inquisitive Student
+rule mull.Doomsday -8 ihold=Thassa's Oracle
+rule mull.Doomsday +15 ihold=Consider
+rule mull.Doomsday +94 ihold=Doomsday
+rule mull.Doomsday +13 ihold=Verdant Catacombs
+rule mull.Doomsday +15 ihold=Brainstorm
+rule mull.Doomsday +12 ihold=Scalding Tarn
+rule mull.Doomsday -6 ihold=Fatal Push
+rule mull.Doomsday -9 ihold=Wasteland
+rule mull.Doomsday +15 ihold=Marsh Flats
+rule mull.Doomsday +12 count me hand Polluted Delta>=2
+rule mull.Doomsday +6 count me hand Ponder>=2
+rule mull.Doomsday +7 count me hand Doomsday>=2
+rule mull.Doomsday +9 count me hand Underground Sea>=2
+rule mull.Doomsday +6 count me hand Force of Will>=2
+rule mull.Doomsday +6 count me hand Brainstorm>=2
+rule mull.Doomsday +7 hand.lands>=1; hand.lands<=1
+rule mull.Doomsday +29 hand.lands>=2; hand.lands<=2
+rule mull.Doomsday +20 hand.lands>=3; hand.lands<=3
+rule mull.Doomsday -8 hand.lands>=5
+rule group.SewerCamCombo +0 own=Sewer-veillance Cam
+rule mull.SewerCamCombo -26 hand.size>=7
+rule mull.SewerCamCombo +8 ihold=Mishra's Bauble
+rule mull.SewerCamCombo +15 ihold=Urza's Saga
+rule mull.SewerCamCombo +22 ihold=Sewer-veillance Cam
+rule mull.SewerCamCombo +38 ihold=Painter's Servant
+rule mull.SewerCamCombo +11 ihold=Volcanic Island
+rule mull.SewerCamCombo +11 ihold=Fable of the Mirror-Breaker
+rule mull.SewerCamCombo -32 ihold=Pyroblast
+rule mull.SewerCamCombo +5 ihold=Legion Extruder
+rule mull.SewerCamCombo -8 ihold=Mountain
+rule mull.SewerCamCombo +11 ihold=Arid Mesa
+rule mull.SewerCamCombo +21 ihold=Emry, Lurker of the Loch
+rule mull.SewerCamCombo +15 ihold=Scalding Tarn
+rule mull.SewerCamCombo +6 ihold=Agatha's Soul Cauldron
+rule mull.SewerCamCombo -12 ihold=Ancient Tomb
+rule mull.SewerCamCombo +6 ihold=Chromatic Star
+rule mull.SewerCamCombo +17 ihold=Mox Opal
+rule mull.SewerCamCombo -5 ihold=Skateboard
+rule mull.SewerCamCombo +4 ihold=Melded Moxite
+rule mull.SewerCamCombo +8 ihold=Wooded Foothills
+rule mull.SewerCamCombo +11 ihold=Seat of the Synod
+rule mull.SewerCamCombo +18 ihold=Pinnacle Emissary
+rule mull.SewerCamCombo +44 ihold=Goblin Welder
+rule mull.SewerCamCombo +16 ihold=Urza's Bauble
+rule mull.SewerCamCombo +11 ihold=Goblin Engineer
+rule mull.SewerCamCombo +13 ihold=Phyrexian Dragon Engine
+rule mull.SewerCamCombo +21 ihold=Ensnaring Bridge
+rule mull.SewerCamCombo +10 ihold=Kappa Cannoneer
+rule mull.SewerCamCombo +7 ihold=Grindstone
+rule mull.SewerCamCombo +14 ihold=Cori-Steel Cutter
+rule mull.SewerCamCombo +13 ihold=Great Furnace
+rule mull.SewerCamCombo -13 ihold=Lion's Eye Diamond
+rule mull.SewerCamCombo -6 ihold=Chaos Defiler
+rule mull.SewerCamCombo -5 ihold=Lightning Bolt
+rule mull.SewerCamCombo +5 count me hand Urza's Saga>=2
+rule mull.SewerCamCombo +11 count me hand Goblin Welder>=2
+rule mull.SewerCamCombo -13 count me hand Lotus Petal>=2
+rule mull.SewerCamCombo +8 count me hand Mountain>=2
+rule mull.SewerCamCombo +5 count me hand Volcanic Island>=2
+rule mull.SewerCamCombo -17 count me hand Mox Opal>=2
+rule mull.SewerCamCombo +6 count me hand Goblin Engineer>=2
+rule mull.SewerCamCombo +6 hand.lands>=1; hand.lands<=1
+rule mull.SewerCamCombo +4 hand.lands>=2; hand.lands<=2
+rule mull.SewerCamCombo +7 hand.lands>=3; hand.lands<=3
+rule mull.SewerCamCombo +7 hand.lands>=4; hand.lands<=4
+rule mull.SewerCamCombo -27 hand.lands>=5
+rule group.HogaakTempo +0 own=Hogaak, Arisen Necropolis
+rule mull.HogaakTempo -32 hand.size>=7
+rule mull.HogaakTempo +5 ihold=Brainstorm
+rule mull.HogaakTempo +19 ihold=Stitcher's Supplier
+rule mull.HogaakTempo +4 ihold=Wasteland
+rule mull.HogaakTempo +11 ihold=Kaito, Bane of Nightmares
+rule mull.HogaakTempo +5 ihold=Underground Sea
+rule mull.HogaakTempo +30 ihold=Force of Will
+rule mull.HogaakTempo +4 ihold=Mockingbird
+rule mull.HogaakTempo +7 ihold=Misty Rainforest
+rule mull.HogaakTempo +4 ihold=Verdant Catacombs
+rule mull.HogaakTempo -4 ihold=Undercity Sewers
+rule mull.HogaakTempo +43 ihold=Moonshadow
+rule mull.HogaakTempo +32 ihold=Dark Matter Manipulator
+rule mull.HogaakTempo -5 ihold=Swamp
+rule mull.HogaakTempo +5 ihold=Daze
+rule mull.HogaakTempo +51 ihold=Orcish Bowmasters
+rule mull.HogaakTempo -4 ihold=Bayou
+rule mull.HogaakTempo +13 ihold=Brazen Borrower
+rule mull.HogaakTempo +9 ihold=Eumidian Hatchery
+rule mull.HogaakTempo -25 ihold=Cabal Therapy
+rule mull.HogaakTempo -13 count me hand Hogaak, Arisen Necropolis>=2
+rule mull.HogaakTempo +7 count me hand Verdant Catacombs>=2
+rule mull.HogaakTempo +16 count me hand Wasteland>=2
+rule mull.HogaakTempo +7 count me hand Daze>=2
+rule mull.HogaakTempo +11 count me hand Misty Rainforest>=2
+rule mull.HogaakTempo +35 count me hand Dark Matter Manipulator>=2
+rule mull.HogaakTempo +6 count me hand Moonshadow>=2
+rule mull.HogaakTempo +6 count me hand Force of Will>=2
+rule mull.HogaakTempo +22 count me hand Stitcher's Supplier>=2
+rule mull.HogaakTempo -5 count me hand Underground Sea>=2
+rule mull.HogaakTempo +5 hand.lands>=2; hand.lands<=2
+rule mull.HogaakTempo +6 hand.lands>=3; hand.lands<=3
+rule mull.HogaakTempo -6 hand.lands>=4; hand.lands<=4
+rule mull.HogaakTempo -26 hand.lands>=5
+rule group.Aluren +0 own=Aluren
+rule mull.Aluren -51 hand.size>=7
+rule mull.Aluren +55 ihold=Acererak the Archlich
+rule mull.Aluren -14 ihold=Lotus Petal
+rule mull.Aluren +39 ihold=Atraxa, Grand Unifier
+rule mull.Aluren +23 ihold=Ancient Tomb
+rule mull.Aluren +12 ihold=Stock Up
+rule mull.Aluren -16 ihold=Veil of Summer
+rule mull.Aluren +10 ihold=Misty Rainforest
+rule mull.Aluren +17 ihold=Polluted Delta
+rule mull.Aluren -13 ihold=Brainstorm
+rule mull.Aluren +45 ihold=Show and Tell
+rule mull.Aluren -11 ihold=Force of Will
+rule mull.Aluren +5 ihold=Flooded Strand
+rule mull.Aluren +5 ihold=Forest
+rule mull.Aluren +17 ihold=Omniscience
+rule mull.Aluren +4 ihold=Island
+rule mull.Aluren +8 ihold=Prismatic Vista
+rule mull.Aluren +15 ihold=Tropical Island
+rule mull.Aluren +13 ihold=Hedge Maze
+rule mull.Aluren -7 ihold=Ponder
+rule mull.Aluren -4 ihold=Bayou
+rule mull.Aluren +34 ihold=Aluren
+rule mull.Aluren +11 ihold=Boseiju, Who Endures
+rule mull.Aluren +10 ihold=Savannah
+rule mull.Aluren +5 count me hand Force of Will>=2
+rule mull.Aluren +8 count me hand Misty Rainforest>=2
+rule mull.Aluren -10 count me hand Lotus Petal>=2
+rule mull.Aluren -8 count me hand Acererak the Archlich>=2
+rule mull.Aluren -11 count me hand Show and Tell>=2
+rule mull.Aluren +32 count me hand Tropical Island>=2
+rule mull.Aluren -6 count me hand Ancient Tomb>=2
+rule mull.Aluren -9 count me hand Ponder>=2
+rule mull.Aluren +31 hand.lands>=2; hand.lands<=2
+rule mull.Aluren +19 hand.lands>=3; hand.lands<=3
+rule mull.Aluren -10 hand.lands>=4; hand.lands<=4
+rule mull.Aluren -41 hand.lands>=5
+rule group.SneakandShow +0 own=Sneak Attack
+rule mull.SneakandShow -116 hand.size>=7
+rule mull.SneakandShow +47 ihold=Emrakul, the Aeons Torn
+rule mull.SneakandShow +13 ihold=Lotus Petal
+rule mull.SneakandShow +31 ihold=Sneak Attack
+rule mull.SneakandShow +41 ihold=Ancient Tomb
+rule mull.SneakandShow +23 ihold=Stock Up
+rule mull.SneakandShow +26 ihold=Thundering Falls
+rule mull.SneakandShow +22 ihold=Scalding Tarn
+rule mull.SneakandShow +30 ihold=Volcanic Island
+rule mull.SneakandShow +22 ihold=Omniscience
+rule mull.SneakandShow +47 ihold=Atraxa, Grand Unifier
+rule mull.SneakandShow +23 ihold=Mountain
+rule mull.SneakandShow +25 ihold=Island
+rule mull.SneakandShow +19 ihold=Flooded Strand
+rule mull.SneakandShow +53 ihold=Show and Tell
+rule mull.SneakandShow +18 ihold=Polluted Delta
+rule mull.SneakandShow +18 ihold=Simian Spirit Guide
+rule mull.SneakandShow +12 ihold=Ponder
+rule mull.SneakandShow -8 ihold=Daze
+rule mull.SneakandShow +15 ihold=Force of Will
+rule mull.SneakandShow +15 ihold=Misty Rainforest
+rule mull.SneakandShow +9 ihold=Mistrise Village
+rule mull.SneakandShow +4 ihold=Prismari Charm
+rule mull.SneakandShow +51 ihold=Archon of Cruelty
+rule mull.SneakandShow +27 count me hand Scalding Tarn>=2
+rule mull.SneakandShow +9 count me hand Lotus Petal>=2
+rule mull.SneakandShow +6 count me hand Volcanic Island>=2
+rule mull.SneakandShow -15 count me hand Force of Will>=2
+rule mull.SneakandShow -7 count me hand Ponder>=2
+rule mull.SneakandShow +12 count me hand Ancient Tomb>=2
+rule mull.SneakandShow -8 count me hand Brainstorm>=2
+rule mull.SneakandShow +10 count me hand Stock Up>=2
+rule mull.SneakandShow +11 hand.lands>=1; hand.lands<=1
+rule mull.SneakandShow +28 hand.lands>=2; hand.lands<=2
+rule mull.SneakandShow +7 hand.lands>=3; hand.lands<=3
+rule mull.SneakandShow -16 hand.lands>=4; hand.lands<=4
+rule mull.SneakandShow -38 hand.lands>=5
+rule group.MysticForgeCombo +0 own=Mystic Forge
+rule mull.MysticForgeCombo -41 hand.size>=7
+rule mull.MysticForgeCombo +19 ihold=Urza's Workshop
+rule mull.MysticForgeCombo +4 ihold=Lotus Petal
+rule mull.MysticForgeCombo +44 ihold=Grim Monolith
+rule mull.MysticForgeCombo +4 ihold=Voltaic Key
+rule mull.MysticForgeCombo -23 ihold=The One Ring
+rule mull.MysticForgeCombo -7 ihold=Ancient Tomb
+rule mull.MysticForgeCombo +26 ihold=Ugin, Eye of the Storms
+rule mull.MysticForgeCombo +9 ihold=Karn, the Great Creator
+rule mull.MysticForgeCombo +30 ihold=Urza's Tower
+rule mull.MysticForgeCombo -6 ihold=Kozilek's Command
+rule mull.MysticForgeCombo -4 ihold=Mystic Forge
+rule mull.MysticForgeCombo +27 ihold=Planar Nexus
+rule mull.MysticForgeCombo +36 ihold=Glaring Fleshraker
+rule mull.MysticForgeCombo +4 ihold=Petrified Hamlet
+rule mull.MysticForgeCombo -18 ihold=Mishra's Research Desk
+rule mull.MysticForgeCombo -8 ihold=Trinisphere
+rule mull.MysticForgeCombo -5 ihold=Portable Hole
+rule mull.MysticForgeCombo -9 ihold=Pithing Needle
+rule mull.MysticForgeCombo -22 ihold=Disruptor Flute
+rule mull.MysticForgeCombo +6 ihold=Mox Opal
+rule mull.MysticForgeCombo -18 ihold=Soul-Guide Lantern
+rule mull.MysticForgeCombo +27 count me hand Urza's Workshop>=2
+rule mull.MysticForgeCombo -31 count me hand Ancient Tomb>=2
+rule mull.MysticForgeCombo +5 count me hand Urza's Tower>=2
+rule mull.MysticForgeCombo -4 count me hand Grim Monolith>=2
+rule mull.MysticForgeCombo -13 count me hand Lotus Petal>=2
+rule mull.MysticForgeCombo -4 count me hand Karn, the Great Creator>=2
+rule mull.MysticForgeCombo -10 count me hand Urza's Saga>=2
+rule mull.MysticForgeCombo +4 count me hand Planar Nexus>=2
+rule mull.MysticForgeCombo +34 count me hand Glaring Fleshraker>=2
+rule mull.MysticForgeCombo -16 hand.lands>=1; hand.lands<=1
+rule mull.MysticForgeCombo +21 hand.lands>=2; hand.lands<=2
+rule mull.MysticForgeCombo +24 hand.lands>=3; hand.lands<=3
+rule mull.MysticForgeCombo +16 hand.lands>=4; hand.lands<=4
+rule mull.MysticForgeCombo -5 hand.lands>=5
+rule group.LEDDredge +0 own=Golgari Grave-Troll
+rule mull.LEDDredge -9 hand.size>=7
+rule mull.LEDDredge -8 ihold=Cabal Therapy
+rule mull.LEDDredge +43 ihold=Breakthrough
+rule mull.LEDDredge -11 ihold=Dread Return
+rule mull.LEDDredge -12 ihold=Cephalid Coliseum
+rule mull.LEDDredge +16 ihold=Golgari Grave-Troll
+rule mull.LEDDredge +21 ihold=Lion's Eye Diamond
+rule mull.LEDDredge -9 ihold=Narcomoeba
+rule mull.LEDDredge -4 ihold=Poxwalkers
+rule mull.LEDDredge -5 ihold=Ashen Rider
+rule mull.LEDDredge +13 ihold=Scalding Tarn
+rule mull.LEDDredge +4 ihold=Underground Sea
+rule mull.LEDDredge -14 ihold=Island
+rule mull.LEDDredge +57 ihold=Faithless Looting
+rule mull.LEDDredge +10 ihold=Flooded Strand
+rule mull.LEDDredge +26 ihold=Otherworldly Gaze
+rule mull.LEDDredge +10 ihold=Stinkweed Imp
+rule mull.LEDDredge +21 ihold=Volcanic Island
+rule mull.LEDDredge -8 ihold=Mana Confluence
+rule mull.LEDDredge +75 ihold=Careful Study
+rule mull.LEDDredge +9 ihold=Mountain
+rule mull.LEDDredge +11 ihold=City of Brass
+rule mull.LEDDredge -7 ihold=Anger
+rule mull.LEDDredge -15 ihold=Ox of Agonas
+rule mull.LEDDredge -22 count me hand Breakthrough>=2
+rule mull.LEDDredge +8 count me hand Lion's Eye Diamond>=2
+rule mull.LEDDredge -27 count me hand Narcomoeba>=2
+rule mull.LEDDredge +22 count me hand Scalding Tarn>=2
+rule mull.LEDDredge -12 count me hand Stinkweed Imp>=2
+rule mull.LEDDredge -11 count me hand Cabal Therapy>=2
+rule mull.LEDDredge -16 count me hand Cephalid Coliseum>=2
+rule mull.LEDDredge +23 count me hand Faithless Looting>=2
+rule mull.LEDDredge -51 hand.lands>=1; hand.lands<=1
+rule mull.LEDDredge +5 hand.lands>=2; hand.lands<=2
+rule mull.LEDDredge +21 hand.lands>=3; hand.lands<=3
+rule mull.LEDDredge +5 hand.lands>=4; hand.lands<=4
+rule group.RakdosReanimator +0 own=Shallow Grave
+rule group.Reanimator +0 own=Reanimate
+rule group.TheEPICStorm +0 own=Beseech the Mirror|Burning Wish
+rule group.Lands +0 own=Exploration
+rule mull.Lands -19 hand.size>=7
+rule mull.Lands +18 ihold=Dark Depths
+rule mull.Lands +5 ihold=Boseiju, Who Endures
+rule mull.Lands +51 ihold=Exploration
+rule mull.Lands -14 ihold=Ancient Tomb
+rule mull.Lands +25 ihold=Thespian's Stage
+rule mull.Lands +7 ihold=Wasteland
+rule mull.Lands -5 ihold=Life from the Loam
+rule mull.Lands +4 ihold=Forest
+rule mull.Lands +16 ihold=Yavimaya, Cradle of Growth
+rule mull.Lands +29 ihold=Sphere of Resistance
+rule mull.Lands +19 ihold=Carnivorous Cultivator
+rule mull.Lands -23 ihold=Disruptor Flute
+rule mull.Lands +20 ihold=Icetill Explorer
+rule mull.Lands -9 ihold=Ghost Quarter
+rule mull.Lands +15 ihold=Mox Diamond
+rule mull.Lands +8 ihold=Urza's Saga
+rule mull.Lands +16 ihold=Expedition Map
+rule mull.Lands +18 ihold=Karakas
+rule mull.Lands -7 ihold=Pithing Needle
+rule mull.Lands +7 ihold=Skateboard
+rule mull.Lands -10 ihold=Blast Zone
+rule mull.Lands +21 ihold=The Tabernacle at Pendrell Vale
+rule mull.Lands -11 ihold=Otawara, Soaring City
+rule mull.Lands -28 count me hand Life from the Loam>=2
+rule mull.Lands -5 count me hand Mox Diamond>=2
+rule mull.Lands -9 count me hand Thespian's Stage>=2
+rule mull.Lands -7 count me hand Boseiju, Who Endures>=2
+rule mull.Lands -10 count me hand Urza's Saga>=2
+rule mull.Lands -11 count me hand Crop Rotation>=2
+rule mull.Lands -7 hand.lands>=1; hand.lands<=1
+rule mull.Lands -12 hand.lands>=2; hand.lands<=2
+rule mull.Lands +10 hand.lands>=3; hand.lands<=3
+rule mull.Lands +7 hand.lands>=4; hand.lands<=4
+rule group.Elves +0 own=Glimpse of Nature|Allosaurus Shepherd|Heritage Druid
+rule mull.Elves +1 hand.size>=7
+rule mull.Elves -40 ihold=Quirion Ranger
+rule mull.Elves +32 ihold=Gaea's Cradle
+rule mull.Elves +5 ihold=Wirewood Symbiote
+rule mull.Elves +7 ihold=Forest
+rule mull.Elves +7 ihold=Allosaurus Shepherd
+rule mull.Elves -7 ihold=Formidable Speaker
+rule mull.Elves -6 ihold=Green Sun's Zenith
+rule mull.Elves +19 ihold=Badgermole Cub
+rule mull.Elves +17 ihold=Natural Order
+rule mull.Elves +5 ihold=Elvish Mystic
+rule mull.Elves +4 ihold=Windswept Heath
+rule mull.Elves +14 ihold=Llanowar Elves
+rule mull.Elves -18 ihold=Craterhoof Behemoth
+rule mull.Elves +11 ihold=Fyndhorn Elves
+rule mull.Elves -9 ihold=Once Upon a Time
+rule mull.Elves -10 ihold=Dryad Arbor
+rule mull.Elves -11 ihold=Misty Rainforest
+rule mull.Elves +5 ihold=Vibrance
+rule mull.Elves -32 ihold=Atraxa, Grand Unifier
+rule mull.Elves -24 count me hand Gaea's Cradle>=2
+rule mull.Elves -14 count me hand Natural Order>=2
+rule mull.Elves +4 count me hand Quirion Ranger>=2
+rule mull.Elves -11 count me hand Formidable Speaker>=2
+rule mull.Elves -14 hand.lands>=1; hand.lands<=1
+rule mull.Elves +17 hand.lands>=2; hand.lands<=2
+rule mull.Elves +15 hand.lands>=3; hand.lands<=3
+rule mull.Elves -25 hand.lands>=5
+rule group.Eldrazi +0 own=Eldrazi Temple
+rule group.MarduEnergy +0 own=Guide of Souls; own=Orcish Bowmasters
+rule mull.MarduEnergy -29 hand.size>=7
+rule mull.MarduEnergy +29 ihold=Guide of Souls
+rule mull.MarduEnergy +27 ihold=Amped Raptor
+rule mull.MarduEnergy +32 ihold=Ocelot Pride
+rule mull.MarduEnergy +26 ihold=Ajani, Nacatl Pariah
+rule mull.MarduEnergy -5 ihold=Plains
+rule mull.MarduEnergy +21 ihold=Orcish Bowmasters
+rule mull.MarduEnergy +18 ihold=Swords to Plowshares
+rule mull.MarduEnergy +15 ihold=Voice of Victory
+rule mull.MarduEnergy -16 ihold=Goblin Bombardment
+rule mull.MarduEnergy -5 ihold=Badlands
+rule mull.MarduEnergy -5 ihold=Thoughtseize
+rule mull.MarduEnergy +28 ihold=Karakas
+rule mull.MarduEnergy -30 ihold=Cabal Therapy
+rule mull.MarduEnergy +14 ihold=Plateau
+rule mull.MarduEnergy -6 ihold=Scrubland
+rule mull.MarduEnergy -10 ihold=Staff of the Storyteller
+rule mull.MarduEnergy -25 ihold=Elegant Parlor
+rule mull.MarduEnergy -10 ihold=Silent Clearing
+rule mull.MarduEnergy -4 count me hand Arid Mesa>=2
+rule mull.MarduEnergy +6 count me hand Amped Raptor>=2
+rule mull.MarduEnergy +14 count me hand Voice of Victory>=2
+rule mull.MarduEnergy -19 count me hand Thoughtseize>=2
+rule mull.MarduEnergy +15 count me hand Guide of Souls>=2
+rule mull.MarduEnergy +23 count me hand Wasteland>=2
+rule mull.MarduEnergy +13 count me hand Swords to Plowshares>=2
+rule mull.MarduEnergy -8 count me hand Marsh Flats>=2
+rule mull.MarduEnergy +18 count me hand Ocelot Pride>=2
+rule mull.MarduEnergy +15 hand.lands>=3; hand.lands<=3
+rule mull.MarduEnergy -5 hand.lands>=4; hand.lands<=4
+rule mull.MarduEnergy -5 hand.lands>=5
+rule group.BorosEnergy +0 own=Guide of Souls; own=Ajani, Nacatl Pariah
+rule mull.BorosEnergy -30 hand.size>=7
+rule mull.BorosEnergy -13 ihold=Marsh Flats
+rule mull.BorosEnergy +4 ihold=Arid Mesa
+rule mull.BorosEnergy +28 ihold=Amped Raptor
+rule mull.BorosEnergy +21 ihold=Static Prison
+rule mull.BorosEnergy +10 ihold=Voice of Victory
+rule mull.BorosEnergy -10 ihold=Mountain
+rule mull.BorosEnergy -14 ihold=Lazotep Quarry
+rule mull.BorosEnergy +24 ihold=Swords to Plowshares
+rule mull.BorosEnergy +9 ihold=Ajani, Nacatl Pariah
+rule mull.BorosEnergy +39 ihold=Ocelot Pride
+rule mull.BorosEnergy -5 ihold=Hexing Squelcher
+rule mull.BorosEnergy +27 ihold=Karakas
+rule mull.BorosEnergy +4 ihold=Flooded Strand
+rule mull.BorosEnergy +36 ihold=Guide of Souls
+rule mull.BorosEnergy +4 ihold=Sand Scout
+rule mull.BorosEnergy +10 ihold=Sunbaked Canyon
+rule mull.BorosEnergy -5 ihold=Windswept Heath
+rule mull.BorosEnergy +10 ihold=Agate Instigator
+rule mull.BorosEnergy +20 ihold=Phlage, Titan of Fire's Fury
+rule mull.BorosEnergy +14 ihold=Thalia, Guardian of Thraben
+rule mull.BorosEnergy -11 ihold=Goblin Bombardment
+rule mull.BorosEnergy -5 count me hand Wasteland>=2
+rule mull.BorosEnergy -4 count me hand Arid Mesa>=2
+rule mull.BorosEnergy +11 count me hand Amped Raptor>=2
+rule mull.BorosEnergy +10 count me hand Guide of Souls>=2
+rule mull.BorosEnergy +10 count me hand Ocelot Pride>=2
+rule mull.BorosEnergy +14 count me hand Ajani, Nacatl Pariah>=2
+rule mull.BorosEnergy -15 count me hand Voice of Victory>=2
+rule mull.BorosEnergy -8 hand.lands>=2; hand.lands<=2
+rule mull.BorosEnergy +6 hand.lands>=3; hand.lands<=3
+rule mull.BorosEnergy +13 hand.lands>=4; hand.lands<=4
+rule mull.BorosEnergy -4 hand.lands>=5
+rule group.IzzetDelver +0 own=Lightning Bolt; own=Daze
+rule mull.IzzetDelver +3 hand.size>=7
+rule mull.IzzetDelver -8 ihold=Bloodstained Mire
+rule mull.IzzetDelver +22 ihold=Force of Will
+rule mull.IzzetDelver -13 ihold=Boomerang Basics
+rule mull.IzzetDelver -6 ihold=Scalding Tarn
+rule mull.IzzetDelver +34 ihold=Murktide Regent
+rule mull.IzzetDelver -9 ihold=Brainstorm
+rule mull.IzzetDelver +6 ihold=Flooded Strand
+rule mull.IzzetDelver +9 ihold=Unholy Heat
+rule mull.IzzetDelver +20 ihold=Dragon's Rage Channeler
+rule mull.IzzetDelver +14 ihold=Stormchaser's Talent
+rule mull.IzzetDelver +18 ihold=Misty Rainforest
+rule mull.IzzetDelver +4 ihold=Mishra's Bauble
+rule mull.IzzetDelver +6 ihold=Daze
+rule mull.IzzetDelver +9 ihold=Tamiyo, Inquisitive Student
+rule mull.IzzetDelver +5 ihold=Island
+rule mull.IzzetDelver +5 ihold=Volcanic Island
+rule mull.IzzetDelver +49 ihold=Delver of Secrets
+rule mull.IzzetDelver +5 ihold=Thundering Falls
+rule mull.IzzetDelver +15 ihold=Flow State
+rule mull.IzzetDelver +12 ihold=Urza's Bauble
+rule mull.IzzetDelver -10 count me hand Misty Rainforest>=2
+rule mull.IzzetDelver +7 count me hand Lightning Bolt>=2
+rule mull.IzzetDelver +24 count me hand Dragon's Rage Channeler>=2
+rule mull.IzzetDelver -10 count me hand Force of Will>=2
+rule mull.IzzetDelver -15 count me hand Ponder>=2
+rule mull.IzzetDelver -20 count me hand Daze>=2
+rule mull.IzzetDelver +24 hand.lands>=2; hand.lands<=2
+rule mull.IzzetDelver +13 hand.lands>=3; hand.lands<=3
+rule mull.IzzetDelver -22 hand.lands>=4; hand.lands<=4
+rule mull.IzzetDelver -29 hand.lands>=5
+rule group.AzoriusTempo +0 own=Swords to Plowshares; own=Daze
+end

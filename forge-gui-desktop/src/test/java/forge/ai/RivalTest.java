@@ -2549,4 +2549,29 @@ public class RivalTest extends AITest {
         AssertJUnit.assertTrue("" + sa, sa != null && keeper.equals(sa.getHostCard()));
         AssertJUnit.assertEquals(big, sa.getTargetCard());
     }
+
+    private Boolean elvesHand(final String... cards) {
+        plan("mull");
+        addCardToZone("Heritage Druid", ai, ZoneType.Library);
+        for (final String card : cards) {
+            hand(card);
+        }
+        return Rival.keepsHand(ai, 0);
+    }
+
+    @Test
+    public void theHandThatLosesGoesBack() {
+        AssertJUnit.assertEquals(Boolean.FALSE, elvesHand("Quirion Ranger", "Atraxa, Grand Unifier", "Craterhoof Behemoth", "Green Sun's Zenith", "Once Upon a Time", "Misty Rainforest", "Dryad Arbor"));
+    }
+
+    @Test
+    public void theHandThatWinsIsForTheOtherRules() {
+        AssertJUnit.assertFalse(Boolean.FALSE.equals(elvesHand("Gaea's Cradle", "Forest", "Llanowar Elves", "Natural Order", "Badgermole Cub", "Elvish Mystic", "Wirewood Symbiote")));
+    }
+
+    @Test
+    public void allRulesTogetherAreAFile() {
+        plan("all2");
+        AssertJUnit.assertTrue(Rival.plays(ai));
+    }
 }

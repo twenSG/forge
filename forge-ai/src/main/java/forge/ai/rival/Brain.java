@@ -100,7 +100,7 @@ public final class Brain {
     private static final class Content {
         String name = "", parts;
         final Map<String, Integer> numbers = new HashMap<>();
-        final Map<String, List<Rule>> rules = new HashMap<>();
+        final Map<String, List<Rule>> rules = new java.util.LinkedHashMap<>();
     }
 
     private static volatile Content content = new Content();
@@ -352,6 +352,34 @@ public final class Brain {
             result += what.test(c) ? 1 : 0;
         }
         return result;
+    }
+
+    /**
+     * Whether seven cards win less than a new hand, learned from the opening hands of many games. "rule group.Elves +0 own=Heritage
+     * Druid" says which deck it is, the first one that is true counts, and "rule mull.Elves -40 ihold=Atraxa, Grand Unifier" what
+     * each card is worth. Less than nothing together: a mulligan.
+     */
+    static boolean mulls(final Player ai) {
+        if (ai.getCardsIn(ZoneType.Hand).size() != 7) {
+            return false;
+        }
+        for (final String kind : new ArrayList<>(content.rules.keySet())) {
+            if (kind.startsWith("group.") && holds(kind, ai)) {
+                final String mull = "mull." + kind.substring(6);
+                return hasRules(mull) && bonus(mull, ai, null) < 0;
+            }
+        }
+        return false;
+    }
+
+    /** Whether all conditions of the first rule of a kind are true. */
+    private static boolean holds(final String kind, final Player ai) {
+        for (final Condition condition : content.rules.get(kind).get(0).conditions) {
+            if (!holds(condition, ai, null, null)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Whether to keep the opening hand; null: no rule says something. */
