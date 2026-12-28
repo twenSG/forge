@@ -98,7 +98,8 @@ final class FreeEngine {
         }
         boolean huge = false;
         for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
-            huge |= c.isCreature() && c.getNetPower() >= 7;
+            //never a second copy of the same legend: both would be sacrificed
+            huge |= c.isCreature() && c.getNetPower() >= 7 && !(c.getType().isLegendary() && ai.isCardInPlay(c.getName()));
         }
         if (!huge) {
             return null;

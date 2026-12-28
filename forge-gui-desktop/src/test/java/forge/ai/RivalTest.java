@@ -1805,4 +1805,39 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals("the fresh one stays", 0, rings.get(0).getCounters(forge.game.card.CounterType.getType("BURDEN")));
         AssertJUnit.assertTrue("protected", ai.hasKeyword("Protection from everything"));
     }
+
+    private Card sneaked(final String name) {
+        final Card c = addCard(name, ai);
+        c.addChangedSVars(java.util.Collections.singletonMap("EndOfTurnLeavePlay", "AtEOT"), game.getNextTimestamp(), 0);
+        return c;
+    }
+
+    @Test
+    public void showAndTellReplacesTheSneakedOne() {
+        addCards("Volcanic Island", 3, ai);
+        addCard("Sneak Attack", ai);
+        fillLibrary(ai, 20);
+        final Card old = sneaked("Atraxa, Grand Unifier");
+        old.setTapped(true); //it has attacked
+        final Card fresh = hand("Atraxa, Grand Unifier");
+        final Card show = hand("Show and Tell");
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(why(show), sa);
+        AssertJUnit.assertEquals(show, sa.getHostCard());
+        AssertJUnit.assertEquals(fresh, Rival.keepsLegend(ai, java.util.Arrays.asList(old, fresh)));
+    }
+
+    @Test
+    public void noSecondSneakAttackForTheSameLegend() {
+        addCards("Volcanic Island", 2, ai);
+        final Card sneak = addCard("Sneak Attack", ai);
+        fillLibrary(ai, 20);
+        sneaked("Emrakul, the Aeons Torn");
+        hand("Emrakul, the Aeons Torn");
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertFalse("" + sa, sa != null && sneak.equals(sa.getHostCard()));
+    }
 }

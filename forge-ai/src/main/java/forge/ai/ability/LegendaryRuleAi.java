@@ -30,6 +30,8 @@ public class LegendaryRuleAi extends SpellAbilityAi {
     @Override
     public Card chooseSingleCard(Player ai, SpellAbility sa, Iterable<Card> options, boolean isOptional, Player targetedPlayer, Map<String, Object> params) {
         // Choose a single legendary/planeswalker card to keep
+        final Card rivalKeeps = forge.ai.rival.Rival.keepsLegend(ai, options);
+        if (rivalKeeps != null) { return rivalKeeps; }
         CardCollection legends = new CardCollection(options);
         CardCollection badOptions = ComputerUtil.choosePermanentsToSacrifice(ai, legends, legends.size() -1, sa, false, false);
         legends.removeAll(badOptions);

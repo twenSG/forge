@@ -447,6 +447,24 @@ public final class Rival {
         return has("B") && plays(ai) ? guard(() -> Sideboard.plan(ai, main, sideboard), null) : null;
     }
 
+    /** Two legends with one name: the fresh Ring without burden, the creature that does not leave at end of turn; null: the original choice. */
+    public static Card keepsLegend(final Player ai, final Iterable<Card> options) {
+        return has("R") && plays(ai) ? guard(() -> {
+            Card best = null;
+            int least = 0;
+            boolean differs = false;
+            for (final Card c : options) {
+                final int bad = (c.hasSVar("EndOfTurnLeavePlay") ? 100 : 0) + c.getCounters(forge.game.card.CounterType.getType("BURDEN"));
+                differs |= best != null && bad != least;
+                if (best == null || bad < least) {
+                    best = c;
+                    least = bad;
+                }
+            }
+            return differs ? best : null;
+        }, null) : null;
+    }
+
     /** The One Ring: more cards than the hand can hold are still better cards, while the life and the library allow it. */
     public static boolean drawsWithTheRing(final Player ai, final int burden) {
         return has("R") && plays(ai) && guard(() -> ai.getLife() > 2 * (burden + 1) + Brain.number("ring.life", 5)
