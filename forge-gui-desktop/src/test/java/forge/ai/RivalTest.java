@@ -2535,8 +2535,8 @@ public class RivalTest extends AITest {
         addCardToZone("Fatal Push", ai, ZoneType.Graveyard);
         final Card goyf = hand("Nethergoyf");
         awake();
-        final SpellAbility sa = chosen();
-        AssertJUnit.assertTrue("" + sa, sa != null && goyf.equals(sa.getHostCard()));
+        final String why = why(goyf), steps = turn();
+        AssertJUnit.assertEquals(why + steps, 1, countCardsWithName(game, "Nethergoyf"));
     }
 
     @Test
