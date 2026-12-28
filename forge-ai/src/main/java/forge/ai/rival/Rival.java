@@ -480,7 +480,7 @@ public final class Rival {
 
     /** The One Ring: more cards than the hand can hold are still better cards, while the life and the library allow it. */
     public static boolean drawsWithTheRing(final Player ai, final int burden) {
-        return has("R") && plays(ai) && guard(() -> ai.getLife() > 2 * (burden + 1) + Brain.number("ring.life", 5)
+        return has("R") && plays(ai) && guard(() -> !Plans.ringKills(ai, burden) && ai.getLife() > 2 * (burden + 1) + Brain.number("ring.life", 5)
                 && ai.getCardsIn(ZoneType.Library).size() > burden + 8
                 && ai.getCardsIn(ZoneType.Hand).size() + burden + 1 <= Brain.number("ring.hand", 11), false);
     }
@@ -895,6 +895,8 @@ public final class Rival {
     public static boolean waits(final Player ai, final SpellAbility sa) {
         return waitsForCombat(ai, sa) || waitsForTheBrain(ai, sa)
                 || plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Plans.waits(ai, sa), false)
+                || has("R") && plays(ai) && sa.isActivatedAbility() && sa.getHostCard() != null && sa.getHostCard().getName().equals("The One Ring")
+                        && guard(() -> Plans.ringKills(ai, Plans.burden(sa.getHostCard())), false)
                 || has("L") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> LandsLine.waits(ai, sa), false)
                 || has("A") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> FreeEngine.waits(ai, sa), false)
                 || has("J") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> EchoLine.waits(ai, sa), false)

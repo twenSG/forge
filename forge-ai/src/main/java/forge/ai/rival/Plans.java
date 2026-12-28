@@ -18,6 +18,7 @@ import forge.game.GameObject;
 import forge.game.card.Card;
 import forge.game.card.CardCollection;
 import forge.game.card.CardUtil;
+import forge.game.card.CounterType;
 import forge.game.combat.CombatUtil;
 import forge.game.keyword.Keyword;
 import forge.game.phase.PhaseHandler;
@@ -82,6 +83,7 @@ final class Plans {
                 top = ai.getGame().getStack().isEmpty() ? null : ai.getGame().getStack().peekAbility();
                 return top != null && compares.test(ai.equals(top.getActivatingPlayer()) ? 1 : 0);
             case "margin": return compares.test(swing(ai) - ai.getSingleOpponent().getLife());
+            case "ringturns": return compares.test(ringTurns(ai));
             case "pool": return compares.test(ai.getManaPool().totalMana());
             case "blue": return compares.test(looksBlue(ai.getSingleOpponent()) ? 1 : 0);
             case "kill": return compares.test(2 * (ai.getGame().getStack().getSpellsCastThisTurn().size() + 1) - ai.getSingleOpponent().getLife()); //with Tendrils of Agony
@@ -162,6 +164,25 @@ final class Plans {
                 final Keyword keyword = Keyword.smartValueOf(word.substring(1));
                 return keyword != Keyword.UNDEFINED ? c.hasKeyword(keyword) : c.getType().hasStringType(word.substring(1));
         }
+    }
+
+    static int burden(final Card c) {
+        return c.getCounters(CounterType.getType("BURDEN"));
+    }
+
+    /** One more burden counter costs life in every turn from now on: how many turns that leaves. */
+    private static int ringTurns(final Player ai) {
+        int burden = 0;
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            burden = Math.max(burden, c.getName().equals("The One Ring") ? burden(c) : 0);
+        }
+        return ai.getLife() / (burden + 1);
+    }
+
+    /** Whether one more use of The One Ring kills its owner soon, with no fresh one in the hand that would take its place. */
+    static boolean ringKills(final Player ai, final int burden) {
+        return burden > 0 && ai.canLoseLife() && ai.getLife() < Brain.number("ring.turns", 4) * (burden + 1)
+                && !ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.getName().equals("The One Ring"));
     }
 
     /** The damage of an attack now, when each creature that can block stops the biggest one that is left. */

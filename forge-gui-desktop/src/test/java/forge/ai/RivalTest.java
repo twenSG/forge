@@ -2211,4 +2211,18 @@ public class RivalTest extends AITest {
         System.out.println("[ERROR] STORM FOUR " + steps);
         AssertJUnit.assertTrue(steps, opponent.getLife() <= 0);
     }
+
+    @Test
+    public void theOneRingDoesNotKillItsOwner() {
+        final Card ring = addCard("The One Ring", ai);
+        ring.setCounters(forge.game.card.CounterType.getType("BURDEN"), 4);
+        fillLibrary(ai, 30);
+        awake();
+        ai.setLife(14, null);
+        SpellAbility sa = chosen();
+        AssertJUnit.assertFalse("" + sa, sa != null && ring.equals(sa.getHostCard()));
+        ring.setCounters(forge.game.card.CounterType.getType("BURDEN"), 1);
+        sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && ring.equals(sa.getHostCard()));
+    }
 }
