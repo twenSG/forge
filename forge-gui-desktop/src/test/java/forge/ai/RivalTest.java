@@ -1854,6 +1854,7 @@ public class RivalTest extends AITest {
         AssertJUnit.assertNotNull(why(again), sa);
         AssertJUnit.assertEquals(again, sa.getHostCard());
         final Card emrakul = hand("Emrakul, the Aeons Torn");
+        awake();
         sa = chosen();
         AssertJUnit.assertNotNull(sa);
         AssertJUnit.assertEquals("Emrakul first", emrakul, sa.getHostCard());
