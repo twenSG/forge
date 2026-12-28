@@ -2015,7 +2015,10 @@ public class RivalTest extends AITest {
 
     @Test
     public void stormMakesGoblinsWithoutAKill() {
-        plan("teswarrens");
+        plan("storm"); //the solver; the rules of teswarrens are out
+        for (final String card : new String[] {"Lion's Eye Diamond", "Lion's Eye Diamond", "Lion's Eye Diamond", "Echo of Eons", "Tendrils of Agony"}) {
+            addCardToZone(card, ai, ZoneType.Library);
+        }
         addCard("Badlands", ai);
         addCard("Badlands", ai);
         hand("Burning Wish");
@@ -2046,7 +2049,7 @@ public class RivalTest extends AITest {
                 game.getStack().resolveStack();
             }
         }
-        AssertJUnit.assertTrue(text + gameStateToString(game), text.toString().endsWith("Burning Wish; Lion's Eye Diamond; Empty the Warrens; "));
+        AssertJUnit.assertTrue(text + gameStateToString(game), text.toString().endsWith("Empty the Warrens; "));
     }
 
     @Test
