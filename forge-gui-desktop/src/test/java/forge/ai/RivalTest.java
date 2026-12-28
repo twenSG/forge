@@ -2624,4 +2624,46 @@ public class RivalTest extends AITest {
         final String name = therapy();
         AssertJUnit.assertTrue(name, "Sneak Attack".equals(name) || "Show and Tell".equals(name) || "Omniscience".equals(name));
     }
+
+    @Test
+    public void theEngineDiesFirst() {
+        plan("early");
+        addCards("Tundra", 2, ai);
+        final Card pride = addCard("Ocelot Pride", opponent);
+        final Card swords = hand("Swords to Plowshares");
+        hand("Quantum Riddler");
+        hand("Ponder");
+        fillLibrary(ai, 20);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && swords.equals(sa.getHostCard()));
+        AssertJUnit.assertEquals(pride, sa.getTargetCard());
+    }
+
+    @Test
+    public void theBoltDoesNotGoToWhatItCannotKill() {
+        plan("early");
+        addCards("Volcanic Island", 2, ai);
+        final Card frog = addCard("Voice of Victory", opponent);
+        frog.addPTBoost(3, 3, game.getNextTimestamp(), 0);
+        hand("Lightning Bolt");
+        fillLibrary(ai, 20);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertFalse("" + sa, sa != null && frog.equals(sa.getTargetCard()));
+    }
+
+    @Test
+    public void cephalidIllusionistTurnsTheLibraryOver() {
+        plan("early");
+        addCard("Tundra", ai);
+        addCard("Nomads en-Kor", ai);
+        addCard("Cephalid Illusionist", ai);
+        for (int i = 0; i < 24; i++) {
+            addCardToZone(i == 0 ? "Thassa's Oracle" : i == 1 ? "Dread Return" : i < 5 ? "Narcomoeba" : "Island", ai, ZoneType.Library);
+        }
+        awake();
+        final String steps = turn();
+        AssertJUnit.assertTrue(steps + " library " + ai.getCardsIn(ZoneType.Library).size(), game.isGameOver() || ai.getCardsIn(ZoneType.Library).size() <= 3 && countCardsWithName(game, "Thassa's Oracle") > 0);
+    }
 }
