@@ -1926,7 +1926,9 @@ public class RivalTest extends AITest {
                 text.append("(failed) ");
                 break;
             }
-            playUntilStackClear(game);
+            if (!sa.isManaAbility()) {
+                playUntilStackClear(game); //which would empty the mana pool
+            }
         }
         return text.toString();
     }
