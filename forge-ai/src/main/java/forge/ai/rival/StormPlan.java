@@ -186,7 +186,7 @@ final class StormPlan {
         final String key = state.key() + state.life + mind.failed;
         if (!key.equals(mind.key)) {
             final long until = System.currentTimeMillis() + Brain.number("storm.ms", 1500);
-            mind.line = new StormTurn(types, key.hashCode(), Brain.number("storm.samples", 24), Brain.number("storm.nodes", 1500), Brain.number("storm.after", 10) / 100.0, until).best(state);
+            mind.line = new StormTurn(types, key.hashCode(), Brain.number("storm.samples", 36), Brain.number("storm.nodes", 1500), Brain.number("storm.after", 10) / 100.0, until).best(state);
             mind.key = key;
         }
         return mind.line;
@@ -201,7 +201,7 @@ final class StormPlan {
             return Brain.number("storm.danger", 15) / 100.0;
         }
         final int turn = (ai.getGame().getPhaseHandler().getTurn() + 1) / 2;
-        return Math.max(Brain.number("storm.least", 25), Brain.number("storm.go", 45) - Brain.number("storm.hurry", 5) * Math.max(0, turn - 2)) / 100.0;
+        return Math.max(Brain.number("storm.least", 20), Brain.number("storm.go", 35) - Brain.number("storm.hurry", 3) * Math.max(0, turn - 2)) / 100.0;
     }
 
     // ------------------------------------------------------------------------------------------------------- playing it
