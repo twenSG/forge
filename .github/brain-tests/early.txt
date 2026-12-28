@@ -3,7 +3,7 @@ brain 1 early-removal
 rule list.removal +0 card=Swords to Plowshares|Fatal Push|Lightning Bolt|Galvanic Discharge|Unholy Heat|Erode|Bitter Triumph|Snuff Out
 rule list.engine +0 card=Ocelot Pride|Guide of Souls|Ajani, Nacatl Pariah|Badgermole Cub|Ragavan, Nimble Pilferer|Dragon's Rage Channeler|Delver of Secrets|Tamiyo, Inquisitive Student|Psychic Frog|Orcish Bowmasters|Stoneforge Mystic|Voice of Victory|Heritage Druid|Priest of Titania|Goblin Welder|Goblin Engineer|Elvish Reclaimer|Phelia, Exuberant Shepherd
 rule do +25 card=Swords to Plowshares|Fatal Push|Erode; from=Hand; turn<=10; count them battlefield $engine>=1; do.target=$engine
-rule do +24 card=Lightning Bolt|Galvanic Discharge|Unholy Heat; from=Hand; turn<=10; count them battlefield $engine>=1; do.target=$engine
+rule do +24 card=Lightning Bolt|Galvanic Discharge|Unholy Heat; from=Hand; turn<=10; count them battlefield $engine&@left3>=1; do.target=$engine&@left3
 # Cephalid Breakfast
 rule list.pilot +0 card=Nomads en-Kor|Shuko
 rule do +90 card=$pilot; from=Battlefield; ihave=Cephalid Illusionist; library>=4; do.target=Cephalid Illusionist; do.times=30; own=Thassa's Oracle

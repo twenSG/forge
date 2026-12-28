@@ -160,6 +160,8 @@ final class Plans {
             case "@tapped": return c.isTapped();
             case "@sick": return c.isCreature() && c.isSick();
             case "@ready": return c.isCreature() && CombatUtil.canAttack(c);
+            case "@left1": case "@left2": case "@left3": case "@left4": //what so much damage kills
+                return c.isCreature() && c.getLethalDamage() <= word.charAt(5) - '0';
             case "@small": return c.isCreature() && c.getNetPower() <= 2;
             case "@big": return c.isCreature() && c.getNetPower() >= 5;
             case "@token": return c.isToken();
