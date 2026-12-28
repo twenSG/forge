@@ -226,6 +226,7 @@ final class Plans {
             final int times = number(step.match.how.get("do.times"), step.sa.isSpell() ? 20 : 1);
             if (done.getOrDefault(key(step.sa), 0) < times && isPossible(ai, step, canCast)) {
                 done.merge(key(step.sa), 1, Integer::sum);
+                EchoLine.forget();
                 final String name = step.match.how.get("do.name");
                 if (name != null) {
                     NAMES.put(ai, new String[] {step.sa.getHostCard().getName(), name, step.match.how.getOrDefault("do.target", "")});

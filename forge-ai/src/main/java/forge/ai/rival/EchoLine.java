@@ -90,6 +90,13 @@ final class EchoLine {
     private static final String WISH = "Burning Wish";
     private static volatile int wished = -1;
 
+    /** The rules file has a step of its own now. */
+    static void forget() {
+        wished = -1;
+        ends = -1;
+        planned = -1;
+    }
+
     private static SpellAbility wished(final Player ai, final SpellAbility wish) {
         wished = ai.getGame().getPhaseHandler().getTurn();
         return wish;
