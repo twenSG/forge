@@ -2666,4 +2666,15 @@ public class RivalTest extends AITest {
         final String steps = turn();
         AssertJUnit.assertTrue(steps + " library " + ai.getCardsIn(ZoneType.Library).size(), game.isGameOver() || ai.getCardsIn(ZoneType.Library).size() <= 3 && countCardsWithName(game, "Thassa's Oracle") > 0);
     }
+
+    @Test
+    public void flusterstormAsksForEachSpell() {
+        addCard("Island", ai);
+        final Card fluster = hand("Flusterstorm");
+        addCard("Swamp", opponent);
+        awake();
+        opponentCasts("Reanimate", addCardToZone("Griselbrand", opponent, ZoneType.Graveyard));
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && fluster.equals(sa.getHostCard()));
+    }
 }

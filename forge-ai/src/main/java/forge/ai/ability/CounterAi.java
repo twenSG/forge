@@ -135,7 +135,7 @@ public class CounterAi extends SpellAbilityAi {
                 setPayX = true;
                 toPay = Math.min(ComputerUtilCost.setMaxXValue(sa, ai, true), usableManaSources + 1);
             } else {
-                toPay = AbilityUtils.calculateAmount(source, unlessCost, sa);
+                toPay = AbilityUtils.calculateAmount(source, unlessCost, sa) * forge.ai.rival.Rival.copies(ai, sa);
             }
 
             if (toPay == 0) {
