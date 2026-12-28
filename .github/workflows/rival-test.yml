@@ -3,7 +3,7 @@ name: Test positions for Rival
 on:
   push:
     branches: [rival]
-    paths: ['forge-ai/**', 'forge-gui-desktop/src/test/java/forge/ai/RivalTest.java', '.github/workflows/rival-test.yml']
+    paths: ['.github/brain-tests/**', 'forge-ai/**', 'forge-gui-desktop/src/test/java/forge/ai/RivalTest.java', '.github/workflows/rival-test.yml']
 
 jobs:
   test:
