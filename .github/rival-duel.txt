@@ -1,5 +1,5 @@
 minutes=40
-seed=2220
+seed=2221
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]
 opts=-Dfive=true,-Donly=Rakdos_Reanimator -Dfive=true,-Donly=Rakdos_Reanimator,-Dbrain=reanimator2 -Dfive=true,-Donly=Rakdos_Reanimator,-Dbrain=reanimator2mull,-Dshow=12 -Dfive=true,-Donly=Reanimator -Dfive=true,-Donly=Reanimator,-Dbrain=reanimator2
 play=Rival Rival on Legacy

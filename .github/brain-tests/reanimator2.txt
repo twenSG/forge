@@ -12,7 +12,7 @@ rule land +9 mydeck~Reanimator; card=$now; ihold=$back; ihold=$out; ihold=$fat; 
 rule land +9 mydeck~Reanimator; card=$now; ihold=$back; iburied=$fat; mylands<=1
 # 1 Griselbrand in play: cards for life, before anything else
 rule do +95 mydeck~Reanimator; card=Griselbrand; from=Battlefield; mylife>=15; library>=10; do.times=2
-rule do +95 mydeck~Reanimator; card=Griselbrand; from=Battlefield; mylife<=14; mylife>=10; spare>=10; library>=10; do.times=1
+rule do +95 mydeck~Reanimator; card=Griselbrand; from=Battlefield; mylife<=14; mylife>=10; spare>=10; library>=10; do.times=2
 rule wait -10 mydeck~Reanimator; card=Griselbrand; from=Battlefield; mylife<=14; spare<=9
 # 2 a huge creature is in the graveyard: bring it back
 rule do +90 mydeck~Reanimator; card=Lotus Petal; from=Hand; iburied=$fat; ihold=$back; mana<=1
