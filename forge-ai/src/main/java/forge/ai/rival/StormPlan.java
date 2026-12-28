@@ -186,8 +186,8 @@ final class StormPlan {
         final String key = state.key() + state.life + mind.failed;
         if (!key.equals(mind.key)) {
             final long until = System.currentTimeMillis() + Brain.number("storm.ms", 1500);
-            final StormTurn search = new StormTurn(types, key.hashCode(), Brain.number("storm.samples", 36), Brain.number("storm.nodes", 1500), Brain.number("storm.after", 10) / 100.0, until);
-            search.goblin = (ai.getGame().getPhaseHandler().getTurn() <= 6 ? Brain.number("storm.goblin", 55) : Brain.number("storm.goblin.late", 25)) / 1000.0;
+            final StormTurn search = new StormTurn(types, key.hashCode(), Brain.number("storm.samples", 36), Brain.number("storm.nodes", 1500), Brain.number("storm.after", 15) / 100.0, until);
+            search.goblin = (ai.getGame().getPhaseHandler().getTurn() <= 6 ? Brain.number("storm.goblin", 40) : Brain.number("storm.goblin.late", 20)) / 1000.0;
             mind.line = search.best(state);
             mind.key = key;
         }
