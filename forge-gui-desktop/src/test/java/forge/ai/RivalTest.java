@@ -2026,7 +2026,13 @@ public class RivalTest extends AITest {
         for (int i = 0; i < 12; i++) {
             final SpellAbility sa = chosen();
             if (sa == null) {
-                break;
+                if (game.getStack().isEmpty()) {
+                    break;
+                }
+                while (!game.getStack().isEmpty()) {
+                    game.getStack().resolveStack();
+                }
+                continue;
             }
             text.append(sa.getHostCard().getName()).append("; ");
             AssertJUnit.assertTrue(text.toString(), ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
