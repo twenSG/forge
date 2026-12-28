@@ -1,5 +1,5 @@
-minutes=40
-seed=2250
-jobs=[0,1,2,3,4,5,6,7,8,9,10,11]
-opts=-Dfive=true,-Donly=Aluren -Dfive=true,-Donly=Aluren,-Dbrain=aluren2,-Dshow=8 -Dfive=true,-Donly=Sneak_and_Show -Dfive=true,-Donly=Sneak_and_Show,-Dbrain=sneak,-Dshow=8 -Dfive=true,-Donly=Lands -Dfive=true,-Donly=Lands,-Dbrain=lands2
+minutes=9
+seed=2251
+jobs=[0,1,2]
+opts=-Dfive=true,-Dshow=22,-Donly=Azorius_Tempo -Dfive=true,-Dshow=22,-Donly=Reanimator -Dfive=true,-Dshow=22,-Donly=Selesnya_Depths
 play=Rival Rival on Legacy

@@ -1904,7 +1904,7 @@ public class RivalTest extends AITest {
     private void plan(final String file) {
         final List<String> lines = new java.util.ArrayList<>();
         for (final String line : forge.util.FileUtil.readFile(new java.io.File("../.github/brain-tests/" + file + ".txt"))) {
-            lines.add(line.replaceAll("mydeck~[^;]*; ", ""));
+            lines.add(line.replaceAll("mydeck~[^;]*; (own=[^;]*; )?", ""));
         }
         AssertJUnit.assertFalse(lines.isEmpty());
         AssertJUnit.assertTrue(forge.ai.rival.Brain.use(lines));

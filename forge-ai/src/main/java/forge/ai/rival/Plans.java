@@ -73,6 +73,7 @@ final class Plans {
         switch (key) {
             case "from": return c != null && c.getZone() != null && names.test(c.getZone().getZoneType().name());
             case "is": return c != null && fits(c, value);
+            case "own": return ai.getAllCards().anyMatch(card -> ai.equals(card.getOwner()) && names.test(card.getName())); //the own deck list
             case "free": return sa != null && compares.test(sa.getPayCosts() == null || sa.getPayCosts().getTotalMana() == null || sa.getPayCosts().getTotalMana().isZero() ? 1 : 0);
             case "source": return sa != null && sa.getHostCard() != null && names.test(sa.getHostCard().getName());
             case "dredge": return c != null && compares.test(c.getKeywordMagnitude(Keyword.DREDGE));
