@@ -73,6 +73,7 @@ final class Plans {
         switch (key) {
             case "from": return c != null && c.getZone() != null && names.test(c.getZone().getZoneType().name());
             case "is": return c != null && fits(c, value);
+            case "free": return sa != null && compares.test(sa.getPayCosts() == null || sa.getPayCosts().getTotalMana() == null || sa.getPayCosts().getTotalMana().isZero() ? 1 : 0);
             case "source": return sa != null && sa.getHostCard() != null && names.test(sa.getHostCard().getName());
             case "dredge": return c != null && compares.test(c.getKeywordMagnitude(Keyword.DREDGE));
             case "left": return c != null && compares.test(ai.getCardsIn(ZoneType.Library).size() - c.getKeywordMagnitude(Keyword.DREDGE));

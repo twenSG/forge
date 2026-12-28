@@ -25,9 +25,9 @@ rule wait -10 mydeck~Rakdos Reanimator; card=$back; !iburied=$fat; count them gr
 rule do +76 mydeck~Rakdos Reanimator; card=Lotus Petal; from=Hand; ihold=$fat; ihold=$back; ihold=$out; !iburied=$fat; mana<=2
 rule do +74 mydeck~Rakdos Reanimator; card=Dark Ritual; from=Hand; ihold=$fat; ihold=$back; ihold=$out; !iburied=$fat; mana<=2
 rule do +70 mydeck~Rakdos Reanimator; card=Cabal Therapy; from=Hand; ihold=$fat; !iburied=$fat; do.target=me; do.name=$fat
-rule do +68 mydeck~Rakdos Reanimator; card=Unmask; from=Hand; ihold=$fat; ihold=$back; !iburied=$fat; do.target=me
+rule do +68 mydeck~Rakdos Reanimator; card=Unmask; from=Hand; free>=1; count me hand Thoughtseize|Cabal Therapy|Dark Ritual|Raph & Mikey, Troublemakers|Archon of Cruelty>=1; ihold=$fat; ihold=$back; !iburied=$fat; do.target=me
 rule do +66 mydeck~Rakdos Reanimator; card=Thoughtseize; from=Hand; ihold=$fat; ihold=$back; !iburied=$fat; do.target=me
-rule do +64 mydeck~Rakdos Reanimator; card=Faithless Looting; from=Hand; library>=4
+rule do +69 mydeck~Rakdos Reanimator; card=Faithless Looting; from=Hand; library>=4
 rule do +62 mydeck~Rakdos Reanimator; card=Faithless Looting; from=Graveyard; library>=4; !iburied=$fat
 rule pick.discard +50 mydeck~Rakdos Reanimator; card=Griselbrand; !iburied=$fat
 rule pick.discard +45 mydeck~Rakdos Reanimator; card=Atraxa, Grand Unifier; !iburied=$fat
