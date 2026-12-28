@@ -115,7 +115,7 @@ final class Timing {
             return false;
         }
         final int mana = ComputerUtilMana.getAvailableManaEstimate(ai, true);
-        return hand.anyMatch(c -> !c.isLand() && c.getFirstSpellAbility() != null && isInstantDraw(c.getFirstSpellAbility()) && putsBack(c.getFirstSpellAbility()) && c.getCMC() <= mana && (!Rival.has("N") || canPay(ai, c.getFirstSpellAbility())))
+        return hand.anyMatch(c -> !c.isLand() && c.getFirstSpellAbility() != null && isInstantDraw(c.getFirstSpellAbility()) && putsBack(c.getFirstSpellAbility()) && c.getCMC() <= mana && (!Rival.has("N", ai) || canPay(ai, c.getFirstSpellAbility())))
                 && ai.getLandsInPlay().anyMatch(c -> c.isUntapped() && c.getSpellAbilities().anyMatch(Timing::isFetch));
     }
 

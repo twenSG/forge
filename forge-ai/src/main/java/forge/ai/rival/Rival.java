@@ -54,6 +54,11 @@ public final class Rival {
     private Rival() {
     }
 
+    /** For duels: -Drival.not.N=B switches the part N off for player B only. */
+    static boolean has(final String part, final Player ai) {
+        return has(part) && !ai.getName().equals(System.getProperty("rival.not." + part));
+    }
+
     static boolean has(final String part) {
         return Brain.parts(DEFAULT_PARTS).contains(part);
     }
@@ -733,7 +738,7 @@ public final class Rival {
                 return half;
             }
         }
-        if (has("N") && destination == ZoneType.Battlefield && origin.contains(ZoneType.Library) && !hasWelderCam(ai) && !guard(() -> hasPiles(ai), false)) {
+        if (has("N", ai) && destination == ZoneType.Battlefield && origin.contains(ZoneType.Library) && !hasWelderCam(ai) && !guard(() -> hasPiles(ai), false)) {
             final Card land = guard(() -> FetchedLand.search(ai, options), null);
             if (land != null) {
                 fromTheBrain = true;
