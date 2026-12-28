@@ -1,0 +1,18 @@
+brain 1 sneak-fast
+rule list.key +0 card=Show and Tell|Omniscience|Sneak Attack|Emrakul, the Aeons Torn|Atraxa, Grand Unifier
+rule list.engine +0 card=Sneak Attack|Omniscience
+rule list.big +0 card=Atraxa, Grand Unifier|Emrakul, the Aeons Torn|Griselbrand|Omniscience
+rule list.now +0 card=Volcanic Island|Island|Steam Vents
+rule list.pieces +0 card=Show and Tell|Sneak Attack|Omniscience|Emrakul, the Aeons Torn|Atraxa, Grand Unifier|Griselbrand|Archon of Cruelty
+rule list.fast +0 card=Ancient Tomb|City of Traitors
+rule list.spells +0 card=Show and Tell|Sneak Attack
+# the faster the slam the better (a player's advice): 7 cards without any piece won 45 % (707 games), 6 cards 51 % (1,864)
+rule keep -8 mydeck~Sneak; hand.size>=7; !ihold=$pieces
+rule keep +4 mydeck~Sneak; ihold=$fast; ihold=$spells; ihold=$big
+rule land +20 mydeck~Sneak; card=$fast; ihold=Lotus Petal|Simian Spirit Guide; ihold=Show and Tell; ihold=$big; mylands<=0
+rule land +20 mydeck~Sneak; card=$fast; ihold=$spells; ihold=$big; mylands>=1; mylands<=3; !ihave=$fast
+rule do +84 mydeck~Sneak|Omni; card=Lotus Petal; from=Hand; ihold=Show and Tell; ihold=$big; mana>=2; mana<=2; phase=Main1
+rule do +80 mydeck~Sneak|Omni; card=Show and Tell; from=Hand; ihold=$big; !ihave=Sneak Attack; !ihave=Omniscience
+rule do +78 mydeck~Sneak|Omni; card=Sneak Attack; from=Hand; ihold=Atraxa, Grand Unifier|Emrakul, the Aeons Torn|Griselbrand; !ihave=Sneak Attack
+rule search.battlefield +9 mydeck~Sneak|Omni; card=$now; ihold=Show and Tell|Sneak Attack; mylands>=2; mylands<=4
+end

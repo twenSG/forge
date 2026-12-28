@@ -2472,4 +2472,26 @@ public class RivalTest extends AITest {
         }
         AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Dark Depths"));
     }
+
+    private void slams(final String... cards) {
+        plan("sneakfast");
+        for (final String card : cards) {
+            hand(card);
+        }
+        fillLibrary(ai, 20);
+        awake();
+        final String steps = turn();
+        AssertJUnit.assertEquals(steps, 1, countCardsWithName(game, "Emrakul, the Aeons Torn"));
+    }
+
+    @Test
+    public void showAndTellOnTurnOne() {
+        slams("Volcanic Island", "Ancient Tomb", "Lotus Petal", "Show and Tell", "Emrakul, the Aeons Torn", "Ponder");
+    }
+
+    @Test
+    public void showAndTellOnTurnTwo() {
+        addCard("Volcanic Island", ai);
+        slams("Island", "Ancient Tomb", "Show and Tell", "Emrakul, the Aeons Torn", "Ponder");
+    }
 }
