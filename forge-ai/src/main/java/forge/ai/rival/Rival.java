@@ -45,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOIN");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINC");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -433,6 +433,10 @@ public final class Rival {
         if (lage != null) {
             return lage;
         }
+        final SpellAbility keeper = has("C", ai) ? guard(() -> Marked.protect(ai, ai.getGame().getStack().peekAbility(), choices, canCast), null) : null;
+        if (keeper != null) {
+            return keeper;
+        }
         final SpellAbility stop = has("z") ? guard(() -> StopOracle.find(ai, choices, canCast), null) : null;
         if (stop != null) {
             return stop;
@@ -575,6 +579,10 @@ public final class Rival {
             if (sweeper != null) {
                 return sweeper;
             }
+        }
+        final SpellAbility ending = has("C", ai) ? guard(() -> Marked.ending(ai, choices, canCast), null) : null;
+        if (ending != null) {
+            return ending;
         }
         final SpellAbility warp = has("S") ? guard(() -> Unused.warps(ai, choices, canCast), null) : null;
         if (warp != null) {
@@ -939,9 +947,15 @@ public final class Rival {
         return plays(ai) && c.getFirstSpellAbility() != null && guard(() -> Plans.waits(ai, c.getFirstSpellAbility()), false);
     }
 
+    /** Whether the mark AI:RemoveDeck:All does not count for the card. */
+    public static boolean knows(final Card c) {
+        return guard(() -> Marked.isSimple(c), false);
+    }
+
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
         return waitsForCombat(ai, sa) || waitsForTheBrain(ai, sa)
+                || plays(ai) && Marked.waits(sa)
                 || plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Plans.waits(ai, sa), false)
                 || has("R") && plays(ai) && sa.isActivatedAbility() && sa.getHostCard() != null && sa.getHostCard().getName().equals("The One Ring")
                         && guard(() -> Plans.ringKills(ai, Plans.burden(sa.getHostCard())), false)

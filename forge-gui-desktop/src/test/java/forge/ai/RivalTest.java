@@ -2494,4 +2494,59 @@ public class RivalTest extends AITest {
         addCard("Volcanic Island", ai);
         slams("Island", "Ancient Tomb", "Show and Tell", "Emrakul, the Aeons Torn", "Ponder");
     }
+
+    private Card ending(final String target, final String... lands) {
+        for (final String land : lands) {
+            addCard(land, ai);
+        }
+        final Card ending = hand("Prismatic Ending");
+        final Card c = addCard(target, opponent);
+        awake();
+        final SpellAbility sa = chosen();
+        if (sa == null || !ending.equals(sa.getHostCard())) {
+            return null;
+        }
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        playUntilStackClear(game);
+        AssertJUnit.assertEquals(gameStateToString(game), 0, countCardsWithName(game, target));
+        return c;
+    }
+
+    @Test
+    public void prismaticEndingForOneMana() {
+        AssertJUnit.assertNotNull(ending("Ocelot Pride", "Tundra", "Island"));
+    }
+
+    @Test
+    public void prismaticEndingWithTwoColors() {
+        AssertJUnit.assertNotNull(ending("Orcish Bowmasters", "Tundra", "Island"));
+    }
+
+    @Test
+    public void prismaticEndingNeedsTheColors() {
+        AssertJUnit.assertNull(ending("Orcish Bowmasters", "Plains", "Plains", "Plains"));
+    }
+
+    @Test
+    public void nethergoyfIsCast() {
+        addCard("Swamp", ai);
+        addCardToZone("Thoughtseize", ai, ZoneType.Graveyard);
+        addCardToZone("Marsh Flats", ai, ZoneType.Graveyard);
+        addCardToZone("Fatal Push", ai, ZoneType.Graveyard);
+        final Card goyf = hand("Nethergoyf");
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && goyf.equals(sa.getHostCard()));
+    }
+
+    @Test
+    public void safekeeperSavesTheBigOne() {
+        addCards("Forest", 2, ai);
+        final Card keeper = addCard("Sylvan Safekeeper", ai), big = addCard("Ghalta, Primal Hunger", ai);
+        awake();
+        opponentCasts("Swords to Plowshares", big);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && keeper.equals(sa.getHostCard()));
+        AssertJUnit.assertEquals(big, sa.getTargetCard());
+    }
 }
