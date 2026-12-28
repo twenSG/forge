@@ -1840,4 +1840,22 @@ public class RivalTest extends AITest {
         final SpellAbility sa = chosen();
         AssertJUnit.assertFalse("" + sa, sa != null && sneak.equals(sa.getHostCard()));
     }
+
+    @Test
+    public void atraxaAgainForEmrakul() {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule play +9 card=Emrakul, the Aeons Torn; ihave=Omniscience",
+                "rule play +6 card=Atraxa, Grand Unifier; ihave=Omniscience; library>=15")));
+        addCard("Omniscience", ai);
+        fillLibrary(ai, 30);
+        addCard("Atraxa, Grand Unifier", ai);
+        final Card again = hand("Atraxa, Grand Unifier");
+        awake();
+        SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(why(again), sa);
+        AssertJUnit.assertEquals(again, sa.getHostCard());
+        final Card emrakul = hand("Emrakul, the Aeons Torn");
+        sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Emrakul first", emrakul, sa.getHostCard());
+    }
 }

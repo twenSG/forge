@@ -1,0 +1,5 @@
+brain 1 omniscience
+# With Omniscience: Emrakul first (an extra turn), else each Atraxa looks at ten more cards for her (a player's advice)
+rule play +9 card=Emrakul, the Aeons Torn; ihave=Omniscience
+rule play +6 card=Atraxa, Grand Unifier; ihave=Omniscience; library>=15
+end
