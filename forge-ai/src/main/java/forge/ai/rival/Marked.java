@@ -37,6 +37,27 @@ final class Marked {
         return c != null && (c.getName().equals("Nethergoyf") && !c.isInZone(ZoneType.Hand) || c.getName().equals(SAFEKEEPER) && sa.isActivatedAbility());
     }
 
+    /** Nethergoyf in the own main phase, as soon as the graveyard makes it a real creature. */
+    static SpellAbility goyf(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        final PhaseHandler phase = ai.getGame().getPhaseHandler();
+        if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai)) {
+            return null;
+        }
+        for (final SpellAbility sa : choices) {
+            if (sa.isSpell() && sa.getHostCard() != null && sa.getHostCard().getName().equals("Nethergoyf") && sa.getHostCard().isInZone(ZoneType.Hand)) {
+                final java.util.Set<Object> types = new java.util.HashSet<>();
+                for (final Card c : ai.getCardsIn(ZoneType.Graveyard)) {
+                    c.getType().getCoreTypes().forEach(types::add);
+                }
+                sa.setActivatingPlayer(ai);
+                if (types.size() >= Brain.number("goyf.types", 2) && sa.canPlay() && canCast.test(sa)) {
+                    return sa;
+                }
+            }
+        }
+        return null;
+    }
+
     /** Prismatic Ending in the own main phase: the best permanent, with the smallest X that reaches it. */
     static SpellAbility ending(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();

@@ -581,8 +581,9 @@ public final class Rival {
             }
         }
         final SpellAbility ending = has("C", ai) ? guard(() -> Marked.ending(ai, choices, canCast), null) : null;
-        if (ending != null) {
-            return ending;
+        final SpellAbility goyf = ending == null && has("C", ai) ? guard(() -> Marked.goyf(ai, choices, canCast), null) : ending;
+        if (goyf != null) {
+            return goyf;
         }
         final SpellAbility warp = has("S") ? guard(() -> Unused.warps(ai, choices, canCast), null) : null;
         if (warp != null) {
