@@ -24,8 +24,21 @@ private final Map<Player, List<Object[]>> open = new HashMap<>();
     /** The hands at the start of the first turn, after the mulligans. */
     final Map<Player, String> hands = new HashMap<>();
 
+    /** What player A has at the end of each turn. */
+    final List<String> ends = new ArrayList<>();
+
+    private static String names(final Iterable<Card> cards) {
+        final Map<String, Integer> n = new TreeMap<>();
+        for (final Card c : cards) { n.merge(c.getName() + (c.isInPlay() && c.isTapped() ? "(T)" : ""), 1, Integer::sum); }
+        final StringBuilder s = new StringBuilder();
+        n.forEach((k, v) -> s.append(v > 1 ? v + "x " : "").append(k).append("; "));
+        return s.toString();
+    }
+
     @Subscribe
     public void begins(final GameEventTurnBegan e) {
+        final Player a = game.getRegisteredPlayers().get(0);
+        ends.add("T" + (game.getPhaseHandler().getTurn() - 1) + " HAND " + names(a.getCardsIn(ZoneType.Hand)) + " PLAY " + names(a.getCardsIn(ZoneType.Battlefield)) + " YARD " + names(a.getCardsIn(ZoneType.Graveyard)));
         if (!hands.isEmpty()) { return; }
         for (final Player p : game.getRegisteredPlayers()) {
             final StringBuilder s = new StringBuilder(game.getStartingPlayer() == p ? "play" : "draw");

@@ -12,6 +12,7 @@ import forge.game.card.Card;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 import forge.game.spellability.SpellAbilityStackInstance;
+import forge.game.trigger.WrappedAbility;
 import forge.game.zone.ZoneType;
 
 /**
@@ -27,7 +28,15 @@ final class Pings {
     }
 
     static void together(final List<SpellAbility> triggers) {
-        batch = new ArrayList<>(triggers);
+        final List<SpellAbility> all = new ArrayList<>();
+        for (final SpellAbility sa : triggers) {
+            all.add(inner(sa));
+        }
+        batch = all;
+    }
+
+    private static SpellAbility inner(final SpellAbility sa) {
+        return sa instanceof WrappedAbility ? ((WrappedAbility) sa).getWrappedAbility() : sa;
     }
 
     private static boolean isSame(final SpellAbility a, final SpellAbility b) {
@@ -38,7 +47,7 @@ final class Pings {
     private static int aimed(final Player ai, final Card c) {
         int damage = 0;
         for (final SpellAbilityStackInstance si : ai.getGame().getStack()) {
-            final SpellAbility sa = si.getSpellAbility();
+            final SpellAbility sa = inner(si.getSpellAbility());
             if (sa != null && ai.equals(sa.getActivatingPlayer()) && sa.getApi() == ApiType.DealDamage && sa.usesTargeting() && !sa.isDividedAsYouChoose()
                     && sa.getTargets().contains(c)) {
                 damage += AbilityUtils.calculateAmount(sa.getHostCard(), sa.getParam("NumDmg"), sa);
@@ -48,7 +57,8 @@ final class Pings {
     }
 
     /** The creature that this trigger and the ones that follow kill together, or null for the original choice. */
-    static Card aim(final Player ai, final SpellAbility sa, final int damage) {
+    static Card aim(final Player ai, final SpellAbility aimed, final int damage) {
+        final SpellAbility sa = inner(aimed);
         if (!sa.isTrigger() || damage <= 0 || sa.isDividedAsYouChoose() || !sa.usesTargeting() || sa.getMaxTargets() != 1) {
             return null;
         }
@@ -69,15 +79,15 @@ final class Pings {
             if (!sa.canTarget(c)) {
                 continue;
             }
-            final int aimed = aimed(ai, c);
-            final int need = ComputerUtilCombat.getEnoughDamageToKill(c, 99, sa.getHostCard(), false, false) - aimed;
+            final int before = aimed(ai, c);
+            final int need = ComputerUtilCombat.getEnoughDamageToKill(c, 99, sa.getHostCard(), false, false) - before;
             if (need <= 0 || need > left * damage) {
                 continue;
             }
             final int triggers = (need + damage - 1) / damage;
             final int value = (ComputerUtilCard.evaluateCreature(c) + 2 * Rival.importance(ai, c)) / triggers;
             //for one trigger alone the original AI knows more exceptions
-            if (value > most && (triggers > 1 || aimed > 0) && (triggers == 1 || value >= Brain.number("pings.value", 60))) {
+            if (value > most && (triggers > 1 || before > 0) && (triggers == 1 || value >= Brain.number("pings.value", 60))) {
                 best = c;
                 most = value;
             }

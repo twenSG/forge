@@ -24,4 +24,7 @@ rule do +60 mydeck~Mystic Forge; card=The One Ring; from=Hand; ihave=The One Rin
 rule do +60 mydeck~Mystic Forge; card=The One Ring; from=Hand; ihave=The One Ring; attack>=5
 rule do +60 mydeck~Mystic Forge; card=The One Ring; from=Hand; ihave=The One Ring; theirdeck~Energy; turn<=6
 rule do +60 mydeck~Mystic Forge; card=The One Ring; from=Hand; ihave=The One Ring; ringturns<=3
+# the lock is there: now the damage. Karn makes Mycosynth Lattice a 6/6 in each turn
+rule do +95 mydeck~Mystic Forge; card=Karn, the Great Creator; from=Battlefield; ability~Until your next turn; ihave=Mycosynth Lattice; phase=Main1; do.target=Mycosynth Lattice&@untapped
+rule wait -10 mydeck~Mystic Forge; card=The One Ring; from=Battlefield; ihave=Mycosynth Lattice; ihave=Karn, the Great Creator; myhand>=3
 end

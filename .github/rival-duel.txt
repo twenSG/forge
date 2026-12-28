@@ -1,5 +1,5 @@
-minutes=40
-seed=2170
-jobs=[0,1,2,3,4,5,6,7]
-opts=-Dfive=true,-Donly=Mystic_Forge_Combo,-Drival.n.ring.turns=0 -Dfive=true,-Donly=Mystic_Forge_Combo -Dfive=true,-Donly=Mystic_Forge_Combo,-Dbrain=mystic -Dfive=true,-Donly=Mystic_Forge_Combo,-Dbrain=mystic,-Drival.n.ring.turns=6
+minutes=8
+seed=2171
+jobs=[0]
+opts=-Dfive=true,-Donly=The_EPIC_Storm,-Dbrain=tes3,-Dshow=14
 play=Rival Rival on Legacy
