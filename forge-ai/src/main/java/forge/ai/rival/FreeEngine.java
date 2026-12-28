@@ -91,6 +91,24 @@ final class FreeEngine {
         return isReady(ai) ? named(options, ALUREN) : null;
     }
 
+    /** After the attack: Show and Tell with something huge that stays, while the creature of Sneak Attack leaves at end of turn anyway. */
+    private static SpellAbility stays(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        if (!ai.getGame().getPhaseHandler().is(PhaseType.MAIN2, ai) || !ai.getCreaturesInPlay().anyMatch(c -> c.hasSVar("EndOfTurnLeavePlay") && c.getNetPower() >= 7)
+                || !ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.isCreature() && c.getNetPower() >= 7)) {
+            return null;
+        }
+        for (final SpellAbility sa : choices) {
+            final Card c = sa.getHostCard();
+            if (c != null && sa.isSpell() && c.isInZone(ZoneType.Hand) && c.getName().equals(SHOW)) {
+                sa.setActivatingPlayer(ai);
+                if (sa.canPlay() && canCast.test(sa)) {
+                    return sa;
+                }
+            }
+        }
+        return null;
+    }
+
     /** Sneak Attack with something huge in the hand: before the attack, and before the mana goes into other cards. */
     private static SpellAbility sneak(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         if (!ai.getGame().getPhaseHandler().is(PhaseType.MAIN1, ai) || !ai.isCardInPlay("Sneak Attack")) {
@@ -131,6 +149,10 @@ final class FreeEngine {
         }
         if (hasEngine(ai)) {
             return again(ai, choices, canCast);
+        }
+        final SpellAbility stays = stays(ai, choices, canCast);
+        if (stays != null) {
+            return stays;
         }
         final SpellAbility sneak = sneak(ai, choices, canCast);
         if (sneak != null) {
