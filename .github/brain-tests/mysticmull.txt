@@ -1,0 +1,25 @@
+brain 1 mystic-plan-1-mulligan
+# Mana first, then what untaps, then The One Ring; Karn gets Mycosynth Lattice (a player's advice)
+rule list.monoliths +0 card=Grim Monolith|Basalt Monolith
+rule list.keys +0 card=Voltaic Key|Manifold Key
+rule list.big +0 card=The One Ring|Mystic Forge|Karn, the Great Creator|Tezzeret, Cruel Captain
+rule do +92 mydeck~Mystic Forge; card=Grim Monolith|Basalt Monolith; from=Hand
+rule do +90 mydeck~Mystic Forge; card=Lotus Petal|Mox Opal; from=Hand; ihold=$big; mana>=2; mana<=3
+rule do +84 mydeck~Mystic Forge; card=The One Ring; from=Battlefield; library>=15; mylife>=6
+rule do +82 mydeck~Mystic Forge; card=The One Ring; from=Hand; !ihave=The One Ring
+rule do +80 mydeck~Mystic Forge; card=$keys; from=Hand
+rule do +78 mydeck~Mystic Forge; card=Mystic Forge; from=Hand; !ihave=Mystic Forge
+rule do +76 mydeck~Mystic Forge; card=Tezzeret, Cruel Captain; from=Hand; !ihave=Tezzeret, Cruel Captain
+# untap the Monolith for mana, then the Ring for cards
+rule do +74 mydeck~Mystic Forge; card=Tezzeret, Cruel Captain; from=Battlefield; ability~Untap target; do.target=Grim Monolith|Basalt Monolith&@tapped
+rule do +73 mydeck~Mystic Forge; card=Tezzeret, Cruel Captain; from=Battlefield; ability~Untap target; do.target=The One Ring&@tapped
+rule do +72 mydeck~Mystic Forge; card=$keys; from=Battlefield; ability~Untap; count me battlefield The One Ring&@tapped>=1; library>=15; mylife>=6; do.target=The One Ring&@tapped
+rule do +70 mydeck~Mystic Forge; card=$keys; from=Battlefield; ability~Untap; count me battlefield Grim Monolith|Basalt Monolith&@tapped>=1; do.target=Grim Monolith|Basalt Monolith&@tapped
+rule do +68 mydeck~Mystic Forge; card=Karn, the Great Creator; from=Hand; !ihave=Karn, the Great Creator
+# a fresh copy of The One Ring: protection again, no burden, and it is not tapped
+rule do +60 mydeck~Mystic Forge; card=The One Ring; from=Hand; count me battlefield The One Ring&@tapped>=1
+rule do +60 mydeck~Mystic Forge; card=The One Ring; from=Hand; ihave=The One Ring; mylife<=12
+# nothing happens on turn one: a new hand
+rule keep -6 mydeck~Mystic Forge; hand.size>=6
+rule keep +10 mydeck~Mystic Forge; ihold=Ancient Tomb|City of Traitors|Lotus Petal|Mox Opal|Urza's Workshop|Voltaic Key|Manifold Key
+end

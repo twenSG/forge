@@ -2088,6 +2088,11 @@ public class RivalTest extends AITest {
         ai.shuffle(null);
         ((PlayerControllerAi) ai.getController()).getAi();
         awake();
+        return turn();
+    }
+
+    /** The rest of this turn, step by step. */
+    private String turn() {
         final StringBuilder text = new StringBuilder();
         for (int i = 0; i < 60 && !game.isGameOver(); i++) {
             final SpellAbility sa = chosen();
@@ -2128,5 +2133,32 @@ public class RivalTest extends AITest {
         final String steps = storm("Lotus Petal", "Lotus Petal", "Lotus Petal", "Dark Ritual", "Dark Ritual", "Thoughtseize", "Beseech the Mirror");
         System.out.println("[ERROR] STORM THREE " + steps);
         AssertJUnit.assertTrue(steps, opponent.getLife() <= 0);
+    }
+
+    @Test
+    public void mysticForgeHandOne() {
+        plan("mystic");
+        for (final String card : new String[] {"Urza's Saga", "The One Ring", "Grim Monolith", "Tezzeret, Cruel Captain", "Planar Nexus", "Lotus Petal", "Ancient Tomb"}) {
+            hand(card);
+        }
+        fillLibrary(ai, 30);
+        awake();
+        final String steps = turn();
+        System.out.println("[ERROR] FORGE ONE " + steps);
+        AssertJUnit.assertEquals(steps, 1, countCardsWithName(game, "The One Ring"));
+        AssertJUnit.assertEquals(steps, 1, countCardsWithName(game, "Tezzeret, Cruel Captain"));
+    }
+
+    @Test
+    public void mysticForgeHandTwo() {
+        plan("mystic");
+        for (final String card : new String[] {"Lotus Petal", "Lotus Petal", "Mystic Forge", "Manifold Key", "Voltaic Key", "Ancient Tomb", "Urza's Saga"}) {
+            hand(card);
+        }
+        fillLibrary(ai, 30);
+        awake();
+        final String steps = turn();
+        System.out.println("[ERROR] FORGE TWO " + steps);
+        AssertJUnit.assertEquals(steps, 1, countCardsWithName(game, "Mystic Forge"));
     }
 }
