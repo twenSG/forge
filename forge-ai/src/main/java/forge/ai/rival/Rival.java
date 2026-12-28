@@ -45,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCH");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHT");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -582,8 +582,9 @@ public final class Rival {
         }
         final SpellAbility ending = has("C", ai) ? guard(() -> Marked.ending(ai, choices, canCast), null) : null;
         final SpellAbility goyf = ending == null && has("C", ai) ? guard(() -> Marked.goyf(ai, choices, canCast), null) : ending;
-        if (goyf != null) {
-            return goyf;
+        final SpellAbility ranger = goyf == null && has("C", ai) ? guard(() -> Marked.ranger(ai, choices, canCast), null) : goyf;
+        if (ranger != null) {
+            return ranger;
         }
         final SpellAbility warp = has("S") ? guard(() -> Unused.warps(ai, choices, canCast), null) : null;
         if (warp != null) {
@@ -614,7 +615,8 @@ public final class Rival {
 
     /** The card name for a spell that asks for one, or null for the original choice. */
     public static String names(final Player ai, final SpellAbility sa) {
-        return plays(ai) ? guard(() -> Plans.name(ai, sa), null) : null;
+        final String planned = plays(ai) ? guard(() -> Plans.name(ai, sa), null) : null;
+        return planned == null && has("T", ai) && plays(ai) ? guard(() -> Naming.name(ai, sa), null) : planned;
     }
 
     /** Which card to dredge back, or null for the original choice. */

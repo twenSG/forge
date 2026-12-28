@@ -20,7 +20,7 @@ import forge.game.zone.ZoneType;
  * whole game (Prismatic Ending in 300 lists of 180 days). Those that need no thought lose the mark, the others are played here.
  */
 final class Marked {
-    private static final List<String> SIMPLE = Arrays.asList("Nethergoyf", "Sylvan Safekeeper");
+    private static final List<String> SIMPLE = Arrays.asList("Nethergoyf", "Sylvan Safekeeper", "Quirion Ranger");
     private static final String ENDING = "Prismatic Ending", SAFEKEEPER = "Sylvan Safekeeper";
 
     private Marked() {
@@ -34,7 +34,37 @@ final class Marked {
     /** Escape asks for many cards of the graveyard, and the Safekeeper for a land: not without a reason. */
     static boolean waits(final SpellAbility sa) {
         final Card c = sa.getHostCard();
-        return c != null && (c.getName().equals("Nethergoyf") && !c.isInZone(ZoneType.Hand) || c.getName().equals(SAFEKEEPER) && sa.isActivatedAbility());
+        return c != null && (c.getName().equals("Nethergoyf") && !c.isInZone(ZoneType.Hand) || c.getName().equals(SAFEKEEPER) && sa.isActivatedAbility()
+                || c.getName().equals("Quirion Ranger") && sa.isActivatedAbility());
+    }
+
+    /** Quirion Ranger: the Forest comes back to the hand and is played again, and a creature makes its mana twice. */
+    static SpellAbility ranger(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
+        final PhaseHandler phase = ai.getGame().getPhaseHandler();
+        if (!ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai) || ai.getLandsPlayedThisTurn() > 0) {
+            return null;
+        }
+        final boolean tapped = ai.getLandsInPlay().anyMatch(c -> c.isTapped() && c.getType().hasSubtype("Forest"));
+        if (!tapped || !ai.getCardsIn(ZoneType.Hand).anyMatch(c -> !c.isLand())) {
+            return null;
+        }
+        Card best = null;
+        for (final Card c : ai.getCreaturesInPlay()) {
+            if (c.isTapped() && !c.isSick() && !c.getManaAbilities().isEmpty() && (best == null || c.getCMC() > best.getCMC())) {
+                best = c;
+            }
+        }
+        for (final SpellAbility sa : choices) {
+            if (best != null && sa.isActivatedAbility() && sa.getHostCard() != null && sa.getHostCard().getName().equals("Quirion Ranger") && sa.getApi() == ApiType.Untap) {
+                sa.setActivatingPlayer(ai);
+                sa.resetTargets();
+                if (sa.canTarget(best) && sa.canPlay() && canCast.test(sa)) {
+                    sa.getTargets().add(best);
+                    return sa;
+                }
+            }
+        }
+        return null;
     }
 
     /** Nethergoyf in the own main phase, as soon as the graveyard makes it a real creature. */

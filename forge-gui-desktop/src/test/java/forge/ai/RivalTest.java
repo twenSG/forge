@@ -2574,4 +2574,49 @@ public class RivalTest extends AITest {
         plan("all2");
         AssertJUnit.assertTrue(Rival.plays(ai));
     }
+
+    @Test
+    public void quirionRangerIsPlayedAndMakesMana() {
+        final Card forest = addCard("Forest", ai), elf = addCard("Llanowar Elves", ai);
+        addCard("Quirion Ranger", ai);
+        hand("Elvish Mystic");
+        hand("Natural Order");
+        awake();
+        forest.setTapped(true);
+        elf.setTapped(true);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && "Quirion Ranger".equals(sa.getHostCard().getName()));
+        AssertJUnit.assertEquals(elf, sa.getTargetCard());
+    }
+
+    private String therapy() {
+        addCard("Swamp", ai);
+        final Card therapy = hand("Cabal Therapy");
+        for (final String card : new String[] {"Show and Tell", "Brainstorm", "Ponder"}) {
+            addCardToZone(card, opponent, ZoneType.Hand);
+        }
+        awake();
+        final SpellAbility sa = therapy.getFirstSpellAbility();
+        sa.setActivatingPlayer(ai);
+        sa.getSubAbility().getTargets().add(opponent);
+        return Rival.names(ai, sa);
+    }
+
+    @Test
+    public void cabalTherapyDoesNotLookIntoTheLibrary() {
+        addCardToZone("Emrakul, the Aeons Torn", opponent, ZoneType.Library);
+        AssertJUnit.assertEquals("Force of Will", therapy());
+    }
+
+    @Test
+    public void cabalTherapyKnowsTheDeckThatIsShown() {
+        if (forge.deck.MetaDeckPack.getArchetypeCards().isEmpty()) {
+            throw new org.testng.SkipException("needs meta-decks.zip");
+        }
+        for (final String card : new String[] {"Volcanic Island", "Ancient Tomb", "Stock Up", "Atraxa, Grand Unifier", "Lotus Petal", "Emrakul, the Aeons Torn"}) {
+            addCardToZone(card, opponent, ZoneType.Graveyard);
+        }
+        final String name = therapy();
+        AssertJUnit.assertTrue(name, "Sneak Attack".equals(name) || "Show and Tell".equals(name) || "Omniscience".equals(name));
+    }
 }
