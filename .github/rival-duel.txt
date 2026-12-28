@@ -1,5 +1,5 @@
 minutes=35
-seed=2010
-jobs=[0,1,2,3,4,5,6,7]
-opts=-Dfive=true,-Donly=Rakdos_Reanimator+LED_Dredge -Dfive=true,-Donly=Rakdos_Reanimator+LED_Dredge,-Dbrain=looting
+seed=2020
+jobs=[0,1,2,3,4,5,6,7,8]
+opts=-Dfive=true,-Donly=LED_Dredge -Dfive=true,-Donly=LED_Dredge,-Dbrain=dredgered -Dfive=true,-Donly=LED_Dredge,-Dbrain=dredgeredkeep
 play=Rival Rival on Legacy

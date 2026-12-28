@@ -1,0 +1,8 @@
+brain 1 dredge-red-keep
+# Faithless Looting on turn one and haste from Anger: a Mountain first (a player's advice; 5,648 opening hands agree)
+rule search.battlefield +8 card=Volcanic Island; mydeck~Dredge
+rule search.battlefield +5 card=Mountain; mydeck~Dredge
+rule play +6 card=Faithless Looting; mydeck~Dredge
+rule keep -5 mydeck~Dredge; hand.size>=7
+rule keep +5 mydeck~Dredge; hand.size>=7; ihold=Volcanic Island|Badlands|Mountain|Steam Vents|Scalding Tarn|Bloodstained Mire|Wooded Foothills|Arid Mesa
+end
