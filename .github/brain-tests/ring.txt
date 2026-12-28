@@ -1,0 +1,6 @@
+brain 1 one-ring
+# a fresh copy of The One Ring: protection again, and no burden (a player's advice)
+rule play +9 card=The One Ring; ihave=The One Ring; mylife<=12
+rule play +9 card=The One Ring; ihave=The One Ring; attack>=5
+rule play +5 card=The One Ring; theirdeck~Energy; turn<=6
+end

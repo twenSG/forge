@@ -1773,4 +1773,36 @@ public class RivalTest extends AITest {
         AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule play +6 card=Faithless Looting; ihold=Griselbrand|Archon of Cruelty")));
         discardsItsOwn("Faithless Looting", "Badlands", "Swamp");
     }
+
+    @Test
+    public void aFreshOneRing() {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule play +9 card=The One Ring; ihave=The One Ring; mylife<=12")));
+        addCards("Wastes", 5, ai);
+        fillLibrary(ai, 30);
+        final Card old = addCard("The One Ring", ai);
+        old.setCounters(forge.game.card.CounterType.getType("BURDEN"), 3);
+        old.setTapped(true);
+        final Card fresh = hand("The One Ring");
+        awake();
+        ai.setLife(10, null);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(why(fresh), sa);
+        AssertJUnit.assertEquals(fresh, sa.getHostCard());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        do {
+            game.getStack().resolveStack();
+            game.getAction().checkStateEffects(true);
+            game.getTriggerHandler().runWaitingTriggers();
+            game.getStack().addAllTriggeredAbilitiesToStack();
+        } while (!game.getStack().isEmpty());
+        final List<Card> rings = new java.util.ArrayList<>();
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (c.getName().equals("The One Ring")) {
+                rings.add(c);
+            }
+        }
+        AssertJUnit.assertEquals(1, rings.size());
+        AssertJUnit.assertEquals("the fresh one stays", 0, rings.get(0).getCounters(forge.game.card.CounterType.getType("BURDEN")));
+        AssertJUnit.assertTrue("protected", ai.hasKeyword("Protection from everything"));
+    }
 }
