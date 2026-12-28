@@ -2300,4 +2300,37 @@ public class RivalTest extends AITest {
         System.out.println("[ERROR] REANIMATOR LOW " + steps);
         AssertJUnit.assertEquals(steps, 2, ai.getLife());
     }
+
+    @Test
+    public void theFetchLandWaitsForTheEndStep() {
+        final Card fetch = addCard("Polluted Delta", ai);
+        addCard("Swamp", ai);
+        hand("Griselbrand");
+        addCardToZone("Undercity Sewers", ai, ZoneType.Library);
+        addCardToZone("Underground Sea", ai, ZoneType.Library);
+        awake();
+        SpellAbility sa = chosen();
+        AssertJUnit.assertFalse("" + sa, sa != null && fetch.equals(sa.getHostCard()));
+        game.getPhaseHandler().devModeSet(PhaseType.END_OF_TURN, opponent);
+        sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && fetch.equals(sa.getHostCard()));
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        while (!game.getStack().isEmpty()) {
+            game.getStack().resolveStack();
+        }
+        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Undercity Sewers"));
+    }
+
+    @Test
+    public void theFetchLandDoesNotWaitForASpellThatNeedsIt() {
+        final Card fetch = addCard("Polluted Delta", ai);
+        hand("Thoughtseize");
+        addCard("Island", opponent);
+        addCardToZone("Force of Will", opponent, ZoneType.Hand);
+        addCardToZone("Undercity Sewers", ai, ZoneType.Library);
+        addCardToZone("Underground Sea", ai, ZoneType.Library);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && fetch.equals(sa.getHostCard()));
+    }
 }

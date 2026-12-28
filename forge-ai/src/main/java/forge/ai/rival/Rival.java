@@ -45,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBO");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOI");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -533,6 +533,10 @@ public final class Rival {
         if (used != null) {
             return used;
         }
+        final SpellAbility surveil = has("I") && !hasPiles(ai) ? guard(() -> SurveilLand.next(ai, choices, canCast), null) : null;
+        if (surveil != null) {
+            return surveil;
+        }
         final SpellAbility engine = has("A") ? guard(() -> FreeEngine.next(ai, choices, canCast), null) : null;
         if (engine != null) {
             return engine;
@@ -707,6 +711,13 @@ public final class Rival {
             final Card engine = guard(() -> FreeEngine.choose(ai, options), null);
             fromTheBrain = engine != null;
             return engine;
+        }
+        if (has("I") && destination == ZoneType.Battlefield && origin.contains(ZoneType.Library)) {
+            final Card land = guard(() -> SurveilLand.search(ai, options), null);
+            if (land != null) {
+                fromTheBrain = true;
+                return land;
+            }
         }
         if (has("L") && destination == ZoneType.Battlefield && origin.contains(ZoneType.Library)) {
             final Card land = guard(() -> LandsLine.search(ai, options), null);
@@ -917,6 +928,7 @@ public final class Rival {
                 || plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Plans.waits(ai, sa), false)
                 || has("R") && plays(ai) && sa.isActivatedAbility() && sa.getHostCard() != null && sa.getHostCard().getName().equals("The One Ring")
                         && guard(() -> Plans.ringKills(ai, Plans.burden(sa.getHostCard())), false)
+                || has("I") && plays(ai) && !ai.getGame().isSimulationCopy() && !hasPiles(ai) && guard(() -> SurveilLand.waits(ai, sa), false)
                 || has("L") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> LandsLine.waits(ai, sa), false)
                 || has("A") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> FreeEngine.waits(ai, sa), false)
                 || has("J") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> EchoLine.waits(ai, sa), false)
