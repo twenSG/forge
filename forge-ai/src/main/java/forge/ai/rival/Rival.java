@@ -758,6 +758,9 @@ public final class Rival {
 
     /** Whether the land stays in the hand so that City of Traitors stays in play. */
     public static boolean keepsLand(final Player ai, final Card land) {
+        if (plays(ai) && Brain.hasRules("land") && guard(() -> Plans.keepsLand(ai, land), false)) {
+            return true;
+        }
         return has("l") && plays(ai) && guard(() -> FadingLand.keepsLand(ai, land), false) || hasPiles(ai) && guard(() -> Piles.keepsLand(ai, land), false);
     }
 

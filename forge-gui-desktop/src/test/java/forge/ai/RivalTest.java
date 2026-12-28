@@ -2161,4 +2161,43 @@ public class RivalTest extends AITest {
         System.out.println("[ERROR] FORGE TWO " + steps);
         AssertJUnit.assertEquals(steps, 1, countCardsWithName(game, "Mystic Forge"));
     }
+
+    private String landsTurn(final String... cards) {
+        plan("lands");
+        for (final String card : cards) {
+            hand(card);
+        }
+        addCardToZone("Thespian's Stage", ai, ZoneType.Library);
+        addCardToZone("Dark Depths", ai, ZoneType.Library);
+        fillLibrary(ai, 30);
+        awake();
+        return turn();
+    }
+
+    @Test
+    public void landsHandOne() {
+        final String steps = landsTurn("Mox Diamond", "Mox Diamond", "Exploration", "Crop Rotation", "Dark Depths", "Thespian's Stage", "Bojuka Bog");
+        System.out.println("[ERROR] LANDS ONE " + steps);
+        AssertJUnit.assertEquals(steps, 1, countCardsWithName(game, "Dark Depths"));
+        AssertJUnit.assertEquals(steps, 1, countCardsWithName(game, "Thespian's Stage"));
+        AssertJUnit.assertEquals(steps, 1, countCardsWithName(game, "Bojuka Bog", ZoneType.Graveyard));
+    }
+
+    @Test
+    public void landsHandTwo() {
+        final String steps = landsTurn("Urza's Saga", "Crop Rotation", "Yavimaya, Cradle of Growth", "Mox Diamond", "Life from the Loam", "Dark Depths", "Riftstone Portal");
+        System.out.println("[ERROR] LANDS TWO " + steps);
+        AssertJUnit.assertEquals(steps, 1, countCardsWithName(game, "Dark Depths"));
+        AssertJUnit.assertEquals(steps, 1, countCardsWithName(game, "Riftstone Portal", ZoneType.Graveyard));
+    }
+
+    @Test
+    public void landsTurnTwoMaritLage() {
+        addCard("Dark Depths", ai).setCounters(forge.game.card.CounterType.getType("ICE"), 10);
+        addCard("Mox Diamond", ai);
+        buried("Riftstone Portal");
+        final String steps = landsTurn("Crop Rotation", "Yavimaya, Cradle of Growth");
+        System.out.println("[ERROR] LANDS THREE " + steps + gameStateToString(game).replaceAll("(?s)Runeclaw Bear.*", ""));
+        AssertJUnit.assertTrue(steps, steps.contains("Crop Rotation"));
+    }
 }

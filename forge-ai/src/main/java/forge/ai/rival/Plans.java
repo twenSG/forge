@@ -37,6 +37,7 @@ import forge.game.zone.ZoneType;
  * rule do +40 card=Lion's Eye Diamond; from=Battlefield; do.color=R      also mana abilities, flashback and free costs
  * rule respond +10 card=Lion's Eye Diamond; stack=Breakthrough; stack.mine=1
  * rule wait -10 card=Dread Return; count me battlefield @Creature<=3     not now, whatever the original AI thinks
+ * rule land +20 card=Dark Depths; ihave=Thespian's Stage                 which land to play
  * rule pick.discard +20 card=$dredgers; source=Faithless Looting         also pick.sacrifice, .target, .legend, .surveil, .dredge
  * </pre>
  * Steps ("do") are taken in the own main phases with nothing on the stack; a step that names a phase or a turn also at other times.
@@ -336,6 +337,20 @@ final class Plans {
             }
         }
         return names[0];
+    }
+
+    /** Whether another land in the hand is better for this turn, or the plan never plays this one now. */
+    static boolean keepsLand(final Player ai, final Card land) {
+        final int own = Brain.bonus("land", ai, land);
+        if (own <= NEVER) {
+            return true;
+        }
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            if (c.isLand() && !c.equals(land) && Brain.bonus("land", ai, c) > own) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The one with the most points; null if no rule is for one of them. */

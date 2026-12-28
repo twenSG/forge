@@ -1,0 +1,10 @@
+brain 1 aluren-plan-1-mulligan
+# find the fast mana, then the kill
+rule do +42 mydeck~Aluren; card=Ponder; from=Hand; turn<=2
+rule do +40 mydeck~Aluren; card=Stock Up; from=Hand; !ihold=Acererak the Archlich
+# a fast hand with something to do: fast mana and Show and Tell or Acererak
+rule keep -5 mydeck~Aluren; hand.size>=7
+rule keep +3 mydeck~Aluren; ihold=Lotus Petal|Ancient Tomb|City of Traitors|Chrome Mox
+rule keep +3 mydeck~Aluren; ihold=Acererak the Archlich|Show and Tell|Omniscience
+rule keep -3 mydeck~Aluren; hand.size>=7; hand.lands<=0
+end

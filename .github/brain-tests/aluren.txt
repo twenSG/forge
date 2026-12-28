@@ -1,0 +1,5 @@
+brain 1 aluren-plan-1
+# find the fast mana, then the kill
+rule do +42 mydeck~Aluren; card=Ponder; from=Hand; turn<=2
+rule do +40 mydeck~Aluren; card=Stock Up; from=Hand; !ihold=Acererak the Archlich
+end
