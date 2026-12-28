@@ -2445,6 +2445,12 @@ public class RivalTest extends AITest {
         AssertJUnit.assertTrue("" + next, next != null && "Thespian's Stage".equals(next.getHostCard().getName()));
         AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, next, null));
         playUntilStackClear(game);
+        for (int i = 0; i < 3; i++) {
+            game.getAction().checkStateEffects(true); //the legend rule
+            game.getTriggerHandler().runWaitingTriggers();
+            game.getStack().addAllTriggeredAbilitiesToStack();
+            playUntilStackClear(game);
+        }
         //the Stage is a Dark Depths without ice, the real one goes to the graveyard, and the Stage is sacrificed for the token
         AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Marit Lage"));
         AssertJUnit.assertTrue(ai.getCardsIn(ZoneType.Graveyard).anyMatch(c -> c.getName().equals("Dark Depths")));
