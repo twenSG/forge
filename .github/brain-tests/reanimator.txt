@@ -1,0 +1,42 @@
+brain 1 reanimator-plan-1
+# The plan of a player for Rakdos Reanimator: a huge creature into the graveyard on turn one, back into play, and Griselbrand draws at once
+rule list.fat +0 card=Griselbrand|Atraxa, Grand Unifier|Archon of Cruelty|Borborygmos Enraged|Raph & Mikey, Troublemakers|Valgavoth, Terror Eater|Koma, World-Eater
+rule list.back +0 card=Reanimate|Animate Dead|Shallow Grave|Exhume|Necromancy
+rule list.out +0 card=Faithless Looting|Cabal Therapy|Unmask|Thoughtseize|Collective Brutality|Bitter Triumph
+# 1 Griselbrand in play: cards for life, before anything else
+rule do +95 mydeck~Rakdos Reanimator; card=Griselbrand; from=Battlefield; mylife>=8; library>=10; do.times=2
+rule do +94 mydeck~Rakdos Reanimator; card=Griselbrand; from=Battlefield; mylife>=8; library>=10; phase=End of Turn; do.times=2
+# 2 a huge creature is in the graveyard: bring it back
+rule do +90 mydeck~Rakdos Reanimator; card=Lotus Petal; from=Hand; iburied=$fat; ihold=$back; mana<=1
+rule do +88 mydeck~Rakdos Reanimator; card=Dark Ritual; from=Hand; iburied=$fat; ihold=Animate Dead|Shallow Grave|Exhume; !ihold=Reanimate; mana<=1
+rule do +86 mydeck~Rakdos Reanimator; card=Reanimate; from=Hand; iburied=$fat; mylife>=9
+rule do +84 mydeck~Rakdos Reanimator; card=Animate Dead|Exhume|Necromancy; from=Hand; iburied=$fat
+rule do +82 mydeck~Rakdos Reanimator; card=Shallow Grave; from=Hand; iburied=$fat; phase=Main1
+rule pick.target +60 mydeck~Rakdos Reanimator; source=Reanimate|Animate Dead|Necromancy; card=Griselbrand
+rule pick.target +50 mydeck~Rakdos Reanimator; source=Reanimate|Animate Dead|Necromancy; card=Atraxa, Grand Unifier
+rule pick.target +40 mydeck~Rakdos Reanimator; source=Reanimate|Animate Dead|Necromancy; card=Archon of Cruelty|Valgavoth, Terror Eater|Koma, World-Eater
+rule pick.target +30 mydeck~Rakdos Reanimator; source=Reanimate|Animate Dead|Necromancy; card=$fat
+rule pick.target -25 mydeck~Rakdos Reanimator; source=Reanimate; card=Griselbrand; mylife<=15
+rule pick.target -25 mydeck~Rakdos Reanimator; source=Animate Dead|Necromancy; card=Griselbrand; mylife<=7
+rule pick.target +30 mydeck~Rakdos Reanimator; source=Reanimate|Animate Dead|Necromancy; card=Archon of Cruelty; theircreatures>=1; theircreatures<=2; attack>=4
+rule pick.target -60 mydeck~Rakdos Reanimator; source=Reanimate; power<=4
+rule wait -10 mydeck~Rakdos Reanimator; card=$back; !iburied=$fat; count them graveyard @Creature&@big<=0; !count me graveyard @Creature&@big>=1
+# 3 put it there: the own hand is the target
+rule do +76 mydeck~Rakdos Reanimator; card=Lotus Petal; from=Hand; ihold=$fat; ihold=$back; ihold=$out; !iburied=$fat; mana<=2
+rule do +74 mydeck~Rakdos Reanimator; card=Dark Ritual; from=Hand; ihold=$fat; ihold=$back; ihold=$out; !iburied=$fat; mana<=2
+rule do +70 mydeck~Rakdos Reanimator; card=Cabal Therapy; from=Hand; ihold=$fat; !iburied=$fat; do.target=me; do.name=$fat
+rule do +68 mydeck~Rakdos Reanimator; card=Unmask; from=Hand; ihold=$fat; ihold=$back; !iburied=$fat; do.target=me
+rule do +66 mydeck~Rakdos Reanimator; card=Thoughtseize; from=Hand; ihold=$fat; ihold=$back; !iburied=$fat; do.target=me
+rule do +64 mydeck~Rakdos Reanimator; card=Faithless Looting; from=Hand; library>=4
+rule do +62 mydeck~Rakdos Reanimator; card=Faithless Looting; from=Graveyard; library>=4; !iburied=$fat
+rule pick.discard +50 mydeck~Rakdos Reanimator; card=Griselbrand; !iburied=$fat
+rule pick.discard +45 mydeck~Rakdos Reanimator; card=Atraxa, Grand Unifier; !iburied=$fat
+rule pick.discard +40 mydeck~Rakdos Reanimator; card=$fat
+rule pick.discard -30 mydeck~Rakdos Reanimator; card=$back
+rule pick.discard -20 mydeck~Rakdos Reanimator; card=Dark Ritual|Lotus Petal
+rule pick.discard +10 mydeck~Rakdos Reanimator; type=Land; mylands>=2
+rule pick.exile +20 mydeck~Rakdos Reanimator; source=Unmask; card=Thoughtseize|Cabal Therapy|Dark Ritual
+rule pick.exile +15 mydeck~Rakdos Reanimator; source=Unmask; card=Raph & Mikey, Troublemakers|Archon of Cruelty|Unmask
+rule pick.exile -20 mydeck~Rakdos Reanimator; source=Unmask; card=Griselbrand|Atraxa, Grand Unifier
+rule pick.exile -40 mydeck~Rakdos Reanimator; source=Unmask; card=$back
+end

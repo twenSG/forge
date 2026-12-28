@@ -2257,4 +2257,29 @@ public class RivalTest extends AITest {
         playUntilStackClear(game);
         AssertJUnit.assertEquals(gameStateToString(game), 0, countCardsWithName(game, "Trinket Mage"));
     }
+
+    private String reanimates(final String... cards) {
+        plan("reanimator");
+        for (final String card : cards) {
+            hand(card);
+        }
+        fillLibrary(ai, 45);
+        awake();
+        return turn();
+    }
+
+    @Test
+    public void reanimatorHandTwo() {
+        final String steps = reanimates("Atraxa, Grand Unifier", "Archon of Cruelty", "Reanimate", "Dark Ritual", "Cabal Therapy", "Badlands", "Raucous Theater");
+        System.out.println("[ERROR] REANIMATOR TWO " + steps);
+        AssertJUnit.assertEquals(steps, 1, countCardsWithName(game, "Atraxa, Grand Unifier"));
+    }
+
+    @Test
+    public void reanimatorHandThree() {
+        final String steps = reanimates("Faithless Looting", "Shallow Grave", "Lotus Petal", "Dark Ritual", "Griselbrand", "Badlands", "Unmask");
+        System.out.println("[ERROR] REANIMATOR THREE " + steps + " own life " + ai.getLife());
+        AssertJUnit.assertEquals(steps, 1, countCardsWithName(game, "Griselbrand"));
+        AssertJUnit.assertEquals(steps, 6, ai.getLife());
+    }
 }
