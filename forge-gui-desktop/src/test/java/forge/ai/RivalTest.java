@@ -2576,7 +2576,7 @@ public class RivalTest extends AITest {
 
     @Test
     public void allRulesTogetherAreAFile() {
-        plan("all2");
+        plan("all4");
         AssertJUnit.assertTrue(Rival.plays(ai));
     }
 
