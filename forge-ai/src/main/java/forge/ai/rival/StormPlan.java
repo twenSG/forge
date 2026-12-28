@@ -166,7 +166,10 @@ final class StormPlan {
         s.life = ai.getSingleOpponent().getLife();
         s.land = ai.getLandsPlayedThisTurn() == 0;
         for (final SpellAbility sa : ai.getGame().getStack().getSpellsCastThisTurn()) {
-            s.will |= ai.equals(sa.getActivatingPlayer()) && sa.getHostCard() != null && sa.getHostCard().getName().equals("Gaea's Will");
+            if (ai.equals(sa.getActivatingPlayer()) && sa.getHostCard() != null) {
+                s.will |= sa.getHostCard().getName().equals("Gaea's Will");
+                s.safe |= StormTurn.SAFE.contains(sa.getHostCard().getName());
+            }
         }
         return s;
     }
@@ -188,6 +191,7 @@ final class StormPlan {
             final long until = System.currentTimeMillis() + Brain.number("storm.ms", 1500);
             final StormTurn search = new StormTurn(types, key.hashCode(), Brain.number("storm.samples", 36), Brain.number("storm.nodes", 1500), Brain.number("storm.after", 15) / 100.0, until);
             search.goblin = (ai.getGame().getPhaseHandler().getTurn() <= 6 ? Brain.number("storm.goblin", 40) : Brain.number("storm.goblin.late", 20)) / 1000.0;
+            search.counter = Plans.looksBlue(ai.getSingleOpponent()) ? Brain.number("storm.counter", 20) / 100.0 : 0;
             mind.line = search.best(state);
             mind.key = key;
         }
@@ -203,7 +207,7 @@ final class StormPlan {
             return Brain.number("storm.danger", 15) / 100.0;
         }
         final int turn = (ai.getGame().getPhaseHandler().getTurn() + 1) / 2;
-        return Math.max(Brain.number("storm.least", 20), Brain.number("storm.go", 35) - Brain.number("storm.hurry", 3) * Math.max(0, turn - 2)) / 100.0;
+        return Math.max(Brain.number("storm.least", 30), Brain.number("storm.go", 50) - Brain.number("storm.hurry", 3) * Math.max(0, turn - 2)) / 100.0;
     }
 
     // ------------------------------------------------------------------------------------------------------- playing it
@@ -380,7 +384,7 @@ final class StormPlan {
     static boolean waits(final Player ai, final SpellAbility sa) {
         final Card c = sa.getHostCard();
         final StormTurn.Kind kind = c == null || !sa.isSpell() || !c.isInZone(ZoneType.Hand) ? null : StormTurn.kind(c.getName());
-        if (kind == null || !isDeck(ai) || mind(ai).going && ai.getGame().getPhaseHandler().isPlayerTurn(ai)) {
+        if (kind == null || !isDeck(ai)) {
             return false;
         }
         if (kind == StormTurn.Kind.OPAL) {

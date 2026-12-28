@@ -85,7 +85,7 @@ final class StormTurn {
         int[] pool = new int[6];
         int leds, petals, opals, otherArtifacts; //untapped Diamonds, Petals; Mox Opal that is untapped; all other artifacts in play
         int storm, life;
-        boolean opalInPlay, land, will;
+        boolean opalInPlay, land, will, safe; //safe: Veil of Summer or a discard spell this turn
         int petalId = -1, ledId = -1; //for the graveyard
 
         State(final int n) {
@@ -120,6 +120,7 @@ final class StormTurn {
             s.opalInPlay = opalInPlay;
             s.land = land;
             s.will = will;
+            s.safe = safe;
             s.petalId = petalId;
             s.ledId = ledId;
             return s;
@@ -131,7 +132,7 @@ final class StormTurn {
 
         String key() {
             return Arrays.toString(hand) + Arrays.toString(grave) + Arrays.toString(pool) + tapKey() + leds + "," + petals + "," + opals + "," + otherArtifacts + "," + storm
-                    + (opalInPlay ? "o" : "") + (land ? "l" : "") + (will ? "w" : "") + side(side);
+                    + (opalInPlay ? "o" : "") + (land ? "l" : "") + (will ? "w" : "") + (safe ? "s" : "") + side(side);
         }
 
         private String tapKey() {
@@ -160,6 +161,7 @@ final class StormTurn {
         }
     }
 
+    static final List<String> SAFE = Arrays.asList("Veil of Summer", "Thoughtseize", "Duress", "Hexing Squelcher");
     private static final Line NOTHING = new Line(0, new ArrayList<>());
 
     final List<Type> types;
@@ -173,6 +175,8 @@ final class StormTurn {
     private boolean inside; //after the first Echo of Eons
     /** What a Goblin of Empty the Warrens is worth, in chances to win: less when the game is older. */
     double goblin = 0.055;
+    /** The chance that the opponent stops the spell that matters. */
+    double counter = 0;
 
     StormTurn(final List<Type> types0, final long seed0, final int samples0, final int nodesPerSample0, final double afterEcho0, final long until0) {
         types = types0;
@@ -305,6 +309,10 @@ final class StormTurn {
         return new Line(value, steps);
     }
 
+    private double passes(final State s) {
+        return s.safe || inside ? 1 : 1 - counter;
+    }
+
     private Line search(final State s) {
         nodes++;
         if (isOver()) {
@@ -426,6 +434,7 @@ final class StormTurn {
                         if (paid != null) {
                             final State next = take(paid, id, yard);
                             next.storm++;
+                            next.safe |= SAFE.contains(type.name);
                             used(next, id, yard);
                             best = better(best, search(next), 1, new Step("cast", type.name, null, yard));
                         }
@@ -463,7 +472,7 @@ final class StormTurn {
                         if (!yard) {
                             final State paid6 = pay(s, 4, U, 2);
                             if (paid6 != null) {
-                                best = better(best, echo(take(paid6, id, false), false), 1, new Step("cast", type.name, null, false));
+                                best = better(best, echo(take(paid6, id, false), false), passes(s), new Step("cast", type.name, null, false));
                             }
                         }
                         break;
@@ -477,7 +486,7 @@ final class StormTurn {
             final State paid = pay(s, 2, U, 1);
             if (paid != null) {
                 paid.grave[echo]--;
-                best = better(best, echo(paid, true), 1, new Step("cast", types.get(echo).name, null, true));
+                best = better(best, echo(paid, true), passes(s), new Step("cast", types.get(echo).name, null, true));
             }
         }
         // a Diamond: the hand goes to the graveyard
@@ -550,7 +559,7 @@ final class StormTurn {
                 }
                 next.hand[target]++;
                 if (how != 1) {
-                    best = better(best, search(next), 1, cast);
+                    best = better(best, search(next), passes(paid), cast);
                     continue;
                 }
                 // Gamble: one card of the hand goes, by chance
@@ -571,7 +580,7 @@ final class StormTurn {
                     }
                 }
                 if (sum > best.value) {
-                    best = better(NOTHING, new Line(sum, some.steps), 1, cast);
+                    best = better(NOTHING, new Line(sum, some.steps), 1, cast); //the cheap one is not what they counter
                 }
             }
         }
@@ -623,7 +632,7 @@ final class StormTurn {
                     }
                 }
                 next.will = true;
-                best = better(best, search(next), 1, new Step("cast", name, types.get(will).name + "|" + all + "|B", yard));
+                best = better(best, search(next), passes(paid), new Step("cast", name, types.get(will).name + "|" + all + "|B", yard));
             }
         }
         if (echo >= 0 && cast.library[echo] > 0 && cast.leds > 0) {
@@ -631,7 +640,7 @@ final class StormTurn {
             next.library = next.library.clone();
             next.library[echo]--;
             next.hand[echo]++;
-            best = better(best, search(next), 1, new Step("cast", name, types.get(echo).name + "|0|U", yard));
+            best = better(best, search(next), passes(paid), new Step("cast", name, types.get(echo).name + "|0|U", yard));
         }
         return best;
     }
