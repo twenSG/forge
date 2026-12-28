@@ -878,6 +878,11 @@ public final class Rival {
                 && ai.getGame().getPhaseHandler().isPlayerTurn(ai) && guard(() -> Brain.bonus("play", ai, sa.getHostCard()) < 0, false);
     }
 
+    /** Whether the plan of the rules file forbids this card for now (Mox Diamond without a land to spare). */
+    public static boolean waitsForThePlan(final Player ai, final Card c) {
+        return plays(ai) && c.getFirstSpellAbility() != null && guard(() -> Plans.waits(ai, c.getFirstSpellAbility()), false);
+    }
+
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
         return waitsForCombat(ai, sa) || waitsForTheBrain(ai, sa)
