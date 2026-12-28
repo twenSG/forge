@@ -210,7 +210,7 @@ final class StormPlan {
             return Brain.number("storm.danger", 15) / 100.0;
         }
         final int turn = (ai.getGame().getPhaseHandler().getTurn() + 1) / 2;
-        return Math.max(Brain.number("storm.least", 30), Brain.number("storm.go", 50) - Brain.number("storm.hurry", 3) * Math.max(0, turn - 2)) / 100.0;
+        return Math.max(Brain.number("storm.least", 25), Brain.number("storm.go", 40) - Brain.number("storm.hurry", 3) * Math.max(0, turn - 2)) / 100.0;
     }
 
     // ------------------------------------------------------------------------------------------------------- playing it
