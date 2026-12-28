@@ -28,7 +28,7 @@ import forge.game.zone.ZoneType;
 final class StormPlan {
     private static final List<String> TYPES = Arrays.asList("Plains", "Island", "Swamp", "Mountain", "Forest");
     private static final Set<StormTurn.Kind> KEPT = new HashSet<>(Arrays.asList(StormTurn.Kind.LED, StormTurn.Kind.PETAL, StormTurn.Kind.CHROME, StormTurn.Kind.RITUAL, StormTurn.Kind.RITE,
-            StormTurn.Kind.CABAL, StormTurn.Kind.SEETHING, StormTurn.Kind.ECHO, StormTurn.Kind.WISH, StormTurn.Kind.GAMBLE, StormTurn.Kind.BESEECH, StormTurn.Kind.INFERNAL, StormTurn.Kind.TENDRILS, StormTurn.Kind.EMPTY));
+            StormTurn.Kind.CABAL, StormTurn.Kind.GUIDE, StormTurn.Kind.SEETHING, StormTurn.Kind.ECHO, StormTurn.Kind.WISH, StormTurn.Kind.GAMBLE, StormTurn.Kind.BESEECH, StormTurn.Kind.INFERNAL, StormTurn.Kind.TENDRILS, StormTurn.Kind.EMPTY));
 
     /** What a player of this deck is about to do. */
     private static final class Mind {

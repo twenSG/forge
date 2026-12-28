@@ -815,6 +815,11 @@ public final class Rival {
         return has("e") && plays(ai) ? guard(() -> FreeSpells.returns(ai, options, amount), null) : null;
     }
 
+    /** How often the opponent has to pay against the counterspell (Flusterstorm). */
+    public static int copies(final Player ai, final SpellAbility counter) {
+        return has("q") && plays(ai) ? guard(() -> FreeSpells.copies(counter), 1) : 1;
+    }
+
     /** A counterspell that the opponent just pays for, or that costs more than it is worth: not even to look ahead. */
     public static boolean wastesCounter(final Player ai, final SpellAbility counter, final SpellAbility target) {
         return has("q") && plays(ai) && target != null && target.getHostCard() != null && guard(() -> FreeSpells.canBePaidFor(counter, target)

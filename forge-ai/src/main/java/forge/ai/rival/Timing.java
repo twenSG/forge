@@ -297,6 +297,6 @@ final class Timing {
 
     /** Whether a cheap spell is worth Force of Will or Daze, which the cards themselves keep for expensive ones. */
     static boolean isWorthAFreeCounterspell(final Player ai, final SpellAbility target) {
-        return target != null && target.getHostCard() != null && Rival.importance(ai, target.getHostCard()) >= 55;
+        return target != null && target.getHostCard() != null && Rival.importance(ai, target.getHostCard()) >= Brain.number("free.from", 55);
     }
 }

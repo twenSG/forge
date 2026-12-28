@@ -74,7 +74,7 @@ final class FreeSpells {
         if (own && ai.getLandsPlayedThisTurn() == 0 && ai.getGame().getPhaseHandler().getPhase().isBefore(forge.game.phase.PhaseType.END_OF_TURN)) {
             return WORTH_A_LAND - 5; //played again at once
         }
-        int price = WORTH_A_LAND;
+        int price = Brain.number("daze.land", WORTH_A_LAND);
         final int lands = ai.getLandsInPlay().size();
         if (ai.getCardsIn(ZoneType.Hand).anyMatch(Card::isLand)) { //that one has to wait now
             price += ai.getCardsIn(ZoneType.Hand).anyMatch(c -> !c.isLand() && !c.equals(sa.getHostCard()) && c.getCMC() == lands + 1) ? 20 : 5;
@@ -98,10 +98,16 @@ final class FreeSpells {
         return sources;
     }
 
+    /** Flusterstorm asks once for each spell of the turn: also for the one that it counters. */
+    static int copies(final SpellAbility counter) {
+        final Card c = counter.getHostCard();
+        return c == null || !c.hasKeyword("Storm") || !counter.isSpell() ? 1 : 1 + c.getGame().getStack().getSpellsCastThisTurn().size();
+    }
+
     /** What the opponent has to pay against the counterspell, or 0 for one that cannot be paid for. */
     private static int tax(final SpellAbility counter) {
         final String cost = counter == null || counter.getApi() != ApiType.Counter ? "" : counter.getParamOrDefault("UnlessCost", "");
-        return cost.matches("[1-9]") ? Integer.parseInt(cost) : 0;
+        return cost.matches("[1-9]") ? Integer.parseInt(cost) * copies(counter) : 0;
     }
 
     /** Daze against a player with an untapped land. */
