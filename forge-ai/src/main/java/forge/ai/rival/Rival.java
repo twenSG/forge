@@ -454,7 +454,8 @@ public final class Rival {
             int least = 0;
             boolean differs = false;
             for (final Card c : options) {
-                final int bad = (c.hasSVar("EndOfTurnLeavePlay") ? 100 : 0) + c.getCounters(forge.game.card.CounterType.getType("BURDEN"));
+                final int ready = !c.isCreature() || CombatUtil.canAttack(c) ? 0 : c.isTapped() ? 2 : 1; //the new one cannot attack yet
+                final int bad = (c.hasSVar("EndOfTurnLeavePlay") ? 100 : 0) + ready + c.getCounters(forge.game.card.CounterType.getType("BURDEN"));
                 differs |= best != null && bad != least;
                 if (best == null || bad < least) {
                     best = c;
