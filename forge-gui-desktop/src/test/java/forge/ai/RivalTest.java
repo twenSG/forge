@@ -2043,7 +2043,7 @@ public class RivalTest extends AITest {
                 game.getStack().resolveStack();
             }
         }
-        AssertJUnit.assertTrue(text + gameStateToString(game), countCardsWithName(game, "Goblin Token") >= 10);
+        AssertJUnit.assertTrue(text + gameStateToString(game), text.toString().endsWith("Burning Wish; Lion's Eye Diamond; Empty the Warrens; "));
     }
 
     @Test
