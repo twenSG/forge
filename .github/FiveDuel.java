@@ -128,7 +128,7 @@ final class FiveDuel {
             for (final Player p : game.getRegisteredPlayers()) { //what the AI thinks that its deck is for
                 final Deck d = seat++ == 0 ? a : b;
                 if (planned.add(d.getName() + names.get(d))) {
-                    try { System.out.println("PAIR PLAN | " + names.get(d) + " | " + ((forge.ai.PlayerControllerAi) p.getController()).getAi().deckPlan(p)); } catch (RuntimeException e) { System.out.println("PAIR PLAN | " + e); }
+                    try { final forge.ai.simulation.DeckPlan plan = ((forge.ai.PlayerControllerAi) p.getController()).getAi().deckPlan(p); System.out.println("PAIR PLAN | " + names.get(d) + " | " + plan + " " + plan.combos); } catch (RuntimeException e) { System.out.println("PAIR PLAN | " + e); }
                 }
             }
             int side = 0;
