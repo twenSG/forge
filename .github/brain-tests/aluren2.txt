@@ -1,0 +1,24 @@
+brain 1 aluren-plan-2
+rule list.key +0 card=Show and Tell|Omniscience|Aluren|Acererak the Archlich
+rule list.engine +0 card=Aluren|Omniscience
+rule list.big +0 card=Atraxa, Grand Unifier|Omniscience|Emrakul, the Aeons Torn
+rule list.now +0 card=Tropical Island|Savannah|Tundra|Bayou|Island|Forest
+# a counterspell costs two cards: not for a small creature, only for what beats this deck or stops it
+rule counter -70 mydeck~Aluren; type=Creature; cost<=3; !card=Thalia, Guardian of Thraben|Containment Priest|Drannith Magistrate|Collector Ouphe
+rule counter -40 mydeck~Aluren; card=Green Sun's Zenith|Ponder|Brainstorm|Stock Up|Once Upon a Time|Aether Vial|Expedition Map|Exploration
+rule counter +25 mydeck~Aluren; card=Force of Will|Force of Negation|Consign to Memory|Flusterstorm|Mindbreak Trap|Pyroblast|Red Elemental Blast; ihave=$engine
+rule pick.exile -60 mydeck~Aluren; source=Force of Will|Force of Negation; card=$key
+rule pick.exile +10 mydeck~Aluren; source=Force of Will|Force of Negation; card=Ponder|Brainstorm|Stock Up|Consign to Memory|Force of Negation|Flusterstorm
+# the kill, or something huge, as soon as three mana are there
+rule do +84 mydeck~Aluren; card=Lotus Petal; from=Hand; ihold=Show and Tell; ihold=$big; mana>=2; mana<=2
+rule do +84 mydeck~Aluren; card=Lotus Petal; from=Hand; ihold=Aluren|Show and Tell; ihold=Acererak the Archlich; mana>=2; mana<=3
+rule do +82 mydeck~Aluren; card=Aluren; from=Hand; ihold=Acererak the Archlich
+rule do +80 mydeck~Aluren; card=Show and Tell; from=Hand; ihold=$big
+rule do +80 mydeck~Aluren; card=Show and Tell; from=Hand; ihold=Aluren; ihold=Acererak the Archlich
+# an untapped land when that makes three mana
+rule search.battlefield +9 mydeck~Aluren; card=$now; ihold=Show and Tell|Aluren; mylands>=2; mylands<=4
+rule land +9 mydeck~Aluren; card=Ancient Tomb|City of Traitors; ihold=Show and Tell|Aluren; mylands<=2; mylands>=1
+rule land +7 mydeck~Aluren; card=$now; ihold=Show and Tell|Aluren; mylands<=3; mylands>=2
+rule do +42 mydeck~Aluren; card=Ponder; from=Hand; turn<=2
+rule do +40 mydeck~Aluren; card=Stock Up; from=Hand; !ihold=Acererak the Archlich
+end

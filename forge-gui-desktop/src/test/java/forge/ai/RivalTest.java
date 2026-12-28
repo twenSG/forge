@@ -2163,7 +2163,7 @@ public class RivalTest extends AITest {
     }
 
     private String landsTurn(final String... cards) {
-        plan("lands");
+        plan("lands2");
         for (final String card : cards) {
             hand(card);
         }
@@ -2332,5 +2332,31 @@ public class RivalTest extends AITest {
         awake();
         final SpellAbility sa = chosen();
         AssertJUnit.assertTrue("" + sa, sa != null && fetch.equals(sa.getHostCard()));
+    }
+
+    @Test
+    public void alurenKeepsForceOfWillForWhatMatters() {
+        plan("aluren2");
+        addCard("Tropical Island", ai);
+        hand("Force of Will");
+        hand("Show and Tell");
+        hand("Atraxa, Grand Unifier");
+        opponentCasts("Quirion Ranger");
+        AssertJUnit.assertNull(chosen());
+    }
+
+    @Test
+    public void alurenCastsShowAndTellFirst() {
+        plan("aluren2");
+        addCard("Tropical Island", ai);
+        addCard("Island", ai);
+        addCard("Ancient Tomb", ai);
+        hand("Stock Up");
+        hand("Ponder");
+        final Card show = hand("Show and Tell");
+        hand("Atraxa, Grand Unifier");
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && show.equals(sa.getHostCard()));
     }
 }
