@@ -2439,8 +2439,15 @@ public class RivalTest extends AITest {
         AssertJUnit.assertTrue("" + sa, sa != null && depths.equals(sa.getHostCard()));
         AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
         ai.getLandsInPlay().stream().filter(c -> c.getName().equals("Dark Depths")).forEach(c -> c.setCounters(forge.game.card.CounterType.getType("ICE"), 10));
+        game.AI_FLAT_MONTE_CARLO = true; //as in the app: without it the original AI leaves the Stage out
+        game.AI_FLAT_MONTE_CARLO_LITE = true;
         final SpellAbility next = chosen();
-        AssertJUnit.assertTrue(next + " " + why(ai.getLandsInPlay().stream().filter(c -> c.getName().equals("Thespian's Stage")).findFirst().get()) + ((PlayerControllerAi) ai.getController()).getAi().deckPlan(ai).combos + gameStateToString(game), next != null && "Thespian's Stage".equals(next.getHostCard().getName()));
+        AssertJUnit.assertTrue("" + next, next != null && "Thespian's Stage".equals(next.getHostCard().getName()));
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, next, null));
+        playUntilStackClear(game);
+        //the Stage is a Dark Depths without ice, the real one goes to the graveyard, and the Stage is sacrificed for the token
+        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Marit Lage"));
+        AssertJUnit.assertTrue(ai.getCardsIn(ZoneType.Graveyard).anyMatch(c -> c.getName().equals("Dark Depths")));
     }
 
     @Test
