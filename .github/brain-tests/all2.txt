@@ -207,7 +207,7 @@ rule do +60 mydeck~TES|EPIC|Epic|Storm; card=Empty the Warrens; from=Hand; storm
 rule list.key +0 card=Show and Tell|Omniscience|Sneak Attack|Emrakul, the Aeons Torn|Atraxa, Grand Unifier
 rule list.engine +0 card=Sneak Attack|Omniscience
 rule list.big +0 card=Atraxa, Grand Unifier|Emrakul, the Aeons Torn|Griselbrand|Omniscience
-rule list.now +0 card=Volcanic Island|Island|Steam Vents
+rule list.nowblue +0 card=Volcanic Island|Island|Steam Vents
 rule list.pieces +0 card=Show and Tell|Sneak Attack|Omniscience|Emrakul, the Aeons Torn|Atraxa, Grand Unifier|Griselbrand|Archon of Cruelty
 rule list.fast +0 card=Ancient Tomb|City of Traitors
 rule list.spells +0 card=Show and Tell|Sneak Attack
@@ -219,7 +219,7 @@ rule land +20 mydeck~Sneak; card=$fast; ihold=$spells; ihold=$big; mylands>=1; m
 rule do +84 mydeck~Sneak|Omni; card=Lotus Petal; from=Hand; ihold=Show and Tell; ihold=$big; mana>=2; mana<=2; phase=Main1
 rule do +80 mydeck~Sneak|Omni; card=Show and Tell; from=Hand; ihold=$big; !ihave=Sneak Attack; !ihave=Omniscience
 rule do +78 mydeck~Sneak|Omni; card=Sneak Attack; from=Hand; ihold=Atraxa, Grand Unifier|Emrakul, the Aeons Torn|Griselbrand; !ihave=Sneak Attack
-rule search.battlefield +9 mydeck~Sneak|Omni; card=$now; ihold=Show and Tell|Sneak Attack; mylands>=2; mylands<=4
+rule search.battlefield +9 mydeck~Sneak|Omni; card=$nowblue; ihold=Show and Tell|Sneak Attack; mylands>=2; mylands<=4
 # --- mull
 # which 7 cards win less than a new hand: from the opening hands of the test games
 rule group.Doomsday +0 own=Doomsday
