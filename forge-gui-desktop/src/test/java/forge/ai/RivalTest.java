@@ -2420,7 +2420,7 @@ public class RivalTest extends AITest {
     }
 
     private void selesnyaDepths() {
-        for (final String c : new String[] {"Dark Depths", "Thespian's Stage", "Crop Rotation", "Crop Rotation", "Crop Rotation", "Elvish Reclaimer", "Elvish Reclaimer", "Knight of the Reliquary",
+        for (final String c : new String[] {"Dark Depths", "Dark Depths", "Mox Diamond", "Mox Diamond", "Once Upon a Time", "Once Upon a Time", "Thespian's Stage", "Crop Rotation", "Crop Rotation", "Crop Rotation", "Elvish Reclaimer", "Elvish Reclaimer", "Knight of the Reliquary",
                 "Swords to Plowshares", "Swords to Plowshares", "Green Sun's Zenith", "Green Sun's Zenith", "Savannah", "Savannah", "Windswept Heath", "Wasteland"}) {
             addCardToZone(c, ai, ZoneType.Library);
         }
