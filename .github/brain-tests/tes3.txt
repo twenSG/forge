@@ -20,6 +20,9 @@ rule do +82 mydeck~TES|EPIC|Epic|Storm; card=$rituals; from=Hand; ihold=Gamble; 
 rule do +78 mydeck~TES|EPIC|Epic|Storm; card=Beseech the Mirror; from=Hand; kill>=-2; count me library Tendrils of Agony>=1; count me battlefield @Artifact>=1
 rule do +76 mydeck~TES|EPIC|Epic|Storm; card=Burning Wish; from=Hand; kill>=-2; burst>=6; count me sideboard Tendrils of Agony>=1
 rule do +74 mydeck~TES|EPIC|Epic|Storm; card=Gamble; from=Hand; kill>=-2; burst>=5; count me library Tendrils of Agony>=1
+# a second Mox Opal dies at once: only for the kill
+rule wait -10 mydeck~TES|EPIC|Epic|Storm; card=Mox Opal; from=Hand; ihave=Mox Opal; storm<=5
+rule do -60 mydeck~TES|EPIC|Epic|Storm; card=Mox Opal; from=Hand; ihave=Mox Opal; fuelkill<=-3
 # without a plan for this turn, what makes storm stays in the hand
 rule wait -10 mydeck~TES|EPIC|Epic|Storm; card=Lotus Petal|Lion's Eye Diamond; from=Hand; storm<=2
 # 1 the kill

@@ -181,7 +181,7 @@ final class Plans {
 
     /** Whether one more use of The One Ring kills its owner soon, with no fresh one in the hand that would take its place. */
     static boolean ringKills(final Player ai, final int burden) {
-        return burden > 0 && ai.canLoseLife() && ai.getLife() < Brain.number("ring.turns", 4) * (burden + 1)
+        return burden > 0 && ai.canLoseLife() && ai.getLife() < Brain.number("ring.turns", 2) * (burden + 1)
                 && !ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.getName().equals("The One Ring"));
     }
 

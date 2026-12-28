@@ -2218,7 +2218,7 @@ public class RivalTest extends AITest {
         ring.setCounters(forge.game.card.CounterType.getType("BURDEN"), 4);
         fillLibrary(ai, 30);
         awake();
-        ai.setLife(14, null);
+        ai.setLife(9, null);
         SpellAbility sa = chosen();
         AssertJUnit.assertFalse("" + sa, sa != null && ring.equals(sa.getHostCard()));
         ring.setCounters(forge.game.card.CounterType.getType("BURDEN"), 1);
