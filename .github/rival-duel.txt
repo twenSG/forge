@@ -1,5 +1,5 @@
 minutes=40
-seed=2110
-jobs=[0,1,2,3,4,5,6,7,8,9,10,11]
-opts=-Dfive=true,-Donly=The_EPIC_Storm -Dfive=true,-Donly=The_EPIC_Storm,-Dbrain=teswarrens -Dfive=true,-Donly=Death_and_Taxes,-Dagainst=Sneak_and_Show -Dfive=true,-Donly=Death_and_Taxes,-Dagainst=Sneak_and_Show,-Dbrain=taxes -Dfive=true,-Donly=Hogaak_Tempo,-Dagainst=Izzet_Delver -Dfive=true,-Donly=Hogaak_Tempo,-Dagainst=Izzet_Delver,-Dbrain=hogaakdelver
+seed=2120
+jobs=[0,1,2,3,4,5,6,7]
+opts=-Dfive=true,-Donly=The_EPIC_Storm -Dfive=true,-Donly=The_EPIC_Storm,-Dbrain=tes
 play=Rival Rival on Legacy
