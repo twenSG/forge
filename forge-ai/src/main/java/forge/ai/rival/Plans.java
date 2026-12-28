@@ -13,6 +13,7 @@ import java.util.function.Predicate;
 import forge.ai.AiPlayDecision;
 import forge.ai.ComputerUtilCard;
 import forge.ai.PlayerControllerAi;
+import forge.game.GameActionUtil;
 import forge.game.GameObject;
 import forge.game.card.Card;
 import forge.game.card.CardCollection;
@@ -23,6 +24,7 @@ import forge.game.phase.PhaseHandler;
 import forge.game.phase.PhaseType;
 import forge.game.player.Player;
 import forge.game.replacement.ReplacementEffect;
+import forge.game.spellability.OptionalCostValue;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
 
@@ -213,7 +215,7 @@ final class Plans {
                     }
                     final Brain.Match match = Brain.match(kind, ai, c, sa, empty && !main);
                     if (match.sum > 0) {
-                        steps.add(new Step(sa, match));
+                        steps.add(new Step(withOptionalCosts(ai, sa), match));
                     }
                 }
             }
@@ -232,6 +234,19 @@ final class Plans {
             }
         }
         return null;
+    }
+
+    /** Bargain, kicker and so on, as the original AI wants to pay them. */
+    private static SpellAbility withOptionalCosts(final Player ai, final SpellAbility sa) {
+        sa.setActivatingPlayer(ai);
+        if (!sa.isSpell()) {
+            return sa;
+        }
+        List<OptionalCostValue> costs = GameActionUtil.getOptionalCostValues(sa);
+        if (!costs.isEmpty()) {
+            costs = ai.getController().chooseOptionalCosts(sa, costs);
+        }
+        return costs.isEmpty() ? sa : GameActionUtil.addOptionalCosts(sa, costs);
     }
 
     private static int number(final String text, final int otherwise) {
