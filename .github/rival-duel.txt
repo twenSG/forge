@@ -1,5 +1,5 @@
-minutes=40
-seed=2230
-jobs=[0,1,2,3,4,5,6,7]
-opts=-Dfive=true,-Donly=Reanimator,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBO -Dfive=true,-Donly=Reanimator -Dfive=true,-Donly=Hogaak_Tempo,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBO -Dfive=true,-Donly=Hogaak_Tempo
+minutes=9
+seed=2231
+jobs=[0,1,2]
+opts=-Dfive=true,-Dshow=20,-Donly=Lands,-Dbrain=lands -Dfive=true,-Dshow=20,-Donly=Aluren,-Dbrain=aluren -Dfive=true,-Dshow=20,-Donly=Mystic_Forge_Combo,-Dbrain=mystic
 play=Rival Rival on Legacy
