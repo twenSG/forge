@@ -63,6 +63,11 @@ public final class Rival {
         return Brain.parts(DEFAULT_PARTS).contains(part);
     }
 
+    /** How many Crop Rotation make Dark Depths a plan, together with two Thespian's Stage: most lists of Selesnya Depths have three. */
+    public static int rotations() {
+        return Brain.number("depths.rotations", 3);
+    }
+
     public static boolean plays(final Player ai) {
         if (ai == null || failures >= MAX_FAILURES) {
             return false;

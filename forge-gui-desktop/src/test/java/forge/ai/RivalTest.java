@@ -2418,4 +2418,43 @@ public class RivalTest extends AITest {
         }
         fetches("Plains");
     }
+
+    private void selesnyaDepths() {
+        for (final String c : new String[] {"Dark Depths", "Thespian's Stage", "Crop Rotation", "Crop Rotation", "Crop Rotation", "Elvish Reclaimer", "Elvish Reclaimer", "Knight of the Reliquary",
+                "Swords to Plowshares", "Swords to Plowshares", "Green Sun's Zenith", "Green Sun's Zenith", "Savannah", "Savannah", "Windswept Heath", "Wasteland"}) {
+            addCardToZone(c, ai, ZoneType.Library);
+        }
+    }
+
+    @Test
+    public void darkDepthsComesWithThreeCropRotations() {
+        addCards("Savannah", 2, ai);
+        addCard("Thespian's Stage", ai);
+        final Card depths = hand("Dark Depths");
+        hand("Sejiri Steppe");
+        hand("Bojuka Bog");
+        selesnyaDepths();
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && depths.equals(sa.getHostCard()));
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        final SpellAbility next = chosen();
+        AssertJUnit.assertTrue("" + next, next != null && "Thespian's Stage".equals(next.getHostCard().getName()));
+    }
+
+    @Test
+    public void elvishReclaimerFindsDarkDepths() {
+        addCards("Savannah", 4, ai);
+        addCard("Thespian's Stage", ai);
+        addCard("Elvish Reclaimer", ai);
+        selesnyaDepths();
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && "Elvish Reclaimer".equals(sa.getHostCard().getName()));
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        while (!game.getStack().isEmpty()) {
+            game.getStack().resolveStack();
+        }
+        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Dark Depths"));
+    }
 }

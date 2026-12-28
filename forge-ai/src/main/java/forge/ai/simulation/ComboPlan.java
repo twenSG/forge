@@ -1638,7 +1638,7 @@ public final class ComboPlan {
         }
         // a deck built around it plays a few of each: one stray Hexmage next to a lone Dark Depths is not a combo deck
         // (Selesnya Depths has no Hexmage: two Thespian's Stage and four Crop Rotation are the same plan)
-        if (depths < 2 || wipers + stages < 3 && !(wipers + stages >= 2 && tutors >= 4)) {
+        if (depths < 2 || wipers + stages < 3 && !(wipers + stages >= 2 && tutors >= forge.ai.rival.Rival.rotations())) {
             return null;
         }
         final Set<String> payoffs = new LinkedHashSet<>();
