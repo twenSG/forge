@@ -54,6 +54,10 @@ final class FiveDuel {
         final StringBuilder sizes = new StringBuilder();
         types.forEach((k, v) -> sizes.append(k).append(' ').append(v.size()).append("; "));
         System.out.println("PAIR decks " + field.size() + ": " + sizes + "missing cards " + missing);
+        final String brain = System.getProperty("brain"); //a rules file, as the app gets it from the network
+        if (brain != null && !forge.ai.rival.Brain.use(FileUtil.readFile(new File("../.github/brain-tests/" + brain + ".txt")))) {
+            throw new IllegalStateException("not a rules file: " + brain);
+        }
         final String only = System.getProperty("only");
         if (only != null) { types.keySet().removeIf(k -> !Arrays.asList(only.replace('_', ' ').split("\\+")).contains(k)); }
         final String against = System.getProperty("against");

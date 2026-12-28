@@ -1731,4 +1731,38 @@ public class RivalTest extends AITest {
         hand("Reanimate");
         AssertJUnit.assertFalse(Boolean.FALSE.equals(Rival.keepsHand(ai, 0)));
     }
+
+    private void discardsItsOwn(final String outlet, final String... lands) {
+        for (final String land : lands) {
+            addCard(land, ai);
+        }
+        for (int i = 0; i < 4; i++) {
+            for (final String name : new String[] {"Griselbrand", "Reanimate", "Animate Dead", "Shallow Grave", "Dark Ritual"}) {
+                addCardToZone(name, ai, ZoneType.Library);
+            }
+        }
+        final Card spell = hand(outlet);
+        hand("Reanimate");
+        hand("Griselbrand");
+        hand("Atraxa, Grand Unifier");
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(why(spell), sa);
+        AssertJUnit.assertEquals(spell, sa.getHostCard());
+    }
+
+    @Test
+    public void cabalTherapyOnItself() {
+        discardsItsOwn("Cabal Therapy", "Swamp", "Swamp");
+    }
+
+    @Test
+    public void thoughtseizeOnItself() {
+        discardsItsOwn("Thoughtseize", "Swamp", "Swamp");
+    }
+
+    @Test
+    public void faithlessLootingForReanimate() {
+        discardsItsOwn("Faithless Looting", "Badlands", "Swamp");
+    }
 }

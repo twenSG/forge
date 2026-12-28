@@ -1,0 +1,8 @@
+brain 1 dredge-hard-4
+# mulligan until there is a dredger, a way to put it into the graveyard and a land
+number keep.least 4
+rule keep -13 mydeck~Dredge
+rule keep +5 mydeck~Dredge; ihold=Golgari Grave-Troll|Stinkweed Imp|Golgari Thug|Shambling Shell|Darkblast|Dakmor Salvage
+rule keep +5 mydeck~Dredge; ihold=Faithless Looting|Careful Study|Breakthrough|Lion's Eye Diamond|Cabal Therapy|Putrid Imp|Otherworldly Gaze|Tolarian Winds
+rule keep +4 mydeck~Dredge; hand.lands>=1
+end
