@@ -1,0 +1,7 @@
+brain 1 looting
+# Faithless Looting and Careful Study: the original AI never casts them
+rule play +6 card=Faithless Looting; mydeck~Reanimator; ihold=Griselbrand|Atraxa, Grand Unifier|Archon of Cruelty|Koma, World-Eater|Ashen Rider
+rule play +4 card=Faithless Looting; mydeck~Reanimator; turn<=6
+rule play +6 card=Faithless Looting; mydeck~Dredge
+rule play +6 card=Careful Study; mydeck~Dredge
+end

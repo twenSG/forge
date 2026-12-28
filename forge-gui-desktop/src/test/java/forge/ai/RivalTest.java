@@ -1746,10 +1746,16 @@ public class RivalTest extends AITest {
         hand("Griselbrand");
         hand("Atraxa, Grand Unifier");
         awake();
+        if (later != null) {
+            game.getPhaseHandler().devModeSet(later, ai);
+            later = null;
+        }
         final SpellAbility sa = chosen();
         AssertJUnit.assertNotNull(why(spell), sa);
         AssertJUnit.assertEquals(spell, sa.getHostCard());
     }
+
+    private PhaseType later;
 
     @Test
     public void cabalTherapyOnItself() {
@@ -1758,11 +1764,13 @@ public class RivalTest extends AITest {
 
     @Test
     public void thoughtseizeOnItself() {
+        later = PhaseType.MAIN2;
         discardsItsOwn("Thoughtseize", "Swamp", "Swamp");
     }
 
     @Test
     public void faithlessLootingForReanimate() {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule play +6 card=Faithless Looting; ihold=Griselbrand|Archon of Cruelty")));
         discardsItsOwn("Faithless Looting", "Badlands", "Swamp");
     }
 }
