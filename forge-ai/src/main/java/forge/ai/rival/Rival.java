@@ -45,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHT");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQ");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -474,7 +474,12 @@ public final class Rival {
         if (response != null) {
             return response;
         }
-        if (has("J") && guard(() -> EchoLine.isDeck(ai), false)) {
+        final boolean storms = storms(ai);
+        final SpellAbility cracked = storms ? guard(() -> StormPlan.respond(ai, top), null) : null;
+        if (cracked != null) {
+            return cracked;
+        }
+        if (!storms && has("J") && guard(() -> EchoLine.isDeck(ai), false)) {
             final SpellAbility diamond = guard(() -> EchoLine.respond(ai, top), null);
             if (diamond != null) {
                 return diamond;
@@ -525,8 +530,13 @@ public final class Rival {
     }
 
     /** The search for a storm turn found nothing: seven new cards with Echo of Eons. */
+    /** Whether {@link StormPlan} plays the deck. */
+    private static boolean storms(final Player ai) {
+        return has("Q", ai) && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> StormPlan.isDeck(ai), false);
+    }
+
     public static SpellAbility withoutASureWin(final Player ai, final Predicate<SpellAbility> canCast) {
-        return has("E") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> EchoLine.isDeck(ai), false)
+        return !storms(ai) && has("E") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> EchoLine.isDeck(ai), false)
                 ? guard(() -> EchoLine.next(ai, canCast), null) : null;
     }
 
@@ -534,6 +544,10 @@ public final class Rival {
     public static SpellAbility first(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         if (!plays(ai) || ai.getGame().isSimulationCopy()) {
             return null;
+        }
+        final SpellAbility storm = storms(ai) ? guard(() -> StormPlan.next(ai, canCast), null) : null;
+        if (storm != null) {
+            return storm;
         }
         final SpellAbility plan = guard(() -> Plans.next(ai, canCast), null);
         if (plan != null) {
@@ -717,6 +731,15 @@ public final class Rival {
         if (options.isEmpty() || !plays(ai)) {
             return null;
         }
+        final Card forStorm = storms(ai) ? guard(() -> destination == ZoneType.Exile && origin.contains(ZoneType.Hand) ? StormPlan.imprint(ai, options) : StormPlan.search(ai, options), null) : null;
+        if (forStorm != null) {
+            fromTheBrain = true;
+            return forStorm;
+        }
+        if (destination == ZoneType.Exile && origin.contains(ZoneType.Hand) && storms(ai) && guard(() -> StormPlan.imprintsNothing(ai), false)) {
+            takesNone = true;
+            return null;
+        }
         final Card wanted = guard(() -> searches(ai, destination, origin, options), null);
         if (wanted != null) {
             fromTheBrain = true;
@@ -823,6 +846,9 @@ public final class Rival {
 
     /** Whether the land stays in the hand so that City of Traitors stays in play. */
     public static boolean keepsLand(final Player ai, final Card land) {
+        if (storms(ai) && guard(() -> StormPlan.keepsLand(ai, land), false)) {
+            return true;
+        }
         if (plays(ai) && Brain.hasRules("land") && guard(() -> Plans.keepsLand(ai, land), false)) {
             return true;
         }
@@ -961,6 +987,7 @@ public final class Rival {
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
         return waitsForCombat(ai, sa) || waitsForTheBrain(ai, sa)
+                || storms(ai) && guard(() -> StormPlan.waits(ai, sa), false)
                 || plays(ai) && Marked.waits(sa)
                 || plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Plans.waits(ai, sa), false)
                 || has("R") && plays(ai) && sa.isActivatedAbility() && sa.getHostCard() != null && sa.getHostCard().getName().equals("The One Ring")

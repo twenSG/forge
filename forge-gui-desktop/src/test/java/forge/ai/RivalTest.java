@@ -2070,7 +2070,7 @@ public class RivalTest extends AITest {
 
     /** Turn one of The EPIC Storm with this hand: every step until the AI stops. */
     private String storm(final String... cards) {
-        plan("tes2");
+        plan("storm");
         for (final Card c : new CardCollection(ai.getCardsIn(ZoneType.Library))) {
             game.getAction().moveTo(ZoneType.None, c, null, null);
         }

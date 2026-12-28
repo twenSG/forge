@@ -1,0 +1,18 @@
+brain 1 storm-solver
+# StormPlan.java plays the storm turn; here is only what it leaves open
+rule list.free +0 card=Lotus Petal|Lion's Eye Diamond|Chrome Mox|Mox Opal
+rule list.nomox +0 card=Lotus Petal|Lion's Eye Diamond|Mox Opal
+rule list.rituals +0 card=Dark Ritual|Rite of Flame|Cabal Ritual|Seething Song
+rule list.blue +0 card=Island|Underground Sea|Volcanic Island|Tundra|Tropical Island|Undercity Sewers|Flooded Strand|Polluted Delta|Misty Rainforest|Scalding Tarn
+rule respond +60 mydeck~TES|EPIC|Epic|Storm; card=Lotus Petal|Lion's Eye Diamond; from=Battlefield; stack=Gaea's Will; stack.mine=1; do.color=B
+rule pick.sacrifice +40 mydeck~TES|EPIC|Epic|Storm; source=Beseech the Mirror; is=@tapped
+rule pick.sacrifice +30 mydeck~TES|EPIC|Epic|Storm; source=Beseech the Mirror; card=Lotus Petal
+rule pick.sacrifice +20 mydeck~TES|EPIC|Epic|Storm; source=Beseech the Mirror; card=Chrome Mox|Mox Opal
+rule pick.sacrifice +10 mydeck~TES|EPIC|Epic|Storm; source=Beseech the Mirror; card=Lion's Eye Diamond
+rule pick.sacrifice -50 mydeck~TES|EPIC|Epic|Storm; source=Beseech the Mirror; card=Lion's Eye Diamond
+rule pick.imprint +220 mydeck~TES|EPIC|Epic|Storm; card=Burning Wish; ihold=Gamble
+rule pick.imprint +220 mydeck~TES|EPIC|Epic|Storm; card=Beseech the Mirror; ihold=Burning Wish; ihave=Lion's Eye Diamond
+rule pick.imprint -200 mydeck~TES|EPIC|Epic|Storm; card=$rituals|Tendrils of Agony|Echo of Eons
+rule pick.imprint -200 mydeck~TES|EPIC|Epic|Storm; card=Beseech the Mirror|Burning Wish|Gamble
+rule pick.imprint +15 mydeck~TES|EPIC|Epic|Storm; card=Veil of Summer|Hexing Squelcher|Song of Creation|Runehorn Hellkite
+end

@@ -286,7 +286,7 @@ final class Plans {
     }
 
     /** Bargain, kicker and so on, as the original AI wants to pay them. */
-    private static SpellAbility withOptionalCosts(final Player ai, final SpellAbility sa) {
+    static SpellAbility withOptionalCosts(final Player ai, final SpellAbility sa) {
         sa.setActivatingPlayer(ai);
         if (!sa.isSpell()) {
             return sa;
