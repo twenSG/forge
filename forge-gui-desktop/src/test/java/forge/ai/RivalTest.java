@@ -12,6 +12,7 @@ import forge.ai.rival.Rival;
 import forge.game.Game;
 import forge.game.GameObject;
 import forge.game.card.Card;
+import forge.game.card.CardCollection;
 import forge.game.phase.PhaseType;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
@@ -2059,5 +2060,72 @@ public class RivalTest extends AITest {
         opponentCasts("Show and Tell");
         playUntilStackClear(game);
         AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Karakas"));
+    }
+
+    private static final String[] TES = {"Burning Wish", "Burning Wish", "Burning Wish", "Lotus Petal", "Lotus Petal", "Lotus Petal", "Lotus Petal",
+        "Lion's Eye Diamond", "Lion's Eye Diamond", "Lion's Eye Diamond", "Lion's Eye Diamond", "Chrome Mox", "Chrome Mox", "Chrome Mox", "Mox Opal", "Mox Opal", "Mox Opal",
+        "Dark Ritual", "Dark Ritual", "Dark Ritual", "Dark Ritual", "Echo of Eons", "Echo of Eons", "Echo of Eons", "Tendrils of Agony", "Gamble", "Gamble", "Gamble", "Gamble",
+        "Beseech the Mirror", "Beseech the Mirror", "Beseech the Mirror", "Beseech the Mirror", "Gaea's Will", "Hexing Squelcher", "Hexing Squelcher", "Song of Creation",
+        "Badlands", "Badlands", "Underground Sea", "Volcanic Island", "Taiga", "Bloodstained Mire", "Bloodstained Mire", "Scalding Tarn", "Urza's Saga", "Runehorn Hellkite", "Veil of Summer"};
+
+    /** Turn one of The EPIC Storm with this hand: every step until the AI stops. */
+    private String storm(final String... cards) {
+        for (final Card c : new CardCollection(ai.getCardsIn(ZoneType.Library))) {
+            game.getAction().moveTo(ZoneType.None, c, null, null);
+        }
+        final List<String> rest = new java.util.ArrayList<>(java.util.Arrays.asList(TES));
+        for (final String card : cards) {
+            rest.remove(card);
+            hand(card);
+        }
+        for (final String card : rest) {
+            addCardToZone(card, ai, ZoneType.Library);
+        }
+        for (final String card : new String[] {"Tendrils of Agony", "Echo of Eons", "Empty the Warrens", "Beseech the Mirror", "Peer into the Abyss"}) {
+            addCardToZone(card, ai, ZoneType.Sideboard);
+        }
+        ai.shuffle(null);
+        ((PlayerControllerAi) ai.getController()).getAi();
+        awake();
+        final StringBuilder text = new StringBuilder();
+        for (int i = 0; i < 60 && !game.isGameOver(); i++) {
+            final SpellAbility sa = chosen();
+            if (sa == null) {
+                if (game.getStack().isEmpty()) {
+                    break;
+                }
+                game.getStack().resolveStack();
+                game.getTriggerHandler().runWaitingTriggers();
+                game.getStack().addAllTriggeredAbilitiesToStack();
+                continue;
+            }
+            text.append(sa.getHostCard().getName()).append(sa.isManaAbility() ? " (crack)" : sa.getHostCard().isInZone(ZoneType.Graveyard) ? " (graveyard)" : "").append("; ");
+            if (!(sa.isLandAbility() ? ((PlayerControllerAi) ai.getController()).playChosenSpellAbility(sa) : ComputerUtil.handlePlayingSpellAbility(ai, sa, null))) {
+                text.append("(failed) ");
+                break;
+            }
+        }
+        return text + "| life " + opponent.getLife() + " hand " + ai.getCardsIn(ZoneType.Hand);
+    }
+
+    @Test
+    public void stormHandOne() {
+        final String steps = storm("Lotus Petal", "Bloodstained Mire", "Taiga", "Burning Wish", "Gamble", "Lion's Eye Diamond", "Chrome Mox");
+        System.out.println("[ERROR] STORM ONE " + steps);
+        AssertJUnit.assertTrue(steps, steps.contains("Echo of Eons (graveyard)"));
+    }
+
+    @Test
+    public void stormHandTwo() {
+        final String steps = storm("Lion's Eye Diamond", "Lion's Eye Diamond", "Chrome Mox", "Urza's Saga", "Volcanic Island", "Burning Wish", "Beseech the Mirror");
+        System.out.println("[ERROR] STORM TWO " + steps);
+        AssertJUnit.assertTrue(steps, steps.contains("Echo of Eons (graveyard)"));
+    }
+
+    @Test
+    public void stormHandThree() {
+        final String steps = storm("Lotus Petal", "Lotus Petal", "Lotus Petal", "Dark Ritual", "Dark Ritual", "Thoughtseize", "Beseech the Mirror");
+        System.out.println("[ERROR] STORM THREE " + steps);
+        AssertJUnit.assertTrue(steps, opponent.getLife() <= 0);
     }
 }
