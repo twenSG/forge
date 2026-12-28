@@ -1,5 +1,5 @@
-minutes=120
-seed=2340
+minutes=40
+seed=2350
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Dbrain=all2,-Dshow=2,-Drival.not.H=B -Dfive=true,-Dbrain=all2,-Dshow=2,-Drival.not.H=A
+opts=-Dfive=true,-Dshow=4,-Donly=The_EPIC_Storm,-Dbrain=all2,-Drival.n.storm.solver=0 -Dfive=true,-Dshow=4,-Donly=The_EPIC_Storm,-Dbrain=all3 -Dfive=true,-Dshow=4,-Donly=The_EPIC_Storm,-Dbrain=all3,-Drival.n.storm.go=25 -Dfive=true,-Dshow=4,-Donly=The_EPIC_Storm,-Dbrain=all3,-Drival.n.storm.go=50
 play=Rival Rival on Legacy
