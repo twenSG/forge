@@ -28,7 +28,7 @@ import forge.game.zone.ZoneType;
 final class StormPlan {
     private static final List<String> TYPES = Arrays.asList("Plains", "Island", "Swamp", "Mountain", "Forest");
     private static final Set<StormTurn.Kind> KEPT = new HashSet<>(Arrays.asList(StormTurn.Kind.LED, StormTurn.Kind.PETAL, StormTurn.Kind.CHROME, StormTurn.Kind.RITUAL, StormTurn.Kind.RITE,
-            StormTurn.Kind.CABAL, StormTurn.Kind.SEETHING, StormTurn.Kind.ECHO, StormTurn.Kind.WISH, StormTurn.Kind.GAMBLE, StormTurn.Kind.BESEECH, StormTurn.Kind.INFERNAL, StormTurn.Kind.TENDRILS));
+            StormTurn.Kind.CABAL, StormTurn.Kind.SEETHING, StormTurn.Kind.ECHO, StormTurn.Kind.WISH, StormTurn.Kind.GAMBLE, StormTurn.Kind.BESEECH, StormTurn.Kind.INFERNAL, StormTurn.Kind.TENDRILS, StormTurn.Kind.EMPTY));
 
     /** What a player of this deck is about to do. */
     private static final class Mind {
@@ -186,7 +186,9 @@ final class StormPlan {
         final String key = state.key() + state.life + mind.failed;
         if (!key.equals(mind.key)) {
             final long until = System.currentTimeMillis() + Brain.number("storm.ms", 1500);
-            mind.line = new StormTurn(types, key.hashCode(), Brain.number("storm.samples", 36), Brain.number("storm.nodes", 1500), Brain.number("storm.after", 10) / 100.0, until).best(state);
+            final StormTurn search = new StormTurn(types, key.hashCode(), Brain.number("storm.samples", 36), Brain.number("storm.nodes", 1500), Brain.number("storm.after", 10) / 100.0, until);
+            search.goblin = (ai.getGame().getPhaseHandler().getTurn() <= 6 ? Brain.number("storm.goblin", 55) : Brain.number("storm.goblin.late", 25)) / 1000.0;
+            mind.line = search.best(state);
             mind.key = key;
         }
         return mind.line;

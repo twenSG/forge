@@ -16,7 +16,7 @@ final class StormTurn {
     /** Colors as bits: W 1, U 2, B 4, R 8, G 16, colorless 32. */
     static final int W = 1, U = 2, B = 4, R = 8, G = 16, C = 32, ANY = 31;
 
-    enum Kind { LED, PETAL, CHROME, OPAL, FREE, RITUAL, RITE, CABAL, SEETHING, GUIDE, ECHO, WISH, GAMBLE, BESEECH, WILL, INFERNAL, TENDRILS, FILL, LAND, OTHER }
+    enum Kind { LED, PETAL, CHROME, OPAL, FREE, RITUAL, RITE, CABAL, SEETHING, GUIDE, ECHO, WISH, GAMBLE, BESEECH, WILL, INFERNAL, TENDRILS, EMPTY, FILL, LAND, OTHER }
 
     /** A card by name. */
     static final class Type {
@@ -55,6 +55,7 @@ final class StormTurn {
             case "Gaea's Will": return Kind.WILL;
             case "Infernal Tutor": return Kind.INFERNAL;
             case "Tendrils of Agony": return Kind.TENDRILS;
+            case "Empty the Warrens": return Kind.EMPTY;
             default: return null;
         }
     }
@@ -170,6 +171,8 @@ final class StormTurn {
     private final long seed;
     private Map<String, Line> known = new HashMap<>();
     private boolean inside; //after the first Echo of Eons
+    /** What a Goblin of Empty the Warrens is worth, in chances to win: less when the game is older. */
+    double goblin = 0.055;
 
     StormTurn(final List<Type> types0, final long seed0, final int samples0, final int nodesPerSample0, final double afterEcho0, final long until0) {
         types = types0;
@@ -430,7 +433,7 @@ final class StormTurn {
                     case WISH:
                         final State wish = pay(s, 1, R, 1);
                         if (wish != null) {
-                            best = tutor(best, wish, id, yard, s.side, new int[] {tendrils, echo}, 0);
+                            best = tutor(best, wish, id, yard, s.side, new int[] {tendrils, echo, id(Kind.EMPTY)}, 0);
                         }
                         break;
                     case GAMBLE:
@@ -449,6 +452,11 @@ final class StormTurn {
                         final State beseech = pay(s, 1, B, 3);
                         if (beseech != null) {
                             best = beseech(best, beseech, id, yard, tendrils, will, echo, led);
+                        }
+                        break;
+                    case EMPTY:
+                        if (pay(s, 3, R, 1) != null) {
+                            best = better(best, new Line(Math.min(0.75, goblin * 2 * (s.storm + 1)), new ArrayList<>()), 1, new Step("cast", type.name, null, yard));
                         }
                         break;
                     case ECHO:
@@ -519,7 +527,7 @@ final class StormTurn {
                     continue;
                 }
                 final Kind wanted = types.get(target).kind;
-                final int color = wanted == Kind.ECHO ? 1 : 2;
+                final int color = wanted == Kind.ECHO ? 1 : wanted == Kind.EMPTY ? 3 : 2;
                 final State next = take(paid, id, yard);
                 next.storm++;
                 if (cracked > 0) {
