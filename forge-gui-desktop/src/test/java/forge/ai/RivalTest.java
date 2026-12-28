@@ -1843,13 +1843,29 @@ public class RivalTest extends AITest {
         fillLibrary(ai, 20);
         final Card old = sneaked("Atraxa, Grand Unifier");
         old.setTapped(true); //it has attacked
-        final Card fresh = hand("Atraxa, Grand Unifier");
+        final Card fresh = hand("Emrakul, the Aeons Torn");
         final Card show = hand("Show and Tell");
         awake();
         game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
         final SpellAbility sa = chosen();
         AssertJUnit.assertNotNull(why(show), sa);
         AssertJUnit.assertEquals(show, sa.getHostCard());
+        AssertJUnit.assertTrue(fresh.isInZone(ZoneType.Hand) && old.isInPlay());
+    }
+
+    @Test
+    public void theSecondAtraxaWaitsForTheNextSneakAttack() {
+        addCards("Volcanic Island", 3, ai);
+        addCard("Sneak Attack", ai);
+        fillLibrary(ai, 20);
+        final Card old = sneaked("Atraxa, Grand Unifier");
+        old.setTapped(true); //it has attacked
+        final Card fresh = hand("Atraxa, Grand Unifier");
+        final Card show = hand("Show and Tell");
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertFalse("" + sa, sa != null && show.equals(sa.getHostCard()));
         AssertJUnit.assertEquals(fresh, Rival.keepsLegend(ai, java.util.Arrays.asList(old, fresh)));
     }
 

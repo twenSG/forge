@@ -94,7 +94,7 @@ final class FreeEngine {
     /** After the attack: Show and Tell with something huge that stays, while the creature of Sneak Attack leaves at end of turn anyway. */
     private static SpellAbility stays(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         if (!ai.getGame().getPhaseHandler().is(PhaseType.MAIN2, ai) || !ai.getCreaturesInPlay().anyMatch(c -> c.hasSVar("EndOfTurnLeavePlay") && c.getNetPower() >= 7)
-                || !ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.isCreature() && c.getNetPower() >= 7)) {
+                || !ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.isCreature() && c.getNetPower() >= 7 && !isForNextTurn(ai, c))) {
             return null;
         }
         for (final SpellAbility sa : choices) {
@@ -107,6 +107,27 @@ final class FreeEngine {
             }
         }
         return null;
+    }
+
+    /** The second copy of a sneaked legend is better with Sneak Attack in the next turn (it only digs for Emrakul with Omniscience). */
+    private static boolean isForNextTurn(final Player ai, final Card c) {
+        return c.getType().isLegendary() && ai.isCardInPlay("Sneak Attack") && ai.isCardInPlay(c.getName());
+    }
+
+    /** Show and Tell would only put such a second copy into play. */
+    private static boolean showsNothingNew(final Player ai) {
+        boolean copy = false;
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            if (c.isCreature() && c.getNetPower() >= 7) {
+                if (!isForNextTurn(ai, c)) {
+                    return false;
+                }
+                copy = true;
+            } else if (c.getName().equals(OMNISCIENCE)) {
+                return false;
+            }
+        }
+        return copy;
     }
 
     /** Sneak Attack with something huge in the hand: before the attack, and before the mana goes into other cards. */
@@ -137,6 +158,9 @@ final class FreeEngine {
     /** Aluren without Acererak only gives the opponent free creatures. */
     static boolean waits(final Player ai, final SpellAbility sa) {
         final Card c = sa.getHostCard();
+        if (c != null && sa.isSpell() && c.getName().equals(SHOW) && !hasEngine(ai) && showsNothingNew(ai)) {
+            return true;
+        }
         return c != null && sa.isSpell() && c.getName().equals(ALUREN) && Brain.number("aluren.waits", 1) > 0 && named(ai.getCardsIn(ZoneType.Hand), ACERERAK) == null
                 && ai.getAllCards().anyMatch(x -> x.getName().equals(ACERERAK)) && !Rival.isInDanger(ai);
     }
