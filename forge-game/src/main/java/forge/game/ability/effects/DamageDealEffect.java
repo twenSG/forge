@@ -256,7 +256,7 @@ public class DamageDealEffect extends DamageBaseEffect {
             }
 
             for (final GameEntity o : tgts) {
-                dmg = (sa.usesTargeting() && sa.isDividedAsYouChoose()) ? sa.getDividedValue(o) : dmg;
+                dmg = (sa.usesTargeting() && sa.isDividedAsYouChoose()) ? java.util.Objects.requireNonNullElse(sa.getDividedValue(o), 0) : dmg;
                 if (dmg <= 0) {
                     continue;
                 }
