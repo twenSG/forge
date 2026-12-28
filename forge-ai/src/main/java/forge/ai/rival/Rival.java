@@ -532,7 +532,7 @@ public final class Rival {
     /** The search for a storm turn found nothing: seven new cards with Echo of Eons. */
     /** Whether {@link StormPlan} plays the deck. */
     private static boolean storms(final Player ai) {
-        return has("Q", ai) && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> StormPlan.isDeck(ai), false);
+        return has("Q", ai) && Brain.number("storm.solver", 1) > 0 && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> StormPlan.isDeck(ai), false);
     }
 
     public static SpellAbility withoutASureWin(final Player ai, final Predicate<SpellAbility> canCast) {

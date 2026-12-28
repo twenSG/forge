@@ -1679,6 +1679,7 @@ public class RivalTest extends AITest {
 
     @Test
     public void burningWishForEchoOfEons() {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(java.util.Arrays.asList("brain 1 before", "number storm.solver 0", "end")));
         addCards("Volcanic Island", 5, ai);
         for (int i = 0; i < 12; i++) {
             addCardToZone(i < 2 ? "Lion's Eye Diamond" : "Dark Ritual", ai, ZoneType.Library);
@@ -1721,6 +1722,7 @@ public class RivalTest extends AITest {
 
     @Test
     public void theStormTurnEndsWithTendrils() {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(java.util.Arrays.asList("brain 1 before", "number storm.solver 0", "end")));
         addCards("Badlands", 6, ai);
         for (int i = 0; i < 12; i++) {
             addCardToZone(i < 3 ? "Lion's Eye Diamond" : i < 6 ? "Echo of Eons" : "Dark Ritual", ai, ZoneType.Library);

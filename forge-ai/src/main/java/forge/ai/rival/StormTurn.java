@@ -167,13 +167,13 @@ final class StormTurn {
     private final int samples, nodesPerSample;
     private final double afterEcho;
     private int nodes, limit;
-    private final Random random;
+    private final long seed;
     private Map<String, Line> known = new HashMap<>();
     private boolean inside; //after the first Echo of Eons
 
-    StormTurn(final List<Type> types0, final long seed, final int samples0, final int nodesPerSample0, final double afterEcho0, final long until0) {
+    StormTurn(final List<Type> types0, final long seed0, final int samples0, final int nodesPerSample0, final double afterEcho0, final long until0) {
         types = types0;
-        random = new Random(seed);
+        seed = seed0;
         samples = samples0;
         nodesPerSample = nodesPerSample0;
         afterEcho = afterEcho0;
@@ -657,6 +657,7 @@ final class StormTurn {
         final Map<String, Line> outer = known;
         final int outerNodes = nodes, outerLimit = limit;
         inside = true;
+        final Random random = new Random(seed); //the same new hands for each way there: only the mana differs
         double sum = 0;
         int done = 0;
         for (int i = 0; i < samples && (i == 0 || System.currentTimeMillis() < until); i++) {
