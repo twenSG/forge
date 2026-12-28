@@ -1,5 +1,5 @@
-minutes=8
-seed=2171
-jobs=[0]
-opts=-Dfive=true,-Donly=The_EPIC_Storm,-Dbrain=tes3,-Dshow=14
+minutes=40
+seed=2180
+jobs=[0,1,2,3,4,5,6,7]
+opts=-Dfive=true,-Donly=Hogaak_Tempo,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLB -Dfive=true,-Donly=Hogaak_Tempo
 play=Rival Rival on Legacy
