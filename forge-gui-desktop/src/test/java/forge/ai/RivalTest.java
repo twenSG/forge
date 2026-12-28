@@ -2439,7 +2439,7 @@ public class RivalTest extends AITest {
         AssertJUnit.assertTrue("" + sa, sa != null && depths.equals(sa.getHostCard()));
         AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
         final SpellAbility next = chosen();
-        AssertJUnit.assertTrue("" + next, next != null && "Thespian's Stage".equals(next.getHostCard().getName()));
+        AssertJUnit.assertTrue(next + " " + why(ai.getLandsInPlay().stream().filter(c -> c.getName().equals("Thespian's Stage")).findFirst().get()) + ((PlayerControllerAi) ai.getController()).getAi().deckPlan(ai).combos + gameStateToString(game), next != null && "Thespian's Stage".equals(next.getHostCard().getName()));
     }
 
     @Test
@@ -2450,7 +2450,7 @@ public class RivalTest extends AITest {
         selesnyaDepths();
         awake();
         final SpellAbility sa = chosen();
-        AssertJUnit.assertTrue("" + sa, sa != null && "Elvish Reclaimer".equals(sa.getHostCard().getName()));
+        AssertJUnit.assertTrue(sa + " " + why(ai.getCreaturesInPlay().get(0)), sa != null && "Elvish Reclaimer".equals(sa.getHostCard().getName()));
         AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
         while (!game.getStack().isEmpty()) {
             game.getStack().resolveStack();
