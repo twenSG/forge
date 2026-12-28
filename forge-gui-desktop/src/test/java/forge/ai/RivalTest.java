@@ -2236,6 +2236,8 @@ public class RivalTest extends AITest {
         AssertJUnit.assertNotNull(sa);
         AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
         playUntilStackClear(game);
+        playUntilStackClear(game); //the triggers
+        playUntilStackClear(game);
         AssertJUnit.assertEquals(gameStateToString(game), 0, countCardsWithName(game, "Dragon's Rage Channeler"));
     }
 
@@ -2250,6 +2252,8 @@ public class RivalTest extends AITest {
         final SpellAbility sa = chosen();
         AssertJUnit.assertTrue("" + sa, sa != null && archers.equals(sa.getHostCard()));
         AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        playUntilStackClear(game);
+        playUntilStackClear(game); //the triggers
         playUntilStackClear(game);
         AssertJUnit.assertEquals(gameStateToString(game), 0, countCardsWithName(game, "Trinket Mage"));
     }
