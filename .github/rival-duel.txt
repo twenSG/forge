@@ -1,5 +1,5 @@
 minutes=40
-seed=2260
+seed=2270
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]
-opts=-Dfive=true,-Donly=Sneak_and_Show -Dfive=true,-Donly=Sneak_and_Show,-Dbrain=sneakcounter -Dfive=true,-Donly=Sneak_and_Show,-Dbrain=sneakcast -Dfive=true,-Donly=Aluren,-Dbrain=alurencounter -Dfive=true,-Donly=Aluren,-Dbrain=alurencast
+opts=-Dfive=true,-Donly=Sneak_and_Show,-Drival.n.city.keeps=1 -Dfive=true,-Donly=Sneak_and_Show -Dfive=true,-Donly=Sneak_and_Show,-Dbrain=sneakcast -Dfive=true,-Donly=Aluren,-Drival.n.city.keeps=1 -Dfive=true,-Donly=Aluren
 play=Rival Rival on Legacy

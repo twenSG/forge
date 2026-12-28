@@ -2359,4 +2359,16 @@ public class RivalTest extends AITest {
         final SpellAbility sa = chosen();
         AssertJUnit.assertTrue("" + sa, sa != null && show.equals(sa.getHostCard()));
     }
+
+    @Test
+    public void cityOfTraitorsGoesIfNothingNeedsIt() {
+        addCard("City of Traitors", ai);
+        addCard("Ancient Tomb", ai);
+        hand("Brainstorm");
+        hand("Emrakul, the Aeons Torn");
+        final Card land = hand("Volcanic Island");
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && land.equals(sa.getHostCard()));
+    }
 }

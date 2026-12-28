@@ -17,7 +17,6 @@ rule do +80 mydeck~Aluren; card=Show and Tell; from=Hand; ihold=$big
 rule do +80 mydeck~Aluren; card=Show and Tell; from=Hand; ihold=Aluren; ihold=Acererak the Archlich
 # an untapped land when that makes three mana
 rule search.battlefield +9 mydeck~Aluren; card=$now; ihold=Show and Tell|Aluren; mylands>=2; mylands<=4
-rule land +9 mydeck~Aluren; card=Ancient Tomb|City of Traitors; ihold=Show and Tell|Aluren; mylands<=2; mylands>=1
 rule land +7 mydeck~Aluren; card=$now; ihold=Show and Tell|Aluren; mylands<=3; mylands>=2
 rule do +42 mydeck~Aluren; card=Ponder; from=Hand; turn<=2
 rule do +40 mydeck~Aluren; card=Stock Up; from=Hand; !ihold=Acererak the Archlich

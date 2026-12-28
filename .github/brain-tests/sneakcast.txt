@@ -7,5 +7,4 @@ rule do +84 mydeck~Sneak|Omni; card=Lotus Petal; from=Hand; ihold=Show and Tell;
 rule do +80 mydeck~Sneak|Omni; card=Show and Tell; from=Hand; ihold=$big; !ihave=Sneak Attack; !ihave=Omniscience
 rule do +78 mydeck~Sneak|Omni; card=Sneak Attack; from=Hand; ihold=Atraxa, Grand Unifier|Emrakul, the Aeons Torn|Griselbrand; !ihave=Sneak Attack
 rule search.battlefield +9 mydeck~Sneak|Omni; card=$now; ihold=Show and Tell|Sneak Attack; mylands>=2; mylands<=4
-rule land +9 mydeck~Sneak|Omni; card=Ancient Tomb|City of Traitors; ihold=Show and Tell; mylands<=2; mylands>=1
 end

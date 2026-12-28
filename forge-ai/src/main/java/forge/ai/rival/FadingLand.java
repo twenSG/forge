@@ -41,8 +41,25 @@ final class FadingLand {
         if (floating(ai) > 0 && city.isTapped()) {
             return false; //the second step of the plan below
         }
-        //otherwise only for a land that makes as much
-        return !(city.isTapped() && mana(land) >= mana(city));
+        //otherwise only for a land that makes as much, or if nothing in the hand needs the City
+        return !(city.isTapped() && mana(land) >= mana(city)) && (Brain.number("city.keeps", 0) > 0 || needsCity(ai, city));
+    }
+
+    /** Whether a card in the hand can be cast with the City, now or in the next turn, but not with another land in its place. */
+    private static boolean needsCity(final Player ai, final Card city) {
+        int all = 0;
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            all += mana(c);
+        }
+        final CardCollection others = new CardCollection(ai.getLandsInPlay());
+        others.remove(city);
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            final SpellAbility sa = c.isLand() ? null : c.getFirstSpellAbility();
+            if (sa != null && sa.getApi() != ApiType.Counter && c.getCMC() <= all && c.getCMC() > all - mana(city) + 1 && hasColors(c, others)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The first step, the mana ability of the City, or the last one, the spell. Null if there is no plan. */
@@ -143,6 +160,10 @@ final class FadingLand {
         final CardCollection others = CardLists.filter(ai.getLandsInPlay(), CardPredicates.UNTAPPED);
         others.remove(city);
         others.add(land);
+        return hasColors(c, others);
+    }
+
+    private static boolean hasColors(final Card c, final CardCollection others) {
         for (final byte color : MagicColor.WUBRG) {
             final int needed = c.getManaCost() == null ? 0 : c.getManaCost().getShardCount(ManaCostShard.valueOf(color));
             final int sources = CardLists.count(others, l -> l.getManaAbilities().stream().anyMatch(sa -> sa.canProduce(MagicColor.toShortString(color))));
