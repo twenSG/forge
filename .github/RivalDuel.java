@@ -79,6 +79,8 @@ public class RivalDuel {
         final List<String> formats = Arrays.asList(args).subList(5, args.length);
         GuiBase.setInterface(new GuiDesktop());
         FModel.initialize(null, null);
+        final String brain = System.getProperty("brain");
+        if (brain != null && !forge.ai.rival.Brain.use(forge.util.FileUtil.readFile(new File("../.github/brain-tests/" + brain + ".txt")))) { throw new AssertionError("brain"); }
         if (Boolean.getBoolean("five")) { FiveDuel.run(seed, end); }
         final boolean fail = Boolean.getBoolean("fail"), learn = Boolean.getBoolean("learn");
         final File lessons = File.createTempFile("rival", ".txt");
