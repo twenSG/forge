@@ -79,4 +79,5 @@ jobs:
           for i in 1 2 3; do
             grep -E "^(PAIR|LOG|RAW|LESSONS|COUNTS|TOTAL|ERROR)" "$RUNNER_TEMP/$i.log" || tail -60 "$RUNNER_TEMP/$i.log"
             grep "^SUM" "$RUNNER_TEMP/$i.log" | tail -1
+            grep -A 12 "Rival failed" "$RUNNER_TEMP/$i.log" | grep -v "on purpose" | cut -c1-300 | head -80 | sed 's/^/CAUGHT /' || true
           done
