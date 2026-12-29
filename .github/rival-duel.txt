@@ -1,5 +1,5 @@
-minutes=25
-seed=2420
+minutes=30
+seed=2430
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Dbrain=all6,-Dshow=14,-Donly=Izzet_Delver,-Dagainst=Eldrazi -Dfive=true,-Dbrain=all6,-Dshow=14,-Donly=Hogaak_Tempo,-Dagainst=Energy -Dfive=true,-Dbrain=all6,-Dshow=14,-Donly=Azorius_Tempo,-Dagainst=Eldrazi -Dfive=true,-Dbrain=all6,-Dshow=14,-Donly=Beanstalk_Control,-Dagainst=Energy
+opts=-Dfive=true,-Dshow=4,-Donly=Azorius_Tempo,-Dagainst=Eldrazi,-Dbrain=all6 -Dfive=true,-Dshow=4,-Donly=Azorius_Tempo,-Dagainst=Eldrazi,-Dbrain=all7 -Dfive=true,-Dshow=4,-Donly=Izzet_Delver,-Dagainst=Eldrazi,-Dbrain=all6 -Dfive=true,-Dshow=4,-Donly=Izzet_Delver,-Dagainst=Eldrazi,-Dbrain=all7
 play=Rival Rival on Legacy
