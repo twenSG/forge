@@ -2969,4 +2969,29 @@ public class RivalTest extends AITest {
         final SpellAbility sa = stifleAgainstTrigger("Thought-Knot Seer", 0, ai);
         AssertJUnit.assertTrue("" + sa, sa != null && sa.getHostCard().getName().equals("Stifle"));
     }
+
+    private boolean pheliaAttacks() {
+        final Card phelia = addCard("Phelia, Exuberant Shepherd", ai);
+        addCard("Hill Giant", opponent);
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.COMBAT_DECLARE_ATTACKERS, ai);
+        final forge.game.combat.Combat combat = new forge.game.combat.Combat(ai);
+        ((PlayerControllerAi) ai.getController()).getAi().declareAttackers(ai, combat);
+        return combat.isAttacking(phelia);
+    }
+
+    @Test
+    public void pheliaAttacksIntoABlockerToUnlockChalice() {
+        hand("Swords to Plowshares");
+        chalice(1);
+        AssertJUnit.assertTrue(pheliaAttacks());
+    }
+
+    @Test
+    public void pheliaStaysAtHomeWithoutAReason() {
+        hand("Quantum Riddler");
+        chalice(1);
+        ai.setLife(3, null);
+        AssertJUnit.assertFalse(pheliaAttacks());
+    }
 }

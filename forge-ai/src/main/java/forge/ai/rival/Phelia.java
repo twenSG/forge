@@ -9,6 +9,7 @@ import forge.game.card.CounterEnumType;
 import forge.game.combat.CombatUtil;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
+import forge.game.zone.ZoneType;
 
 /**
  * Phelia, Exuberant Shepherd exiles a permanent until the end step. A token never comes back, Chalice of the Void comes back
@@ -39,6 +40,22 @@ final class Phelia {
             sa.getTargets().add(best);
         }
         return sa.isTargetNumberValid();
+    }
+
+    /** Chalice of the Void of the opponent stops a card in the hand, and the AI does not die without Phelia as a blocker. */
+    static boolean unlocks(final Player ai) {
+        int damage = 0;
+        boolean stopped = false;
+        for (final Player opponent : ai.getOpponents()) {
+            for (final Card c : opponent.getCreaturesInPlay()) {
+                damage += Math.max(0, c.getNetCombatDamage());
+            }
+            for (final Card chalice : opponent.getCardsIn(ZoneType.Battlefield)) {
+                final int counters = chalice.getName().equals("Chalice of the Void") ? chalice.getCounters(CounterEnumType.CHARGE) : 0;
+                stopped |= counters > 0 && ai.getCardsIn(ZoneType.Hand).anyMatch(c -> !c.isLand() && c.getCMC() == counters);
+            }
+        }
+        return stopped && damage < ai.getLife();
     }
 
     private static int theirs(final Player ai, final Card c) {

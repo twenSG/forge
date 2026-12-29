@@ -695,6 +695,12 @@ public final class Rival {
         }
     }
 
+    /** Phelia attacks to take the counters off Chalice of the Void, also into a blocker. */
+    public static boolean mustAttack(final Player ai, final Card attacker) {
+        return attacker.getName().equals("Phelia, Exuberant Shepherd") && Brain.number("phelia", 1) == 1 && plays(ai)
+                && guard(() -> Phelia.unlocks(ai), false);
+    }
+
     /** A spell that Chalice of the Void counters is no play. */
     public static boolean isStopped(final Player ai, final SpellAbility sa) {
         return Brain.number("chalice", 1) == 1 && plays(ai) && guard(() -> Chalice.stops(ai, sa), false);

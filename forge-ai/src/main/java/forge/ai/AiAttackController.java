@@ -1439,7 +1439,7 @@ public class AiAttackController {
                     final GameEntity finalDefender = defender;
                     tasks.add(withDeadline(deadline, () -> {
                         GameEntity mustAttackDef = null;
-                        if (attacker.getSVar("MustAttack").equals("True")) {
+                        if (attacker.getSVar("MustAttack").equals("True") || forge.ai.rival.Rival.mustAttack(ai, attacker)) {
                             mustAttackDef = finalDefender;
                         } else if (attacker.hasSVar("EndOfTurnLeavePlay")
                                 && isEffectiveAttacker(ai, attacker, combat, finalDefender)) {
