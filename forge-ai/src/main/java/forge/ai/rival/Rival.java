@@ -1026,7 +1026,7 @@ public final class Rival {
 
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
-        if (sa.getHostCard() != null && sa.isActivatedAbility() && sa.getHostCard().isInZone(ZoneType.Command) && sa.getDescription().startsWith("Companion - Put")
+        if (sa.getHostCard() != null && sa.getHostCard().isInZone(ZoneType.Command) && sa.getDescription().startsWith("Companion - Put")
                 && plays(ai) && guard(() -> Timing.hasSpellToCast(ai), false)) {
             return true; //the companion comes when there is nothing else to do
         }
