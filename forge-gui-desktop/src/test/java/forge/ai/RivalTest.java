@@ -2942,4 +2942,31 @@ public class RivalTest extends AITest {
         final SpellAbility sa = chosen();
         AssertJUnit.assertTrue("" + sa, sa != null && swords.equals(sa.getHostCard()));
     }
+
+    private SpellAbility stifleAgainstTrigger(final String name, final int number, final GameObject target) {
+        addCards("Island", 2, ai);
+        hand("Stifle");
+        hand("Quantum Riddler");
+        final Card source = addCard(name, opponent);
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, opponent);
+        final forge.game.trigger.Trigger trigger = source.getTriggers().get(number);
+        final SpellAbility sa = trigger.ensureAbility();
+        sa.setActivatingPlayer(opponent);
+        sa.getTargets().add(target);
+        game.getStack().add(new forge.game.trigger.WrappedAbility(trigger, sa, opponent));
+        return chosen();
+    }
+
+    @Test
+    public void stifleStopsDevourerOfDestiny() {
+        final SpellAbility sa = stifleAgainstTrigger("Devourer of Destiny", 0, addCard("Tamiyo, Inquisitive Student", ai));
+        AssertJUnit.assertTrue("" + sa, sa != null && sa.getHostCard().getName().equals("Stifle"));
+    }
+
+    @Test
+    public void stifleStopsThoughtKnotSeer() {
+        final SpellAbility sa = stifleAgainstTrigger("Thought-Knot Seer", 0, ai);
+        AssertJUnit.assertTrue("" + sa, sa != null && sa.getHostCard().getName().equals("Stifle"));
+    }
 }

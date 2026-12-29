@@ -137,9 +137,35 @@ final class Unused {
         return null;
     }
 
+    /** Devourer of Destiny, Emrakul, the Promised End, and Thought-Knot Seer while there is a card to lose. */
+    private static boolean takesACard(final Player ai, final SpellAbility target) {
+        for (SpellAbility part = target; part != null; part = part.getSubAbility()) {
+            if (part.getApi() == ApiType.ControlPlayer) {
+                return true;
+            }
+            final boolean removes = part.getApi() == ApiType.Destroy || part.getApi() == ApiType.ChangeZone
+                    && "Battlefield".equals(part.getParam("Origin")) && !part.getParamOrDefault("Destination", "").matches("Battlefield|Hand");
+            if (removes && part.usesTargeting() && part.getTargets() != null) {
+                for (final Card c : part.getTargets().getTargetCards()) {
+                    if (ai.equals(c.getController()) && !c.isToken()) {
+                        return true;
+                    }
+                }
+            }
+            if (part.getApi() == ApiType.RevealHand && part.getSubAbility() != null && "Hand".equals(part.getSubAbility().getParam("Origin"))
+                    && Brain.number("stifle.hand", 1) == 1) {
+                return ai.getCardsIn(ZoneType.Hand).anyMatch(c -> !c.isLand() && !StifleCombo.isAbilityCounter(c));
+            }
+        }
+        return false;
+    }
+
     /** Stifle: a fetch land of a player with few lands, or a Wasteland that goes for a land of the AI. */
     static boolean isWorthStifle(final Player ai, final SpellAbility target) {
         final Player opponent = target.getActivatingPlayer();
+        if (opponent != null && opponent.isOpponentOf(ai) && target.isTrigger() && takesACard(ai, target)) {
+            return true;
+        }
         if (opponent == null || !opponent.isOpponentOf(ai) || !target.isActivatedAbility() || ai.getCreaturesInPlay().anyMatch(Unused::leaves)) {
             return false;
         }
