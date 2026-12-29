@@ -425,6 +425,10 @@ public final class Rival {
         if (response != null) {
             return response;
         }
+        final SpellAbility life = has("z") ? guard(() -> LastLife.find(ai, choices, canCast), null) : null;
+        if (life != null) {
+            return life;
+        }
         final SpellAbility archers = has("O") ? guard(() -> Pings.answer(ai, ai.getGame().getStack().peekAbility(), choices, canCast), null) : null;
         if (archers != null) {
             return archers;
@@ -544,6 +548,10 @@ public final class Rival {
     public static SpellAbility first(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
         if (!plays(ai) || ai.getGame().isSimulationCopy()) {
             return null;
+        }
+        final SpellAbility life = has("z") && ai.getGame().getStack().isEmpty() ? guard(() -> LastLife.find(ai, choices, canCast), null) : null;
+        if (life != null) {
+            return life;
         }
         final SpellAbility storm = storms(ai) ? guard(() -> StormPlan.next(ai, canCast), null) : null;
         if (storm != null) {

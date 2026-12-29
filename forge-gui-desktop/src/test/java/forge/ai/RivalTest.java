@@ -2808,4 +2808,71 @@ public class RivalTest extends AITest {
         AssertJUnit.assertTrue("" + sa, sa != null && wasteland.equals(sa.getHostCard()));
         AssertJUnit.assertEquals(temple, sa.getTargetCard());
     }
+
+    /** The own creature is worth less than the game. */
+    @Test
+    public void swordsOnTheOwnCreatureAgainstLethalBurn() {
+        addCard("Plains", ai);
+        final Card swords = hand("Swords to Plowshares");
+        final Card own = addCard("Grizzly Bears", ai);
+        addCard("Serra Angel", ai);
+        addCard("Hill Giant", opponent);
+        awake();
+        ai.setLife(3, null);
+        opponentCasts("Lightning Bolt", ai);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && swords.equals(sa.getHostCard()));
+        AssertJUnit.assertEquals(own, sa.getTargetCard());
+        play(sa);
+        AssertJUnit.assertFalse(game.isGameOver());
+    }
+
+    @Test
+    public void swordsStaysWhenTheBurnDoesNotKill() {
+        addCard("Plains", ai);
+        hand("Swords to Plowshares");
+        final Card own = addCard("Grizzly Bears", ai);
+        awake();
+        ai.setLife(4, null);
+        opponentCasts("Lightning Bolt", ai);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa == null || !own.equals(sa.getTargetCard()));
+    }
+
+    private void attackedBy(final Card... attackers) {
+        awake();
+        final forge.game.combat.Combat combat = new forge.game.combat.Combat(opponent);
+        for (final Card c : attackers) {
+            combat.addAttacker(c, ai);
+        }
+        game.getPhaseHandler().devModeSet(PhaseType.COMBAT_DECLARE_BLOCKERS, opponent);
+        game.getPhaseHandler().setCombat(combat);
+    }
+
+    @Test
+    public void swordsOnTheOwnCreatureAgainstALethalAttack() {
+        addCard("Plains", ai);
+        final Card swords = hand("Swords to Plowshares");
+        final Card own = addCard("Colossal Dreadmaw", ai);
+        own.setTapped(true);
+        ai.setLife(4, null);
+        attackedBy(addCard("Serra Angel", opponent), addCard("Serra Angel", opponent));
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && swords.equals(sa.getHostCard()));
+        AssertJUnit.assertEquals(own, sa.getTargetCard());
+    }
+
+    @Test
+    public void swordsOnTheAttackerWhenThatIsEnough() {
+        addCard("Plains", ai);
+        final Card swords = hand("Swords to Plowshares");
+        final Card own = addCard("Colossal Dreadmaw", ai);
+        own.setTapped(true);
+        ai.setLife(4, null);
+        final Card angel = addCard("Serra Angel", opponent);
+        attackedBy(angel);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && swords.equals(sa.getHostCard()));
+        AssertJUnit.assertEquals(angel, sa.getTargetCard());
+    }
 }
