@@ -6,7 +6,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 
@@ -215,9 +214,9 @@ final class Plans {
     // ------------------------------------------------------------------------------------------------------------ steps
 
     /** How often each step was taken in this turn, so that nothing goes round in circles. */
-    private static final Map<Player, Map<String, Integer>> DONE = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Player, Map<String, Integer>> DONE = Collections.synchronizedMap(new Notes<>());
     /** What the next spell with this name says when it asks for a card name. */
-    private static final Map<Player, String[]> NAMES = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Player, String[]> NAMES = Collections.synchronizedMap(new Notes<>());
 
     private static String key(final SpellAbility sa) {
         return sa.getHostCard().getName() + " " + (sa.isSpell() ? "spell" : sa.getHostCard().getId() + " " + sa.getDescription());

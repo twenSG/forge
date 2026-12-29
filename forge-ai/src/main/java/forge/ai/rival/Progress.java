@@ -2,7 +2,6 @@ package forge.ai.rival;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.WeakHashMap;
 
 import forge.game.card.Card;
 import forge.game.player.Player;
@@ -23,7 +22,7 @@ final class Progress {
         final Map<String, Integer> uses = new HashMap<>();
     }
 
-    private static final Map<Player, Turn> TURNS = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Player, Turn> TURNS = java.util.Collections.synchronizedMap(new Notes<>());
 
     private Progress() {
     }

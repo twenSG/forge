@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.WeakHashMap;
 import java.util.function.Predicate;
 
 import forge.card.MagicColor;
@@ -42,7 +41,7 @@ final class StormPlan {
         final Set<String> failed = new HashSet<>();
     }
 
-    private static final Map<Player, Mind> MINDS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Player, Mind> MINDS = Collections.synchronizedMap(new Notes<>());
 
     private StormPlan() {
     }

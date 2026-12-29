@@ -2,7 +2,6 @@ package forge.ai.rival;
 
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.Predicate;
 
 import forge.card.MagicColor;
@@ -63,7 +62,7 @@ final class WelderLoop {
     }
 
     /** The turn and the number of steps in it, so that no loop goes on forever. */
-    private static final Map<Player, int[]> STEPS = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Player, int[]> STEPS = java.util.Collections.synchronizedMap(new Notes<>());
 
     private WelderLoop() {
     }

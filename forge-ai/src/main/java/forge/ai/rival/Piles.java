@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.Predicate;
 
 import forge.game.ability.ApiType;
@@ -90,8 +89,8 @@ final class Piles {
     private static final int LIFE_BUFFER = 3; //a surprise during the turn of the opponent
 
     /** What to take next for a Doomsday or Brainstorm that resolves, by player. */
-    private static final Map<Player, List<Integer>> PILES = java.util.Collections.synchronizedMap(new WeakHashMap<>());
-    private static final Map<Player, List<Card>> BACK = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Player, List<Integer>> PILES = java.util.Collections.synchronizedMap(new Notes<>());
+    private static final Map<Player, List<Card>> BACK = java.util.Collections.synchronizedMap(new Notes<>());
 
     private Piles() {
     }
@@ -620,7 +619,7 @@ final class Piles {
     }
 
     /** The card that Lion's Eye Diamond answers. */
-    private static final Map<Player, Card> CRACKS = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Player, Card> CRACKS = java.util.Collections.synchronizedMap(new Notes<>());
 
     /** The own cantrip is on the stack: now Lion's Eye Diamond, before it draws. */
     static SpellAbility crack(final Player ai, final SpellAbility top) {
@@ -799,7 +798,7 @@ final class Piles {
         return c;
     }
 
-    private static final Map<Player, Integer> SERVED = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Player, Integer> SERVED = java.util.Collections.synchronizedMap(new Notes<>());
     /** Below the cards that the line draws. */
     private static final int[] REST = {ORACLE, FORCE, WRAITH, PETAL, LED, BRAINSTORM, DAZE, LAND_D, LAND_U, BLUE, OTHER, DOOMSDAY, RITUAL};
 

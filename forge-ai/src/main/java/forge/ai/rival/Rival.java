@@ -933,7 +933,7 @@ public final class Rival {
     }
 
     /** What the rules used this turn already. */
-    private static final java.util.Map<Player, java.util.Set<String>> USED = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final java.util.Map<Player, java.util.Set<String>> USED = java.util.Collections.synchronizedMap(new Notes<>());
 
     /** The ability that the rules of the brain file want, each one once in a turn, so that nothing goes round in circles. */
     private static SpellAbility used(final Player ai, final List<SpellAbility> choices, final Predicate<SpellAbility> canCast) {
