@@ -29,7 +29,7 @@ final class LastLife {
         }
         final Combat combat = ai.getGame().getPhaseHandler().is(PhaseType.COMBAT_DECLARE_BLOCKERS) ? ai.getGame().getCombat() : null;
         final boolean attacked = combat != null && !combat.getAttackersOf(ai).isEmpty();
-        final SpellAbility top = ai.getGame().getStack().peekAbility();
+        final SpellAbility top = ai.getGame().getStack().isEmpty() ? null : ai.getGame().getStack().peekAbility();
         final int left;
         if (top == null) {
             left = attacked ? ComputerUtilCombat.lifeThatWouldRemain(ai, combat) : ai.getLife();
