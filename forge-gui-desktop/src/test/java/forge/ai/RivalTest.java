@@ -3004,7 +3004,9 @@ public class RivalTest extends AITest {
         }
         addCard("Hill Giant", opponent);
         awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
         final SpellAbility sa = chosen();
+        if (sa == null) { AssertJUnit.fail(why(riddler)); }
         AssertJUnit.assertTrue("" + sa, sa != null && riddler.equals(sa.getHostCard()) && !sa.isWarp());
     }
 }
