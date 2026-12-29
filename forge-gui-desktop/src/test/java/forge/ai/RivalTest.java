@@ -2576,7 +2576,7 @@ public class RivalTest extends AITest {
 
     @Test
     public void allRulesTogetherAreAFile() {
-        plan("all6");
+        plan("all7");
         AssertJUnit.assertTrue(Rival.plays(ai));
     }
 
@@ -2745,5 +2745,38 @@ public class RivalTest extends AITest {
         awake();
         final SpellAbility sa = chosen();
         AssertJUnit.assertTrue("" + sa, sa != null && city.equals(sa.getHostCard()));
+    }
+
+    @Test
+    public void wastelandForTheTemple() {
+        plan("all7");
+        addCard("Tundra", ai);
+        final Card waste = hand("Wasteland");
+        hand("Island");
+        addCard("Eldrazi Temple", opponent);
+        fillLibrary(ai, 10);
+        awake();
+        SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && waste.equals(sa.getHostCard()));
+        AssertJUnit.assertTrue(((PlayerControllerAi) ai.getController()).playChosenSpellAbility(sa));
+        sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && "Wasteland".equals(sa.getHostCard().getName()) && "Eldrazi Temple".equals(sa.getTargetCard().getName()));
+    }
+
+    @Test
+    public void unholyHeatForTheLinebreaker() {
+        plan("all7");
+        addCards("Volcanic Island", 3, ai);
+        final Card heat = hand("Unholy Heat");
+        hand("Force of Will");
+        for (final String c : new String[] {"Lightning Bolt", "Mishra's Bauble", "Dragon's Rage Channeler", "Scalding Tarn"}) {
+            addCardToZone(c, ai, ZoneType.Graveyard);
+        }
+        final Card breaker = addCard("Eldrazi Linebreaker", opponent);
+        fillLibrary(ai, 10);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && heat.equals(sa.getHostCard()));
+        AssertJUnit.assertEquals(breaker, sa.getTargetCard());
     }
 }
