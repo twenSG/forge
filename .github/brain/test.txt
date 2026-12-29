@@ -1,4 +1,4 @@
-brain 1 2026-12-29-test-1
+brain 1 2026-12-30-test-1
 # The newest rules of the AI Rival. The app reads this file when it starts. What it can hold: forge-ai/.../rival/Brain.java and Plans.java
 # --- dredgeplan
 # The plan of a player for LED Dredge. A dredger into the graveyard, then replace every draw; Therapies with the creatures that come
@@ -197,4 +197,6 @@ rule pick.sacrifice +10 mydeck~Lands; card=Bojuka Bog|Forest; source=Crop Rotati
 rule list.fastland +0 card=Eldrazi Temple|Ancient Tomb|Eye of Ugin|City of Traitors|Gaea's Cradle|Planar Nexus|Urza's Workshop|Mishra's Workshop
 rule land +18 card=Wasteland; theyhave=$fastland; theirlands<=4; mylands>=1; !mydeck~Lands
 rule do +40 card=Wasteland; from=Battlefield; ability~Destroy; theyhave=$fastland; theirlands<=4; mylands>=2; do.target=$fastland
+# --- one land and a cheap spell that finds the next
+rule keep +5 hand.size>=6; hand.lands=1; ihold=Ponder|Brainstorm|Preordain; hand.cheap>=3; !mydeck~Reanimator
 end
