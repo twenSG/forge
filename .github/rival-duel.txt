@@ -1,5 +1,5 @@
 minutes=75
-seed=2440
+seed=2450
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Dshow=3,-Dbrain=all8
+opts=-Dfive=true,-Dshow=3,-Donly=Azorius_Tempo+Izzet_Delver,-Dagainst=Eldrazi,-Dbrain=all7 -Dfive=true,-Dshow=3,-Donly=Azorius_Tempo+Izzet_Delver,-Dagainst=Eldrazi,-Dbrain=all7n -Dfive=true,-Dshow=3,-Donly=Azorius_Tempo+Izzet_Delver,-Dbrain=all7 -Dfive=true,-Dshow=3,-Donly=Azorius_Tempo+Izzet_Delver,-Dbrain=all7n
 play=Rival Rival on Legacy
