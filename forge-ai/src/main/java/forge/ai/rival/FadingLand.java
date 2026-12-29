@@ -59,11 +59,21 @@ final class FadingLand {
         others.remove(city);
         for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
             final SpellAbility sa = c.isLand() ? null : c.getFirstSpellAbility();
-            if (sa != null && sa.getApi() != ApiType.Counter && c.getCMC() <= all && c.getCMC() > all - mana(city) + 1 && hasColors(c, others)) {
+            if (sa != null && sa.getApi() != ApiType.Counter && c.getCMC() <= all && c.getCMC() > all - mana(city) + 1 && hasColors(c, others) && !isStuck(ai, sa)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** Everything is untapped, and the spell still costs too much (Sphere of Resistance): waiting for it would last the whole game. */
+    private static boolean isStuck(final Player ai, final SpellAbility sa) {
+        final PhaseHandler phase = ai.getGame().getPhaseHandler();
+        if (!phase.is(PhaseType.MAIN1, ai) || ai.getLandsInPlay().anyMatch(Card::isTapped)) {
+            return false;
+        }
+        sa.setActivatingPlayer(ai);
+        return !forge.ai.ComputerUtilMana.canPayManaCost(sa, ai, 0, false);
     }
 
     /** The first step, the mana ability of the City, or the last one, the spell. Null if there is no plan. */

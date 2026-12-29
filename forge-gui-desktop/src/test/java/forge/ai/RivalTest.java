@@ -2576,7 +2576,7 @@ public class RivalTest extends AITest {
 
     @Test
     public void allRulesTogetherAreAFile() {
-        plan("all4");
+        plan("all6");
         AssertJUnit.assertTrue(Rival.plays(ai));
     }
 
@@ -2676,5 +2676,50 @@ public class RivalTest extends AITest {
         opponentCasts("Reanimate", addCardToZone("Griselbrand", opponent, ZoneType.Graveyard));
         final SpellAbility sa = chosen();
         AssertJUnit.assertTrue("" + sa, sa != null && fluster.equals(sa.getHostCard()));
+    }
+
+    @Test
+    public void cityOfTraitorsGoesUnderASphere() {
+        addCard("City of Traitors", ai);
+        addCard("Tropical Island", ai);
+        addCard("Sphere of Resistance", opponent);
+        hand("Stock Up");
+        final Card island = hand("Island");
+        fillLibrary(ai, 10);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && island.equals(sa.getHostCard()));
+    }
+
+    @Test
+    public void mazeOfIthStopsTheBigOne() {
+        plan("lands3");
+        landsLibrary();
+        addCards("Forest", 2, ai);
+        addCard("Ghalta, Primal Hunger", opponent);
+        hand("Urza's Saga");
+        final Card maze = hand("Maze of Ith");
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && maze.equals(sa.getHostCard()));
+    }
+
+    @Test
+    public void cropRotationFindsTheOtherHalf() {
+        plan("lands3");
+        landsLibrary();
+        addCards("Forest", 3, ai);
+        addCard("Thespian's Stage", ai);
+        final Card crop = hand("Crop Rotation");
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && crop.equals(sa.getHostCard()));
+    }
+
+    private void landsLibrary() {
+        for (final String c : new String[] {"Life from the Loam", "Life from the Loam", "Exploration", "Mox Diamond", "Thespian's Stage", "Dark Depths", "Wasteland", "Ghost Quarter", "Boseiju, Who Endures",
+                "Yavimaya, Cradle of Growth", "Malevolent Rumble", "Sphere of Resistance", "The Tabernacle at Pendrell Vale", "Carnivorous Cultivator"}) {
+            addCardToZone(c, ai, ZoneType.Library);
+        }
     }
 }
