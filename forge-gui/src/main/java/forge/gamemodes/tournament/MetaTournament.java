@@ -146,7 +146,7 @@ public final class MetaTournament {
     }
 
     private Settings settings(final Structure structure, final int rounds) {
-        return new Settings(structure, rounds, games, AiMatches.WEIGHTED, BetweenRounds.LOCKED, MatchShape.ONE_V_ONE);
+        return new Settings(structure, rounds, games, AiMatches.WEIGHTED, BetweenRounds.LOCKED, MatchShape.ONE_V_ONE, Tournament.GauntletLoss.ENDS);
     }
 
     /** The running tournament, or null. */
@@ -316,7 +316,7 @@ public final class MetaTournament {
         final int theirs = won ? Math.min(gamesLost, needed - 1) : needed;
         final boolean first = Tournament.entrants(hostedPairing).get(0) == HUMAN;
         final boolean winnerFirst = first == won;
-        stage().report(hostedPairing, winnerFirst ? 0 : 1, first ? new int[] {mine, theirs} : new int[] {theirs, mine}, Decided.PLAYED);
+        stage().report(hostedPairing, winnerFirst ? 0 : 1, first ? List.of(mine, theirs) : List.of(theirs, mine), Decided.PLAYED);
         hostedPairing = null;
         return advance();
     }
