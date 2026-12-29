@@ -1,5 +1,5 @@
-minutes=45
-seed=2410
+minutes=25
+seed=2420
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Dshow=4,-Donly=Lands,-Dbrain=all5 -Dfive=true,-Dshow=4,-Donly=Lands,-Dbrain=all6 -Dfive=true,-Dshow=4,-Donly=Aluren,-Dbrain=all6,-Drival.n.city.first=1 -Dfive=true,-Dshow=4,-Donly=Aluren,-Dbrain=all6
+opts=-Dfive=true,-Dbrain=all6,-Dshow=14,-Donly=Izzet_Delver,-Dagainst=Eldrazi -Dfive=true,-Dbrain=all6,-Dshow=14,-Donly=Hogaak_Tempo,-Dagainst=Energy -Dfive=true,-Dbrain=all6,-Dshow=14,-Donly=Azorius_Tempo,-Dagainst=Eldrazi -Dfive=true,-Dbrain=all6,-Dshow=14,-Donly=Beanstalk_Control,-Dagainst=Energy
 play=Rival Rival on Legacy
