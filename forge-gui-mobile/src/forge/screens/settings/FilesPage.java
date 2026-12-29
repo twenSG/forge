@@ -15,6 +15,7 @@ import forge.gui.FThreads;
 import forge.gui.GuiBase;
 import forge.gui.download.*;
 import forge.screens.LoadingOverlay;
+import forge.util.ClassicBackup;
 import forge.util.ZipUtil;
 import org.apache.commons.lang3.StringUtils;
 
@@ -65,13 +66,13 @@ public class FilesPage extends TabPage<SettingsScreen> {
                             try {
                                 String name = ZipUtil.backupClsFile;
                                 try {
-                                    ZipUtil.zip(source, target, name);
+                                    ClassicBackup.make(source, target, name);
                                 } catch (IOException e) {
                                     if (!Forge.getDeviceAdapter().useSystemFilePicker())
                                         throw e;
                                     //scoped storage won't overwrite a backup left by another install
                                     name = ZipUtil.newClsBackupName();
-                                    ZipUtil.zip(source, target, name, true);
+                                    ClassicBackup.make(source, target, name);
                                 }
                                 FOptionPane.showMessageDialog(Forge.getLocalizer().getMessage("lblSuccess") + "\n" + target.getAbsolutePath() + File.separator + name, Forge.getLocalizer().getMessage("lblBackup"), FOptionPane.INFORMATION_ICON);
                             } catch (IOException e) {
@@ -251,7 +252,7 @@ public class FilesPage extends TabPage<SettingsScreen> {
             return;
         }
         Forge.getDeviceAdapter().pickFile(ZipUtil.backupClsFile, source -> {
-            if (ZipUtil.isBackupOf(source, new File(ForgeProfileProperties.getUserDir()).getName())) {
+            if (ClassicBackup.isBackup(source)) {
                 unzipClassicBackup(source);
             } else {
                 FOptionPane.showMessageDialog(Forge.getLocalizer().getMessageorUseDefault("lblCorruptedBackupError", "Corrupted Backup!"), Forge.getLocalizer().getMessage("lblError"), FOptionPane.ERROR_ICON);
@@ -261,9 +262,10 @@ public class FilesPage extends TabPage<SettingsScreen> {
 
     private void unzipClassicBackup(File source) {
         FThreads.invokeInEdtLater(() -> LoadingOverlay.show(Forge.getLocalizer().getMessage("lblRestoreMsg"), true, () -> {
-            File target = new FileHandle(ForgeProfileProperties.getUserDir()).file().getParentFile();
+            File target = new FileHandle(ForgeProfileProperties.getUserDir()).file();
             try {
-                String msg = ZipUtil.unzip(source, target);
+                String msg = ClassicBackup.restore(source, target) + "\n" + Forge.getLocalizer().getMessage("lblBackupRestart");
+                forge.ai.rival.Lessons.keepIn(new File(target, "rival.txt"));
                 FOptionPane.showMessageDialog(Forge.getLocalizer().getMessage("lblSuccess") + "\n" + msg, Forge.getLocalizer().getMessage("lblRestore"), FOptionPane.INFORMATION_ICON);
             } catch (IOException e) {
                 FOptionPane.showMessageDialog(e.toString(), Forge.getLocalizer().getMessage("lblError"), FOptionPane.ERROR_ICON);
