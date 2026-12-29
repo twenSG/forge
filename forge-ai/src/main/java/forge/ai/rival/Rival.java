@@ -701,6 +701,16 @@ public final class Rival {
                 && guard(() -> Phelia.unlocks(ai), false);
     }
 
+    /** A setting of the AI profile, such as "number ai.AI_IN_DANGER_THRESHOLD 8" in the rules file; 1 and 0 for true and false. */
+    public static String setting(final Player ai, final forge.ai.AiProps name, final String original) {
+        if (!Brain.hasSettings() || !plays(ai)) {
+            return original;
+        }
+        final int value = Brain.number("ai." + name, Integer.MIN_VALUE);
+        return value == Integer.MIN_VALUE ? original
+                : (original == null || original.isEmpty() ? name.getDefault() : original).matches("true|false") ? String.valueOf(value != 0) : String.valueOf(value);
+    }
+
     /** A spell that Chalice of the Void counters is no play. */
     public static boolean isStopped(final Player ai, final SpellAbility sa) {
         return Brain.number("chalice", 1) == 1 && plays(ai) && guard(() -> Chalice.stops(ai, sa), false);
@@ -1016,6 +1026,10 @@ public final class Rival {
 
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
+        if (sa.getHostCard() != null && sa.isActivatedAbility() && sa.getHostCard().isInZone(ZoneType.Command) && sa.getDescription().startsWith("Companion - Put")
+                && plays(ai) && guard(() -> Timing.hasSpellToCast(ai), false)) {
+            return true; //the companion comes when there is nothing else to do
+        }
         if (sa.isWarp() && plays(ai) && sa.getHostCard() != null && sa.getHostCard().isInZone(ZoneType.Hand) && guard(() -> {
             final SpellAbility whole = sa.getHostCard().getFirstSpellAbility();
             whole.setActivatingPlayer(ai);

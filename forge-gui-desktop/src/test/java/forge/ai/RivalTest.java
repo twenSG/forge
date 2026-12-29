@@ -3009,4 +3009,31 @@ public class RivalTest extends AITest {
         if (sa == null) { AssertJUnit.fail(why(riddler)); }
         AssertJUnit.assertTrue("" + sa, sa != null && riddler.equals(sa.getHostCard()) && !sa.isWarp());
     }
+
+    @Test
+    public void theRulesFileCanChangeTheProfile() {
+        final AiController brains = ((PlayerControllerAi) ai.getController()).getAi();
+        final int danger = brains.getIntProperty(AiProps.AI_IN_DANGER_THRESHOLD);
+        final boolean trades = brains.getBoolProperty(AiProps.RANDOMLY_TRADE_EVEN_WHEN_HAVE_LESS_CREATS);
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(List.of("brain 1 test", "number ai.AI_IN_DANGER_THRESHOLD " + (danger + 5),
+                "number ai.RANDOMLY_TRADE_EVEN_WHEN_HAVE_LESS_CREATS " + (trades ? 0 : 1), "end")));
+        AssertJUnit.assertEquals(danger + 5, brains.getIntProperty(AiProps.AI_IN_DANGER_THRESHOLD));
+        AssertJUnit.assertEquals(!trades, brains.getBoolProperty(AiProps.RANDOMLY_TRADE_EVEN_WHEN_HAVE_LESS_CREATS));
+    }
+
+    @Test
+    public void theCompanionWaits() {
+        addCards("Plains", 3, ai);
+        final Card mystic = hand("Stoneforge Mystic");
+        final Card yorion = addCardToZone("Yorion, Sky Nomad", ai, ZoneType.Command);
+        ai.getZone(ZoneType.Command).add(Player.createCompanionEffect(yorion));
+        addCardToZone("Batterskull", ai, ZoneType.Library);
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
+        SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && mystic.equals(sa.getHostCard()));
+        ai.getZone(ZoneType.Hand).remove(mystic);
+        sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && yorion.equals(sa.getHostCard()));
+    }
 }

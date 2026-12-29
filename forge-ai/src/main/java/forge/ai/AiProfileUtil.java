@@ -126,7 +126,7 @@ public class AiProfileUtil {
     }
 
     public static String getProperty(final Player p, final AiProps propName) {
-        String prop = AiProfileUtil.getAIProp(p.getLobbyPlayer(), propName);
+        String prop = forge.ai.rival.Rival.setting(p, propName, AiProfileUtil.getAIProp(p.getLobbyPlayer(), propName));
 
         if (prop == null || prop.isEmpty()) {
             // TODO if p is human try to predict some values from previous plays or something

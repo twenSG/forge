@@ -99,6 +99,7 @@ public final class Brain {
 
     private static final class Content {
         String name = "", parts;
+        boolean settings;
         final Map<String, Integer> numbers = new HashMap<>();
         final Map<String, List<Rule>> rules = new java.util.LinkedHashMap<>();
     }
@@ -160,6 +161,7 @@ public final class Brain {
                     result.parts = words[1];
                 } else if (words[0].equals("number") && words.length == 3) {
                     result.numbers.put(words[1], Integer.parseInt(words[2]));
+                    result.settings |= words[1].startsWith("ai.");
                 } else if (words[0].equals("rule") && words.length == 4) {
                     final Rule rule = new Rule(Math.max(-MOST_BONUS, Math.min(MOST_BONUS, Integer.parseInt(words[2].startsWith("+") ? words[2].substring(1) : words[2]))));
                     for (final String part : words[3].split(";")) {
@@ -212,6 +214,13 @@ public final class Brain {
             }
         }
         throw new IllegalArgumentException(text);
+    }
+
+    private static final boolean TESTS_SETTINGS = System.getProperties().stringPropertyNames().stream().anyMatch(p -> p.startsWith("rival.n.ai."));
+
+    /** Whether the file changes the AI profile. */
+    static boolean hasSettings() {
+        return TESTS_SETTINGS || content.settings;
     }
 
     static int number(final String name, final int otherwise) {

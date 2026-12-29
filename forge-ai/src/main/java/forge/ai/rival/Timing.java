@@ -169,6 +169,20 @@ final class Timing {
         return null;
     }
 
+    /** A creature or planeswalker in the hand that the mana is enough for. */
+    static boolean hasSpellToCast(final Player ai) {
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            final SpellAbility sa = c.isCreature() || c.isPlaneswalker() ? c.getFirstSpellAbility() : null;
+            if (sa != null) {
+                sa.setActivatingPlayer(ai);
+                if (sa.canPlay() && ComputerUtilCost.canPayCost(sa, ai, false)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static boolean castable(final Player ai, final SpellAbility sa, final Predicate<SpellAbility> canCast) {
         sa.setActivatingPlayer(ai);
         return sa.canPlay() && canCast.test(sa);
