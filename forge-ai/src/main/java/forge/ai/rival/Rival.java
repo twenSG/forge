@@ -1021,7 +1021,7 @@ public final class Rival {
 
     /** Whether the mark AI:RemoveDeck:All does not count for the card. */
     public static boolean knows(final Card c) {
-        return guard(() -> Marked.isSimple(c), false);
+        return plays(c.getController()) && guard(() -> Marked.isSimple(c), false); //the other AI profiles stay as they are
     }
 
     /** What to leave out of the choices now. */
