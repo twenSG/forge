@@ -590,6 +590,22 @@ public class UiSmokeTest {
         ui(() -> { forge.screens.settings.SettingsScreen.show(true); return null; });
         Thread.sleep(1500);
         picture("restart-settings");
+        ui(() -> { forge.screens.tournament.SaveCodePage.show(); return null; });
+        Thread.sleep(1500);
+        picture("restart-savecode");
+        press("Copy save code");
+        picture("restart-savecode-copied");
+        final String code = ui(() -> Forge.getClipboard().getContents());
+        System.out.println("TURN save code: " + code);
+        if (code == null || !code.startsWith("Rival1(") || !code.endsWith(")")) { throw new AssertionError("No save code: " + code); }
+        press("OK");
+        ui(() -> { forge.ai.rival.Lessons.reset(); return null; });
+        ui(() -> { forge.screens.tournament.SaveCodePage.show(); return null; });
+        Thread.sleep(1500);
+        press("Paste save code");
+        picture("restart-savecode-pasted");
+        System.out.println("TURN after the save code: player " + forge.ai.rival.Lessons.getPlayerWins() + ", Rival " + forge.ai.rival.Lessons.getRivalWins() + ", " + forge.ai.rival.Lessons.describe(20));
+        press("OK");
         ui(() -> { forge.screens.tournament.RivalPage.show(); return null; });
         Thread.sleep(1500);
         picture("restart-rival");

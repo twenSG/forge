@@ -152,9 +152,9 @@ public final class SaveCode {
         return hash(collection.getClass().getSimpleName() + ":" + a.getKey(), ACHIEVEMENT_BITS);
     }
 
-    /** For some the lower number is better: fast wins, and the life of the opponent. */
+    /** For some the lower number is better: fast wins, few cards, and the life of the opponent. */
     static boolean lowerIsBetter(final Achievement a) {
-        return a.defaultValue == Integer.MAX_VALUE || a instanceof Overkill;
+        return a.defaultValue == Integer.MAX_VALUE || a instanceof Overkill || a instanceof RagsToRiches;
     }
 
     private static int take(final Map<Long, Integer> earned) {
