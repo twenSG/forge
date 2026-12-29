@@ -230,6 +230,16 @@ public class SettingsPage extends TabPage<SettingsScreen> {
                 g.drawText(forge.screens.tournament.RivalPage.getRecord(), font, color, x, y, w, h, false, Align.right, false);
             }
         }, 1);
+        lstSettings.addItem(new Setting(null, Forge.getLocalizer().getMessage("lblSaveCode"), Forge.getLocalizer().getMessage("nlSaveCode")) {
+            @Override
+            public void select() {
+                forge.screens.tournament.SaveCodePage.show();
+            }
+
+            @Override
+            public void drawPrefValue(Graphics g, FSkinFont font, FSkinColor color, float x, float y, float w, float h) {
+            }
+        }, 1);
         lstSettings.addItem(new BooleanSetting(FPref.UI_ANTE,
             Forge.getLocalizer().getMessage("cbAnte"),
             Forge.getLocalizer().getMessage("nlAnte")), 1);

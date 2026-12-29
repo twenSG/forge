@@ -25,11 +25,14 @@ public final class Lessons {
     private static final String HEADER = "rival 1";
     private static final int MOST = 15, LEAST = -8; //of the 100 of the importance
     private static final int MAX_CARDS = 3000;
+    private static final int MAX_EVER = 1000000;
     private static final int MAX_COUNT = Integer.getInteger("rival.count", 60); //then the older half is forgotten
 
     private static final class Card {
         int resolved, hurt; //how often it was played, and the sum of what that cost Rival, in hundredths
         int games, wins; //with it, of the player
+        int carried, carriedGames; //a lesson from another device, and how many games it counts for
+        int ever; //all games with it, also those before the lesson came from the other device
 
         void forget() {
             if (resolved > MAX_COUNT) {
@@ -116,12 +119,18 @@ public final class Lessons {
                     if (parts.length == 3 && parts[0].isEmpty()) {
                         rivalWins = count(parts[1], 1000000);
                         playerWins = count(parts[2], 1000000);
-                    } else if (parts.length == 5 && !parts[0].isEmpty()) {
+                    } else if ((parts.length == 5 || parts.length == 8) && !parts[0].isEmpty()) {
                         final Card c = new Card();
                         c.resolved = count(parts[1], 2 * MAX_COUNT);
                         c.hurt = Math.max(-300 * c.resolved, Math.min(300 * c.resolved, Integer.parseInt(parts[2])));
                         c.games = count(parts[3], 2 * MAX_COUNT);
                         c.wins = Math.min(c.games, count(parts[4], 2 * MAX_COUNT));
+                        c.ever = c.games;
+                        if (parts.length == 8) {
+                            c.carried = Math.max(LEAST, Math.min(MOST, Integer.parseInt(parts[5])));
+                            c.carriedGames = count(parts[6], MAX_COUNT);
+                            c.ever = Math.max(c.games, count(parts[7], MAX_EVER));
+                        }
                         cards.put(parts[0], c);
                         ALL.resolved += c.resolved;
                         ALL.hurt += c.hurt;
@@ -155,7 +164,8 @@ public final class Lessons {
                 writer.write(HEADER + "\n|" + rivalWins + "|" + playerWins + "\n");
                 for (final Map.Entry<String, Card> e : cards.entrySet()) {
                     final Card c = e.getValue();
-                    writer.write(e.getKey() + "|" + c.resolved + "|" + c.hurt + "|" + c.games + "|" + c.wins + "\n");
+                    writer.write(e.getKey() + "|" + c.resolved + "|" + c.hurt + "|" + c.games + "|" + c.wins
+                            + (c.ever > c.games ? "|" + c.carried + "|" + c.carriedGames + "|" + c.ever : "") + "\n");
                 }
             }
             //the old file stays until the new one is complete
@@ -184,6 +194,7 @@ public final class Lessons {
             }
             final Card c = all.computeIfAbsent(name, n -> new Card());
             c.games++;
+            c.ever = Math.min(MAX_EVER, c.ever + 1);
             c.wins += playerWon ? 1 : 0;
             for (final int h : hurt.getOrDefault(name, new ArrayList<>())) {
                 c.resolved++;
@@ -191,14 +202,18 @@ public final class Lessons {
             }
             c.forget();
         }
+        sum();
+        write();
+    }
+
+    private static void sum() {
         ALL.resolved = ALL.hurt = ALL.games = ALL.wins = 0;
-        for (final Card c : all.values()) {
+        for (final Card c : cards.values()) {
             ALL.resolved += c.resolved;
             ALL.hurt += c.hurt;
             ALL.games += c.games;
             ALL.wins += c.wins;
         }
-        write();
     }
 
     /** What it learned from the player about the card, -8 to 15. */
@@ -217,7 +232,64 @@ public final class Lessons {
             final double usual = (double) ALL.wins / ALL.games;
             result += Math.max(LEAST, Math.min(-LEAST, 30 * ((double) c.wins / c.games - usual))) * c.games / (c.games + 6);
         }
+        if (c.carriedGames > 0) {
+            result = (result * c.games + (double) c.carried * c.carriedGames) / (c.games + c.carriedGames);
+        }
         return (int) Math.round(Math.max(LEAST, Math.min(MOST, result)));
+    }
+
+    //---- to another device
+
+    /** What to take to another device: for each card with a lesson its value and the number of games it comes from. */
+    public static synchronized Map<String, int[]> give() {
+        final Map<String, int[]> result = new HashMap<>();
+        for (final Map.Entry<String, Card> e : cards().entrySet()) {
+            final int value = get(e.getKey());
+            if (value != 0 && e.getValue().ever > 0) {
+                result.put(e.getKey(), new int[] {value, e.getValue().ever});
+            }
+        }
+        return result;
+    }
+
+    /**
+     * The lessons of another device. For each card the lesson that comes from more games stays, so the same lessons twice
+     * change nothing.
+     * @return how many cards have a new lesson
+     */
+    public static synchronized int take(final Map<String, int[]> lessons, final int playerWins0, final int rivalWins0) {
+        final Map<String, Card> all = cards();
+        int changed = 0;
+        for (final Map.Entry<String, int[]> e : lessons.entrySet()) {
+            final String name = e.getKey();
+            final int ever = Math.min(MAX_EVER, e.getValue()[1]);
+            final Card old = all.get(name);
+            if (name.isEmpty() || name.indexOf('|') >= 0 || name.indexOf('\n') >= 0 || ever <= (old == null ? 0 : old.ever)
+                    || old == null && all.size() >= MAX_CARDS) {
+                continue;
+            }
+            final Card c = new Card();
+            c.carried = Math.max(LEAST, Math.min(MOST, e.getValue()[0]));
+            c.carriedGames = Math.min(MAX_COUNT, ever);
+            c.ever = ever;
+            all.put(name, c);
+            changed++;
+        }
+        final boolean more = (long) playerWins0 + rivalWins0 > (long) playerWins + rivalWins;
+        if (more) {
+            playerWins = playerWins0;
+            rivalWins = rivalWins0;
+        }
+        if (changed > 0 || more) {
+            sum();
+            write();
+        }
+        return changed;
+    }
+
+    /** All cards it has a lesson about. */
+    public static synchronized List<String> names() {
+        return new ArrayList<>(cards().keySet());
     }
 
     //---- for the player

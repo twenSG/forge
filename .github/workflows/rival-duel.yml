@@ -31,7 +31,7 @@ jobs:
           cache: maven
       - name: Build
         run: |
-          mvn -B -ntp -q compile dependency:build-classpath -pl forge-gui-desktop -am -Dmdep.outputFile="$RUNNER_TEMP/cp"
+          for i in 1 2 3 4 5; do mvn -B -ntp -q compile dependency:build-classpath -pl forge-gui-desktop -am -Dmdep.outputFile="$RUNNER_TEMP/cp" && break; [ $i = 5 ] && exit 1; sleep 90; done
           mkdir classes libs
           tr ':' '\n' < "$RUNNER_TEMP/cp" | grep '\.jar$' | xargs -I{} cp {} libs/
           for m in core game ai gui gui-desktop; do cp -r forge-$m/target/classes/. classes/; done
