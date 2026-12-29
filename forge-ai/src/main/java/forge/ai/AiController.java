@@ -2052,7 +2052,7 @@ public class AiController {
 
     // a failed cast of this turn is no play (copies and triggers are not casts): every candidate source skips it
     public boolean isFailedCast(final SpellAbility sa) {
-        return sa != null && !sa.isCopied() && !sa.isTrigger() && hasFailedToCast(sa);
+        return sa != null && !sa.isCopied() && !sa.isTrigger() && (hasFailedToCast(sa) || forge.ai.rival.Rival.isStopped(player, sa));
     }
 
     /** The memory of failed casts is for the turn they happened in: what is left of earlier turns is dropped. */
@@ -2589,6 +2589,7 @@ public class AiController {
             // that memory, and choosing it again would end the decision (the play is refused) with the other plays never looked at
             saList.removeIf(this::isFailedCast);
         }
+        saList.removeIf(sa -> forge.ai.rival.Rival.isStopped(player, sa));
         final SpellAbility yardAnswer = forge.ai.rival.Rival.answer(player, saList, sa -> !isFailedCast(sa) && ComputerUtilCost.canPayCost(sa, player, false));
         if (yardAnswer != null) {
             return yardAnswer;

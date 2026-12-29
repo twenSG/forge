@@ -2909,4 +2909,37 @@ public class RivalTest extends AITest {
         addCard("Thought-Knot Seer", opponent);
         AssertJUnit.assertNull(pheliaTakes());
     }
+
+    private void chalice(final int counters) {
+        addCard("Chalice of the Void", opponent).setCounters(forge.game.card.CounterEnumType.CHARGE, counters);
+    }
+
+    @Test
+    public void noSpellIntoChalice() {
+        plan("all7");
+        addCards("Tundra", 3, ai);
+        for (final String c : new String[] {"Swords to Plowshares", "Brainstorm", "Ponder"}) {
+            hand(c);
+        }
+        for (int i = 0; i < 10; i++) {
+            addCardToZone("Island", ai, ZoneType.Library);
+        }
+        addCard("It That Heralds the End", opponent);
+        chalice(1);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa == null || !sa.isSpell());
+    }
+
+    @Test
+    public void swordsWithChaliceOnTwo() {
+        plan("all7");
+        addCards("Tundra", 2, ai);
+        final Card swords = hand("Swords to Plowshares");
+        addCard("It That Heralds the End", opponent);
+        chalice(2);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && swords.equals(sa.getHostCard()));
+    }
 }

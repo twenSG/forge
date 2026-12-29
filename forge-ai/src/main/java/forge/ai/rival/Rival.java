@@ -201,6 +201,9 @@ public final class Rival {
     }
 
     private static Boolean counters(final Player ai, final SpellAbility counter, final SpellAbility target) {
+        if (isStopped(ai, counter)) {
+            return false;
+        }
         final Card spell = target.getHostCard();
         int value = importance(ai, spell) + Brain.bonus("counter", ai, spell);
         if (!target.isSpell() && Unused.hurtsItsOwner(target)) {
@@ -692,6 +695,11 @@ public final class Rival {
         }
     }
 
+    /** A spell that Chalice of the Void counters is no play. */
+    public static boolean isStopped(final Player ai, final SpellAbility sa) {
+        return Brain.number("chalice", 1) == 1 && plays(ai) && guard(() -> Chalice.stops(ai, sa), false);
+    }
+
     /** Whether to pay for an effect of the own spell that the original AI would leave out: Wrath of the Skies. */
     public static boolean pays(final Player ai, final SpellAbility sa) {
         return has("D") && plays(ai) && guard(() -> Defence.isOwnWrath(ai, sa), false);
@@ -708,7 +716,7 @@ public final class Rival {
 
     /** Aims a triggered ability of the own deck. False for the original choice. */
     public static boolean aims(final Player ai, final SpellAbility sa) {
-        if (sa.isTrigger() && sa.getHostCard() != null && sa.getHostCard().getName().equals("Phelia, Exuberant Shepherd") && has("C", ai) && plays(ai)) {
+        if (sa.isTrigger() && sa.getHostCard() != null && sa.getHostCard().getName().equals("Phelia, Exuberant Shepherd") && Brain.number("phelia", 1) == 1 && plays(ai)) {
             return guard(() -> Phelia.aims(ai, sa), false);
         }
         return sa.isTrigger() && hasWelderCam(ai) && guard(() -> WelderLoop.aims(ai, sa), false);
