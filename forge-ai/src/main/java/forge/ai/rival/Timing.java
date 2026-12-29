@@ -175,7 +175,7 @@ final class Timing {
             final SpellAbility sa = c.isCreature() || c.isPlaneswalker() ? c.getFirstSpellAbility() : null;
             if (sa != null) {
                 sa.setActivatingPlayer(ai);
-                if (sa.canPlay() && ComputerUtilCost.canPayCost(sa, ai, false)) {
+                if (sa.canPlay() && forge.ai.ComputerUtilCost.canPayCost(sa, ai, false)) {
                     return true;
                 }
             }
