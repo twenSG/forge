@@ -708,6 +708,9 @@ public final class Rival {
 
     /** Aims a triggered ability of the own deck. False for the original choice. */
     public static boolean aims(final Player ai, final SpellAbility sa) {
+        if (sa.isTrigger() && sa.getHostCard() != null && sa.getHostCard().getName().equals("Phelia, Exuberant Shepherd") && has("C", ai) && plays(ai)) {
+            return guard(() -> Phelia.aims(ai, sa), false);
+        }
         return sa.isTrigger() && hasWelderCam(ai) && guard(() -> WelderLoop.aims(ai, sa), false);
     }
 

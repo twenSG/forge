@@ -2875,4 +2875,38 @@ public class RivalTest extends AITest {
         AssertJUnit.assertTrue("" + sa, sa != null && swords.equals(sa.getHostCard()));
         AssertJUnit.assertEquals(angel, sa.getTargetCard());
     }
+
+    private Card pheliaTakes() {
+        final Card phelia = addCard("Phelia, Exuberant Shepherd", ai);
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.COMBAT_DECLARE_ATTACKERS, ai);
+        final forge.game.combat.Combat combat = new forge.game.combat.Combat(ai);
+        combat.addAttacker(phelia, opponent);
+        game.getPhaseHandler().setCombat(combat);
+        final SpellAbility sa = phelia.getTriggers().get(0).ensureAbility();
+        sa.setActivatingPlayer(ai);
+        AssertJUnit.assertTrue(((PlayerControllerAi) ai.getController()).getAi().doTrigger(sa, true));
+        return sa.getTargetCard();
+    }
+
+    @Test
+    public void pheliaTurnsOffChalice() {
+        final Card chalice = addCard("Chalice of the Void", opponent);
+        chalice.setCounters(forge.game.card.CounterEnumType.CHARGE, 1);
+        addCard("Thought-Knot Seer", opponent);
+        AssertJUnit.assertEquals(chalice, pheliaTakes());
+    }
+
+    @Test
+    public void pheliaDrawsWithQuantumRiddler() {
+        final Card riddler = addCard("Quantum Riddler", ai);
+        addCard("Thought-Knot Seer", opponent);
+        AssertJUnit.assertEquals(riddler, pheliaTakes());
+    }
+
+    @Test
+    public void pheliaDoesNotRepeatThoughtKnotSeer() {
+        addCard("Thought-Knot Seer", opponent);
+        AssertJUnit.assertNull(pheliaTakes());
+    }
 }
