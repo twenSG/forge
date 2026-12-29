@@ -61,6 +61,7 @@ import com.badlogic.gdx.backends.android.AndroidAudio;
 import com.badlogic.gdx.backends.android.AsynchronousAndroidAudio;
 import com.getkeepsafe.relinker.ReLinker;
 import de.cketti.fileprovider.PublicFileProvider;
+import forge.interfaces.PixelBuffer;
 import forge.util.HWInfo;
 import forge.Forge;
 import forge.interfaces.IDeviceAdapter;
@@ -76,12 +77,10 @@ import org.tinylog.Logger;
 import org.tinylog.TaggedLogger;
 
 import java.io.*;
-import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Set;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
 public class Main extends AndroidApplication {
@@ -881,7 +880,7 @@ public class Main extends AndroidApplication {
         }
 
         @Override
-        public void decodeWebp(File file, BiFunction<Integer, Integer, ByteBuffer> rgba) throws IOException {
+        public void decodeWebp(File file, PixelBuffer rgba) throws IOException {
             BitmapFactory.Options options = new BitmapFactory.Options();
             // ARGB_8888 is stored as R, G, B, A bytes, so it copies straight into the buffer
             options.inPreferredConfig = Bitmap.Config.ARGB_8888;

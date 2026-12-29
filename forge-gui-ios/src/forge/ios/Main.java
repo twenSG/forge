@@ -3,12 +3,10 @@ package forge.ios;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.SimpleTimeZone;
 import java.util.TimeZone;
-import java.util.function.BiFunction;
 
 import org.apache.commons.lang3.tuple.Pair;
 import org.robovm.apple.coregraphics.CGBitmapContext;
@@ -36,6 +34,7 @@ import com.badlogic.gdx.backends.iosrobovm.IOSApplicationConfiguration;
 import com.badlogic.gdx.backends.iosrobovm.IOSFiles;
 import com.badlogic.gdx.graphics.glutils.HdpiMode;
 
+import forge.interfaces.PixelBuffer;
 import forge.Forge;
 import forge.assets.ImageCache;
 import forge.interfaces.IDeviceAdapter;
@@ -442,7 +441,7 @@ public class Main extends IOSApplication.Delegate {
         }
 
         @Override
-        public void decodeWebp(File file, BiFunction<Integer, Integer, ByteBuffer> rgba) throws IOException {
+        public void decodeWebp(File file, PixelBuffer rgba) throws IOException {
             try (NSAutoreleasePool pool = new NSAutoreleasePool()) {
                 UIImage image;
                 try {

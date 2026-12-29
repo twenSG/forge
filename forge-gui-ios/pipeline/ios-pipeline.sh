@@ -605,6 +605,9 @@ audit() {
         -pl .,forge-core,forge-game,forge-gui,forge-gui-mobile,forge-ai -DskipTests)
     classpath
     build_module
+    # robovm:create-ipa compiles the module once more, against the transformed jars
+    echo "=== compile forge-gui-ios again (against the transformed jars) ==="
+    (cd "$ROOT/forge-gui-ios" && touch src/forge/ios/Main.java && mvn compile --settings "$SETTINGS" -Dmaven.repo.local="$CLONE" -DskipTests -q)
     echo "iOS COMPATIBILITY GATE PASSED"
 }
 

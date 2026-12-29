@@ -2,6 +2,7 @@ package forge.app;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Graphics;
+import forge.interfaces.PixelBuffer;
 import forge.gui.error.BugReporter;
 import forge.interfaces.IDeviceAdapter;
 import forge.localinstance.properties.ForgePreferences.FPref;
@@ -35,7 +36,6 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
-import java.util.function.BiFunction;
 
 public class Main {
     private static final String versionString = BuildInfo.getVersionString();
@@ -172,7 +172,7 @@ public class Main {
         }
 
         @Override
-        public void decodeWebp(File file, BiFunction<Integer, Integer, ByteBuffer> rgba) throws IOException {
+        public void decodeWebp(File file, PixelBuffer rgba) throws IOException {
             BufferedImage image = ImageIO.read(file);
             if (image == null)
                 throw new IOException("Not a WebP image");
