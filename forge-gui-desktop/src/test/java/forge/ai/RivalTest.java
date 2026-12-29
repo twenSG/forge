@@ -2722,4 +2722,28 @@ public class RivalTest extends AITest {
             addCardToZone(c, ai, ZoneType.Library);
         }
     }
+
+    @Test
+    public void cityOfTraitorsWaitsUntilItCastsSomething() {
+        addCard("Tropical Island", ai);
+        hand("City of Traitors");
+        final Card island = hand("Island");
+        hand("Atraxa, Grand Unifier");
+        fillLibrary(ai, 10);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && island.equals(sa.getHostCard()));
+    }
+
+    @Test
+    public void cityOfTraitorsForStockUp() {
+        addCard("Tropical Island", ai);
+        final Card city = hand("City of Traitors");
+        hand("Island");
+        hand("Stock Up");
+        fillLibrary(ai, 10);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && city.equals(sa.getHostCard()));
+    }
 }

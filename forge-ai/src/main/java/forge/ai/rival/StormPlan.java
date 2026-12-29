@@ -54,6 +54,7 @@ final class StormPlan {
             mind = new Mind();
             mind.turn = turn;
             mind.game = new java.lang.ref.WeakReference<>(ai.getGame());
+            MINDS.remove(ai); //else the key stays the equal player of an old game, and the entry goes away with that
             MINDS.put(ai, mind);
         }
         return mind;

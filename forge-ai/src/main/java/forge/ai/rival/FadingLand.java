@@ -36,13 +36,33 @@ final class FadingLand {
     static boolean keepsLand(final Player ai, final Card land) {
         final Card city = city(ai);
         if (city == null) {
-            return false;
+            return "City of Traitors".equals(land.getName()) && isWasted(ai, land);
         }
         if (floating(ai) > 0 && city.isTapped()) {
             return false; //the second step of the plan below
         }
         //otherwise only for a land that makes as much, or if nothing in the hand needs the City
         return !(city.isTapped() && mana(land) >= mana(city)) && (Brain.number("city.keeps", 0) > 0 || needsCity(ai, city));
+    }
+
+    /** Whether another land can come first: the City would cast nothing this turn, and go away with the next land. */
+    private static boolean isWasted(final Player ai, final Card city) {
+        final CardCollectionView hand = ai.getCardsIn(ZoneType.Hand);
+        if (Brain.number("city.first", 0) > 0 || !hand.anyMatch(c -> c.isLand() && !c.getName().equals(city.getName()))) {
+            return false;
+        }
+        int open = 0;
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            open += c.isUntapped() && !(c.isCreature() && c.isSick()) ? mana(c) : 0;
+        }
+        final CardCollection lands = new CardCollection(ai.getLandsInPlay());
+        for (final Card c : hand) {
+            final SpellAbility sa = c.isLand() ? null : c.getFirstSpellAbility();
+            if (sa != null && sa.getApi() != ApiType.Counter && c.getCMC() > open + 1 && c.getCMC() <= open + 2 && hasColors(c, lands)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Whether a card in the hand can be cast with the City, now or in the next turn, but not with another land in its place. */
