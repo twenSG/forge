@@ -353,14 +353,37 @@ final class Plans {
         }
         Card best = null;
         int most = 0;
+        final boolean hurts = hurts(part);
         for (final Card c : CardUtil.getValidCardsToTarget(part)) {
-            final int bonus = target != null ? fits(c, target) ? 1 : 0 : Brain.bonus("pick.target", ai, c, sa);
+            if (hurts && !c.getController().isOpponentOf(ai)) {
+                continue; //both players can have the card that the rule names
+            }
+            final int bonus = target != null ? fits(c, target) ? 1 + worth(c) : 0 : Brain.bonus("pick.target", ai, c, sa);
             if (bonus > most) {
                 best = c;
                 most = bonus;
             }
         }
         return best;
+    }
+
+    private static boolean hurts(final SpellAbility part) {
+        if (part.getApi() == null) {
+            return false;
+        }
+        switch (part.getApi()) {
+            case Destroy: case DealDamage: case Fight: case GainControl:
+                return true;
+            case ChangeZone:
+                return "Battlefield".equals(part.getParam("Origin"));
+            default:
+                return false;
+        }
+    }
+
+    /** Of the cards that a rule names, the most dangerous one. */
+    private static int worth(final Card c) {
+        return c.isCreature() && c.isInPlay() ? Math.max(0, ComputerUtilCard.evaluateCreature(c)) : 0;
     }
 
     /** A step that the plan forbids for now. */

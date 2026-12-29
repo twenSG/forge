@@ -2779,4 +2779,33 @@ public class RivalTest extends AITest {
         AssertJUnit.assertTrue("" + sa, sa != null && heat.equals(sa.getHostCard()));
         AssertJUnit.assertEquals(breaker, sa.getTargetCard());
     }
+
+    /** Both players can have the creature that the rule names. */
+    @Test
+    public void removalNeverHitsTheOwnCreature() {
+        plan("all7");
+        addCard("Plains", ai);
+        final Card swords = hand("Swords to Plowshares");
+        addCard("Tamiyo, Inquisitive Student", ai);
+        addCard("Phelia, Exuberant Shepherd", ai);
+        addCard("It That Heralds the End", opponent);
+        final Card seer = addCard("Thought-Knot Seer", opponent);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && swords.equals(sa.getHostCard()));
+        AssertJUnit.assertEquals(seer, sa.getTargetCard());
+    }
+
+    @Test
+    public void wastelandNeverHitsTheOwnLand() {
+        plan("all7");
+        addCard("Ancient Tomb", ai);
+        addCard("Island", ai);
+        final Card wasteland = addCard("Wasteland", ai);
+        final Card temple = addCard("Eldrazi Temple", opponent);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && wasteland.equals(sa.getHostCard()));
+        AssertJUnit.assertEquals(temple, sa.getTargetCard());
+    }
 }
