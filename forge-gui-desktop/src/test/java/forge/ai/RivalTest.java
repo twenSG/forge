@@ -2994,4 +2994,17 @@ public class RivalTest extends AITest {
         ai.setLife(3, null);
         AssertJUnit.assertFalse(pheliaAttacks());
     }
+
+    @Test
+    public void enoughManaKeepsQuantumRiddler() {
+        addCards("Island", 5, ai);
+        final Card riddler = hand("Quantum Riddler");
+        for (int i = 0; i < 5; i++) {
+            addCardToZone("Island", ai, ZoneType.Library);
+        }
+        addCard("Hill Giant", opponent);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("" + sa, sa != null && riddler.equals(sa.getHostCard()) && !sa.isWarp());
+    }
 }

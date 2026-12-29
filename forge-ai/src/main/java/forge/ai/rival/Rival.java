@@ -1016,6 +1016,13 @@ public final class Rival {
 
     /** What to leave out of the choices now. */
     public static boolean waits(final Player ai, final SpellAbility sa) {
+        if (sa.isWarp() && plays(ai) && sa.getHostCard() != null && sa.getHostCard().isInZone(ZoneType.Hand) && guard(() -> {
+            final SpellAbility whole = sa.getHostCard().getFirstSpellAbility();
+            whole.setActivatingPlayer(ai);
+            return whole != sa && !whole.isWarp() && forge.ai.ComputerUtilCost.canPayCost(whole, ai, false);
+        }, false)) {
+            return true; //enough mana to keep it: Quantum Riddler
+        }
         return waitsForCombat(ai, sa) || waitsForTheBrain(ai, sa)
                 || storms(ai) && guard(() -> StormPlan.waits(ai, sa), false)
                 || plays(ai) && Marked.waits(sa)
