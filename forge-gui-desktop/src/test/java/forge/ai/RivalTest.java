@@ -1138,6 +1138,7 @@ public class RivalTest extends AITest {
         if (sa != null) {
             AssertJUnit.assertEquals("Eldrazi Confluence", sa.getHostCard().getName());
             resolveAll(sa, "Confluence " + phase);
+            game.getAction().checkStateEffects(true);
         }
         return sa;
     }
