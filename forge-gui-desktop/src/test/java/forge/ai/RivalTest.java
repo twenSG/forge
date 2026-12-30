@@ -1129,6 +1129,52 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals("Goblin Welder", flute.getNamedCard());
     }
 
+    private SpellAbility confluence(final PhaseType phase, final Player turn) {
+        addCards("Wastes", 4, ai);
+        hand("Eldrazi Confluence");
+        awake();
+        game.getPhaseHandler().devModeSet(phase, turn);
+        final SpellAbility sa = chosen();
+        if (sa != null) {
+            AssertJUnit.assertEquals("Eldrazi Confluence", sa.getHostCard().getName());
+            resolveAll(sa, "Confluence " + phase);
+        }
+        return sa;
+    }
+
+    private Card mine(final String name) {
+        return ai.getCardsIn(ZoneType.Battlefield).stream().filter(c -> c.getName().equals(name)).findFirst().orElse(null);
+    }
+
+    @Test
+    public void confluenceResetsTheOneRing() {
+        final Card ring = addCard("The One Ring", ai);
+        ring.setCounters(forge.game.card.CounterType.getType("BURDEN"), 4);
+        ring.tap(true, null, null);
+        addCard("Delver of Secrets", opponent);
+        AssertJUnit.assertNotNull(confluence(PhaseType.END_OF_TURN, opponent));
+        AssertJUnit.assertEquals(0, mine("The One Ring").getCounters(forge.game.card.CounterType.getType("BURDEN")));
+        AssertJUnit.assertTrue(opponent.getCreaturesInPlay().isEmpty());
+        AssertJUnit.assertEquals(1, ai.getCreaturesInPlay().size()); //one Scion
+    }
+
+    @Test
+    public void confluenceUsesAPlaneswalkerAgain() {
+        final Card karn = addCard("Karn, the Great Creator", ai);
+        karn.setCounters(forge.game.card.CounterEnumType.LOYALTY, 1);
+        karn.addPlaneswalkerAbilityActivated();
+        AssertJUnit.assertNotNull(confluence(PhaseType.MAIN2, ai));
+        AssertJUnit.assertEquals(5, mine("Karn, the Great Creator").getCurrentLoyalty());
+        AssertJUnit.assertEquals(0, mine("Karn, the Great Creator").getPlaneswalkerAbilityActivated());
+        AssertJUnit.assertEquals(2, ai.getCreaturesInPlay().size());
+    }
+
+    @Test
+    public void confluenceWaitsInTheOwnTurn() {
+        addCard("Delver of Secrets", opponent);
+        AssertJUnit.assertNull(confluence(PhaseType.MAIN2, ai));
+    }
+
     @Test
     public void karnFindsNoLatticeAgainstAnotherKarn() {
         addCard("Karn, the Great Creator", opponent).setCounters(forge.game.card.CounterEnumType.LOYALTY, 5);
