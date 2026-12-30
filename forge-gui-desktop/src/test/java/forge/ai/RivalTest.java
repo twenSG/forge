@@ -1349,7 +1349,7 @@ public class RivalTest extends AITest {
     public void cityscapeLevelerNeedsTheMana() {
         addCards("Reality Smasher", 2, opponent);
         addCardToZone("Cityscape Leveler", ai, ZoneType.Sideboard);
-        AssertJUnit.assertEquals("Mycosynth Lattice", karnFinds(7));
+        AssertJUnit.assertEquals("Ensnaring Bridge", karnFinds(7));
     }
 
     /** Cast it with a creature to destroy, and from the graveyard. */
