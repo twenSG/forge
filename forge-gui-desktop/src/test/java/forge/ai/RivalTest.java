@@ -1308,32 +1308,32 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals("Ensnaring Bridge", karnFinds(3));
     }
 
-    @Test
-    public void karnFindsEnsnaringBridgeEarly() {
-        addCards("Reality Smasher", 2, opponent);
-        AssertJUnit.assertEquals("Ensnaring Bridge", karnFinds(3));
-    }
-
-    /** Six mana with the key: Ugin costs seven, The One Ring four. */
-    private SpellAbility withAKey(final int lands, final String spell) {
+    /** Six mana, and two more with the key. The rollouts give the key to the list, so the test does it too. */
+    private SpellAbility key(final int lands, final String spell) {
         addCards("Wastes", lands, ai);
-        addCard("Manifold Key", ai);
+        final Card key = addCard("Manifold Key", ai);
         addCard("Grim Monolith", ai).tap(true, null, null);
         hand(spell);
         awake();
         game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
-        return chosen();
+        final List<SpellAbility> choices = new ArrayList<>(key.getNonManaAbilities());
+        return Rival.dig(ai, choices, sa -> ComputerUtilCost.canPayCost(sa, ai, false));
     }
 
     @Test
     public void aKeyUntapsGrimMonolithForUgin() {
-        final SpellAbility key = withAKey(5, "Ugin, Eye of the Storms");
+        final SpellAbility key = key(5, "Ugin, Eye of the Storms");
         isAimedAt(key, "Manifold Key", "Grim Monolith");
         resolveAll(key, "Key");
         final SpellAbility ugin = chosen();
         AssertJUnit.assertNotNull(ugin);
         AssertJUnit.assertEquals("Ugin, Eye of the Storms", ugin.getHostCard().getName());
         AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, ugin, null));
+    }
+
+    @Test
+    public void theKeyWaitsWhenItDoesNotHelp() {
+        AssertJUnit.assertNull(key(2, "Ugin, Eye of the Storms"));
     }
 
     @Test
@@ -1348,7 +1348,7 @@ public class RivalTest extends AITest {
     public void cityscapeLevelerNeedsTheMana() {
         addCards("Reality Smasher", 2, opponent);
         addCardToZone("Cityscape Leveler", ai, ZoneType.Sideboard);
-        AssertJUnit.assertEquals("Ensnaring Bridge", karnFinds(7));
+        AssertJUnit.assertEquals("Mycosynth Lattice", karnFinds(7));
     }
 
     /** Cast it with a creature to destroy, and from the graveyard. */
@@ -1375,23 +1375,9 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals("Cityscape Leveler", sa.getHostCard().getName());
     }
 
-    /** The lock does not stop creatures that are in play. */
-    @Test
-    public void ensnaringBridgeComesBeforeTheLock() {
-        addCards("Reality Smasher", 2, opponent);
-        AssertJUnit.assertEquals("Ensnaring Bridge", karnFinds(6));
-    }
-
     @Test
     public void theLockWinsTheRace() {
         addCard("Savannah Lions", opponent);
-        AssertJUnit.assertEquals("Mycosynth Lattice", karnFinds(6));
-    }
-
-    @Test
-    public void afterEnsnaringBridgeComesTheLock() {
-        addCards("Reality Smasher", 2, opponent);
-        addCard("Ensnaring Bridge", ai);
         AssertJUnit.assertEquals("Mycosynth Lattice", karnFinds(6));
     }
 

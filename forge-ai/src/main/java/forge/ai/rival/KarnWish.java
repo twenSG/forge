@@ -112,7 +112,7 @@ final class KarnWish {
         if (lattice != null && mana >= lattice.getCMC() && ai.getLife() > 2 * damage && (early == null || early.getCMC() > mana || winsRace(ai, damage))) {
             return lattice; //now; it does not stop creatures that are in play
         }
-        final Card leveler = Rival.has("V") && damage >= 3 && creatures(ai) <= 2 ? named(options, "Cityscape Leveler") : null;
+        final Card leveler = Rival.has("G") && damage >= 3 && creatures(ai) <= 2 && !winsRace(ai, damage) ? named(options, "Cityscape Leveler") : null;
         if (leveler != null && leveler.getCMC() <= mana) {
             return leveler; //destroys one of them, also if it is countered, and blocks the other (a player's advice)
         }
