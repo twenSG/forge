@@ -1,5 +1,5 @@
-minutes=40
-seed=2560
+minutes=60
+seed=2570
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Dshow=1,-Dbrain=all9,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQ -Dfive=true,-Dshow=1,-Dbrain=all14
+opts=-Dfive=true,-Dshow=15,-Donly=Tron,-Dbrain=all14,-Dagainst=Eldrazi,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQUG -Dfive=true,-Dshow=15,-Donly=Tron,-Dbrain=all14,-Dagainst=Eldrazi -Dfive=true,-Dshow=15,-Donly=Tron,-Dbrain=all14,-Dagainst=Energy,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQUG -Dfive=true,-Dshow=15,-Donly=Tron,-Dbrain=all14,-Dagainst=Energy
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
