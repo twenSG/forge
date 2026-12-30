@@ -357,6 +357,10 @@ public final class Rival {
         if (!plays(ai) || ai.getGame().isSimulationCopy()) {
             return null;
         }
+        final SpellAbility key = has("V") ? guard(() -> KeyMana.next(ai, choices, canCast), null) : null;
+        if (key != null) {
+            return key;
+        }
         final SpellAbility reset = has("U") ? guard(() -> Confluence.next(ai, choices, canCast), null) : null; //in the own turn after all else
         if (reset != null) {
             return reset;

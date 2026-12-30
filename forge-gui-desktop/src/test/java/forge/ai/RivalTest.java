@@ -1314,6 +1314,28 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals("Ensnaring Bridge", karnFinds(3));
     }
 
+    /** Six mana with the key: Ugin costs seven, The One Ring four. */
+    private SpellAbility withAKey(final int lands, final String spell) {
+        addCards("Wastes", lands, ai);
+        addCard("Manifold Key", ai);
+        addCard("Grim Monolith", ai).tap(true, null, null);
+        hand(spell);
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
+        return chosen();
+    }
+
+    @Test
+    public void aKeyUntapsGrimMonolithForUgin() {
+        final SpellAbility key = withAKey(5, "Ugin, Eye of the Storms");
+        isAimedAt(key, "Manifold Key", "Grim Monolith");
+        resolveAll(key, "Key");
+        final SpellAbility ugin = chosen();
+        AssertJUnit.assertNotNull(ugin);
+        AssertJUnit.assertEquals("Ugin, Eye of the Storms", ugin.getHostCard().getName());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, ugin, null));
+    }
+
     @Test
     public void karnFindsCityscapeLeveler() {
         addCards("Reality Smasher", 2, opponent);
