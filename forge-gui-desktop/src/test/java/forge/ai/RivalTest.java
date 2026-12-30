@@ -1336,6 +1336,7 @@ public class RivalTest extends AITest {
         addCard("Reality Smasher", opponent);
         hand("Cityscape Leveler");
         awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
         final SpellAbility sa = chosen();
         AssertJUnit.assertNotNull(sa);
         AssertJUnit.assertEquals("Cityscape Leveler", sa.getHostCard().getName());
