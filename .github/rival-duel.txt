@@ -1,5 +1,5 @@
-minutes=45
-seed=2500
+minutes=75
+seed=2510
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Dshow=5,-Donly=Azorius_Tempo+Izzet_Delver+Hogaak_Tempo,-Dagainst=Boros_Energy,-Dbrain=all9 -Dfive=true,-Dshow=5,-Donly=Azorius_Tempo+Izzet_Delver+Hogaak_Tempo,-Dagainst=Boros_Energy,-Dbrain=daze1 -Dfive=true,-Dshow=5,-Donly=Azorius_Tempo+Izzet_Delver+Hogaak_Tempo,-Dagainst=Boros_Energy,-Dbrain=daze2 -Dfive=true,-Dshow=5,-Donly=Azorius_Tempo+Izzet_Delver+Hogaak_Tempo,-Dagainst=Boros_Energy,-Dbrain=daze3
+opts=-Dfive=true,-Dshow=5,-Donly=Azorius_Tempo+Izzet_Delver+Hogaak_Tempo,-Dbrain=all9 -Dfive=true,-Dshow=5,-Donly=Azorius_Tempo+Izzet_Delver+Hogaak_Tempo,-Dbrain=react0 -Dfive=true,-Dshow=5,-Donly=Azorius_Tempo+Izzet_Delver+Hogaak_Tempo,-Dbrain=react0daze -Dfive=true,-Dshow=5,-Donly=Azorius_Tempo+Izzet_Delver+Hogaak_Tempo,-Dagainst=Boros_Energy,-Dbrain=react0daze
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
