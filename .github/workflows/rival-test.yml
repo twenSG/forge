@@ -21,4 +21,4 @@ jobs:
       - name: Test
         run: xvfb-run -a mvn -B -ntp test -pl forge-gui-desktop -am -Dtest=RivalTest,SaveCodeTest -Dsurefire.failIfNoSpecifiedTests=false
       - name: Test with the full rules file
-        run: RIVAL_BRAIN="$PWD/.github/brain-tests/all14.txt" xvfb-run -a mvn -B -ntp test -pl forge-gui-desktop -am -Dtest=RivalTest -Dsurefire.failIfNoSpecifiedTests=false
+        run: RIVAL_BRAIN="$PWD/.github/brain-tests/all15.txt" xvfb-run -a mvn -B -ntp test -pl forge-gui-desktop -am -Dtest=RivalTest -Dsurefire.failIfNoSpecifiedTests=false

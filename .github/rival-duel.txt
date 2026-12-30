@@ -1,5 +1,5 @@
 minutes=75
-seed=2540
+seed=2550
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Dshow=12,-Donly=Tron,-Dbrain=all9,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQ -Dfive=true,-Dshow=12,-Donly=Tron,-Dbrain=all9 -Dfive=true,-Dshow=12,-Donly=Tron,-Dbrain=all13 -Dfive=true,-Dshow=12,-Donly=Tron,-Dbrain=all14
+opts=-Dfive=true,-Dshow=8,-Donly=Tron,-Dbrain=all9,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQ -Dfive=true,-Dshow=8,-Donly=Tron,-Dbrain=all14 -Dfive=true,-Dshow=8,-Donly=Tron,-Dbrain=all15 -Dfive=true,-Dshow=8,-Donly=Mystic_Forge_Combo,-Dbrain=all9,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQ -Dfive=true,-Dshow=8,-Donly=Tron,-Dbrain=all9,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQ -Dfive=true,-Dshow=8,-Donly=Tron,-Dbrain=all14 -Dfive=true,-Dshow=8,-Donly=Tron,-Dbrain=all15 -Dfive=true,-Dshow=8,-Donly=Mystic_Forge_Combo,-Dbrain=all14
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
