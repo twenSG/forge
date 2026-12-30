@@ -189,9 +189,39 @@ final class Plans {
         return ai.getLife() / (burden + 1);
     }
 
+    /** Ugin, Eye of the Storms gives 3 life in each turn (a player's advice): so much less burns The One Ring. */
+    static int lifeEachTurn(final Player ai) {
+        return ai.isCardInPlay("Ugin, Eye of the Storms") && ai.canGainLife() ? 3 : 0;
+    }
+
+    /** Karn and Mycosynth Lattice: the opponent does nothing any more, so new cards are worth less than the life. */
+    private static boolean outlives(final Player ai, final int burden) {
+        final Player opponent = ai.getSingleOpponent();
+        int clock = 0, biggest = 0, damage = 0;
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            if (c.isCreature()) {
+                clock += forge.ai.ComputerUtilCombat.canAttackNextTurn(c) ? Math.max(0, c.getNetCombatDamage()) : 0;
+            } else {
+                biggest = Math.max(biggest, c.getCMC()); //Karn makes it a creature
+            }
+        }
+        for (final Card c : opponent.getCreaturesInPlay()) {
+            damage += Math.max(0, c.getNetCombatDamage());
+        }
+        clock += biggest;
+        final int turns = clock <= 0 ? 99 : (opponent.getLife() + clock - 1) / clock;
+        return ai.getLife() > turns * (Math.max(0, burden + 1 - lifeEachTurn(ai)) + damage);
+    }
+
     /** Whether one more use of The One Ring kills its owner soon, with no fresh one in the hand that would take its place. */
     static boolean ringKills(final Player ai, final int burden) {
-        return burden > 0 && ai.canLoseLife() && ai.getLife() < Brain.number("ring.turns", 2) * (burden + 1)
+        if (burden <= 0 || !ai.canLoseLife()) {
+            return false;
+        }
+        if (ai.isCardInPlay("Karn, the Great Creator") && ai.getGame().isCardInPlay("Mycosynth Lattice") && ai.getSingleOpponent() != null) {
+            return !outlives(ai, burden);
+        }
+        return ai.getLife() < Brain.number("ring.turns", 2) * (burden + 1 - lifeEachTurn(ai))
                 && !ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.getName().equals("The One Ring"));
     }
 

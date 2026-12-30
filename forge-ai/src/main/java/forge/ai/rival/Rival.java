@@ -530,7 +530,7 @@ public final class Rival {
 
     /** The One Ring: more cards than the hand can hold are still better cards, while the life and the library allow it. */
     public static boolean drawsWithTheRing(final Player ai, final int burden) {
-        return has("R") && plays(ai) && guard(() -> !Plans.ringKills(ai, burden) && ai.getLife() > 2 * (burden + 1) + Brain.number("ring.life", 5)
+        return has("R") && plays(ai) && guard(() -> !Plans.ringKills(ai, burden) && ai.getLife() > 2 * (burden + 1 - Plans.lifeEachTurn(ai)) + Brain.number("ring.life", 5)
                 && ai.getCardsIn(ZoneType.Library).size() > burden + 8
                 && ai.getCardsIn(ZoneType.Hand).size() + burden + 1 <= Brain.number("ring.hand", 11), false);
     }

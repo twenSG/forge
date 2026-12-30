@@ -1227,6 +1227,38 @@ public class RivalTest extends AITest {
         isAimedAt(chosen(), "Liquimetal Torque", "Teferi, Time Raveler");
     }
 
+    /** Four burden counters: the next use makes five. */
+    private boolean ringIsDangerous(final int life, final String... others) {
+        ai.setLife(life, null);
+        final Card ring = addCard("The One Ring", ai);
+        ring.setCounters(forge.game.card.CounterType.getType("BURDEN"), 4);
+        for (final String name : others) { addCard(name, ai); }
+        awake();
+        for (final SpellAbility sa : ring.getSpellAbilities()) {
+            if (sa.isActivatedAbility()) {
+                sa.setActivatingPlayer(ai);
+                return Rival.waits(ai, sa);
+            }
+        }
+        throw new AssertionError("no ability");
+    }
+
+    @Test
+    public void ringIsDangerousWithNineLife() { AssertJUnit.assertTrue(ringIsDangerous(9)); }
+
+    @Test
+    public void uginPaysForTheRing() { AssertJUnit.assertFalse(ringIsDangerous(9, "Ugin, Eye of the Storms")); }
+
+    @Test
+    public void noMoreCardsAfterTheLock() {
+        AssertJUnit.assertTrue(ringIsDangerous(14, "Karn, the Great Creator", "Mycosynth Lattice")); //four attacks for 6, 5 life in each turn
+    }
+
+    @Test
+    public void cardsAfterTheLockWithUgin() {
+        AssertJUnit.assertFalse(ringIsDangerous(14, "Karn, the Great Creator", "Mycosynth Lattice", "Ugin, Eye of the Storms")); //three attacks for 7, 2 life
+    }
+
     @Test
     public void karnFindsNoLatticeAgainstAnotherKarn() {
         addCard("Karn, the Great Creator", opponent).setCounters(forge.game.card.CounterEnumType.LOYALTY, 5);
