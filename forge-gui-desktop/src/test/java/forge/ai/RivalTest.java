@@ -1078,6 +1078,47 @@ public class RivalTest extends AITest {
     @Test
     public void tronTrinisphere() { tronPlays(PhaseType.MAIN2, "Trinisphere"); }
 
+    private static final String RING = "rule do +22 card=The One Ring; from=Hand; !ihave=The One Ring";
+
+    private void resolveAll(final SpellAbility sa, final String what) {
+        final boolean played = sa != null && ComputerUtil.handlePlayingSpellAbility(ai, sa, null);
+        for (int i = 0; i < 20 && !game.getStack().isEmpty(); i++) { game.getStack().resolveStack(); }
+        System.out.println("TRON after " + what + " played=" + played + " " + gameStateToString(game).replace('\n', ' '));
+    }
+
+    @Test
+    public void theOneRingIsCast() {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain(RING)));
+        final SpellAbility sa = tronPlays(PhaseType.MAIN1, "The One Ring");
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("The One Ring", sa.getHostCard().getName());
+        resolveAll(sa, "Ring");
+        AssertJUnit.assertTrue(ai.isCardInPlay("The One Ring"));
+        final SpellAbility draw = chosen();
+        AssertJUnit.assertNotNull(draw);
+        AssertJUnit.assertEquals("The One Ring", draw.getHostCard().getName());
+    }
+
+    @Test
+    public void aSecondRingWaits() {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain(RING)));
+        addCard("The One Ring", ai).tap(true, null, null);
+        final SpellAbility sa = tronPlays(PhaseType.MAIN1, "The One Ring");
+        AssertJUnit.assertFalse(sa != null && sa.isSpell());
+    }
+
+    @Test
+    public void confluenceWithARule() {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule do +22 card=Eldrazi Confluence; from=Hand")));
+        resolveAll(tronPlays(PhaseType.MAIN2, "Eldrazi Confluence"), "Confluence");
+    }
+
+    @Test
+    public void fluteWithARule() {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule do +22 card=Disruptor Flute; from=Hand; do.name=Swords to Plowshares")));
+        resolveAll(tronPlays(PhaseType.MAIN2, "Disruptor Flute"), "Flute");
+    }
+
     @Test
     public void karnFindsNoLatticeAgainstAnotherKarn() {
         addCard("Karn, the Great Creator", opponent).setCounters(forge.game.card.CounterEnumType.LOYALTY, 5);
