@@ -1232,7 +1232,10 @@ public class RivalTest extends AITest {
         ai.setLife(life, null);
         final Card ring = addCard("The One Ring", ai);
         ring.setCounters(forge.game.card.CounterType.getType("BURDEN"), 4);
-        for (final String name : others) { addCard(name, ai); }
+        for (final String name : others) {
+            final Card c = addCard(name, ai);
+            if (c.isPlaneswalker()) { c.setCounters(forge.game.card.CounterEnumType.LOYALTY, 5); } //else it dies
+        }
         awake();
         for (final SpellAbility sa : ring.getSpellAbilities()) {
             if (sa.isActivatedAbility()) {
