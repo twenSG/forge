@@ -1120,6 +1120,16 @@ public class RivalTest extends AITest {
     }
 
     @Test
+    public void fluteNamesWhatTheOpponentHas() {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule do +16 card=Disruptor Flute; from=Hand; !ihave=Disruptor Flute; !ihave=Goblin Welder; theyhave=Goblin Welder; do.name=Goblin Welder")));
+        addCard("Goblin Welder", opponent);
+        resolveAll(tronPlays(PhaseType.MAIN1, "Disruptor Flute"), "Flute");
+        final Card flute = ai.getCardsIn(ZoneType.Battlefield).stream().filter(c -> c.getName().equals("Disruptor Flute")).findFirst().orElse(null);
+        AssertJUnit.assertNotNull(flute);
+        AssertJUnit.assertEquals("Goblin Welder", flute.getNamedCard());
+    }
+
+    @Test
     public void karnFindsNoLatticeAgainstAnotherKarn() {
         addCard("Karn, the Great Creator", opponent).setCounters(forge.game.card.CounterEnumType.LOYALTY, 5);
         AssertJUnit.assertFalse("Mycosynth Lattice".equals(karnFinds(6)));
