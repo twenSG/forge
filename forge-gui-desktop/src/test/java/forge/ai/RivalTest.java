@@ -1039,6 +1039,31 @@ public class RivalTest extends AITest {
         return ai.getCardsIn(ZoneType.Hand).isEmpty() ? "nothing" : ai.getCardsIn(ZoneType.Hand).getFirst().getName();
     }
 
+    private SpellAbility latticeAgainst(final boolean karnOfTheOpponent) {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule wait -10 card=Mycosynth Lattice; from=Hand; theyhave=Karn, the Great Creator")));
+        addCards("Wastes", 6, ai);
+        addCard("Karn, the Great Creator", ai).setCounters(forge.game.card.CounterEnumType.LOYALTY, 2);
+        if (karnOfTheOpponent) {
+            addCard("Karn, the Great Creator", opponent).setCounters(forge.game.card.CounterEnumType.LOYALTY, 5);
+        }
+        hand("Mycosynth Lattice");
+        awake();
+        return chosen();
+    }
+
+    @Test
+    public void latticeWaitsForTheKarnOfTheOpponent() {
+        final SpellAbility sa = latticeAgainst(true);
+        AssertJUnit.assertFalse(sa != null && sa.getHostCard().getName().equals("Mycosynth Lattice"));
+    }
+
+    @Test
+    public void latticeComesWithoutAKarnOfTheOpponent() {
+        final SpellAbility sa = latticeAgainst(false);
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Mycosynth Lattice", sa.getHostCard().getName());
+    }
+
     @Test
     public void karnFindsMycosynthLattice() {
         AssertJUnit.assertEquals("Mycosynth Lattice", karnFinds(6));

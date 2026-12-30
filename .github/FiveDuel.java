@@ -42,6 +42,10 @@ final class FiveDuel {
                 }
                 final Deck deck = good ? DeckSerializer.fromSections(FileSection.parseSections(lines)) : null;
                 if (deck != null) {
+                    final String all = String.join("\n", lines);
+                    if (all.contains("Urza's Mine") && all.contains("Urza's Power Plant") && !all.contains("4 Mystic Forge")) {
+                        title = "Tron" + title.substring(title.indexOf('|'));
+                    }
                     names.put(deck, title);
                     field.add(deck);
                     final String type = title.substring(0, title.indexOf('|'));
