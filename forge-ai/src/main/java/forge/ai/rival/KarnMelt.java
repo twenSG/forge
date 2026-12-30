@@ -75,6 +75,9 @@ final class KarnMelt {
             if (c.isCreature() || c.isTapped() || c.isFirstTurnControlled() || !plus.canTarget(c)) {
                 continue;
             }
+            if (ai.getGame().isCardInPlay("Ensnaring Bridge") && c.getCMC() > ai.getCardsIn(ZoneType.Hand).size()) {
+                continue;
+            }
             final int power = c.getCMC() - (blockers && (c.getName().equals(KARN) || c.getName().equals(LATTICE)) ? 4 : 0);
             if (power > most) {
                 best = c;

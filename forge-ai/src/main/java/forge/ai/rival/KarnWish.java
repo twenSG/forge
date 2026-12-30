@@ -75,9 +75,13 @@ final class KarnWish {
     }
 
     private static int damage(final Player ai) {
+        final boolean bridge = Rival.has("V") && named(ai.getCardsIn(ZoneType.Battlefield), BRIDGE) != null;
         int damage = 0;
         for (final Player opponent : ai.getOpponents()) {
             for (final Card c : opponent.getCreaturesInPlay()) {
+                if (bridge && c.getNetPower() > ai.getCardsIn(ZoneType.Hand).size()) {
+                    continue; //it cannot attack
+                }
                 damage += Math.max(0, c.getNetCombatDamage());
             }
         }
@@ -104,8 +108,12 @@ final class KarnWish {
         final int mana = ComputerUtilMana.getAvailableManaEstimate(ai, true), lands = ComputerUtilMana.getAvailableManaEstimate(ai, false);
         final int damage = damage(ai);
         final Card lattice = locksBoth(ai) ? null : named(options, LATTICE);
-        if (lattice != null && mana >= lattice.getCMC() && ai.getLife() > 2 * damage) {
+        final Card early = Rival.has("V") && needsBridge(ai, damage) ? named(options, BRIDGE) : null;
+        if (lattice != null && mana >= lattice.getCMC() && ai.getLife() > 2 * damage && (early == null || early.getCMC() > mana || winsRace(ai, damage))) {
             return lattice; //now; it does not stop creatures that are in play
+        }
+        if (early != null && early.getCMC() <= mana) {
+            return early;
         }
         if (damage > 0 && ai.getLife() <= 2 * damage + 1) { //two more attacks
             for (final String name : REMOVAL) {
@@ -137,6 +145,40 @@ final class KarnWish {
             }
         }
         return lattice;
+    }
+
+    /** Whether the lock kills the opponent before his creatures, which still attack, kill the AI. */
+    private static boolean winsRace(final Player ai, final int damage) {
+        int biggest = 6; //Mycosynth Lattice
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            biggest = Math.max(biggest, c.getCMC());
+        }
+        int turns = 0;
+        for (final Player opponent : ai.getOpponents()) {
+            turns = Math.max(turns, (opponent.getLife() + biggest - 1) / biggest);
+        }
+        return ai.getLife() > (turns + 1) * damage; //the first attack comes one turn later
+    }
+
+    /** A player's advice: against fast and big creatures Tron needs Ensnaring Bridge early, not in the last turn. */
+    private static boolean needsBridge(final Player ai, final int damage) {
+        return damage >= 3 && ai.getLife() <= 5 * damage && named(ai.getCardsIn(ZoneType.Battlefield), BRIDGE) == null
+                && named(ai.getCardsIn(ZoneType.Hand), BRIDGE) == null && bridgeHolds(ai);
+    }
+
+    /** How much more damage comes through the own Ensnaring Bridge with so many cards in the hand. */
+    static int throughBridge(final Player ai, final int cards) {
+        if (named(ai.getCardsIn(ZoneType.Battlefield), BRIDGE) == null) {
+            return 0;
+        }
+        final int now = ai.getCardsIn(ZoneType.Hand).size();
+        int damage = 0;
+        for (final Player opponent : ai.getOpponents()) {
+            for (final Card c : opponent.getCreaturesInPlay()) {
+                damage += c.getNetPower() > now && c.getNetPower() <= cards ? c.getNetPower() : 0;
+            }
+        }
+        return damage;
     }
 
     /** Ensnaring Bridge stops only creatures with more power than the AI has cards. */
@@ -176,7 +218,8 @@ final class KarnWish {
                 continue;
             }
             final boolean lattice = !locked && !locksBoth(ai) && sa.isSpell() && c.isInZone(ZoneType.Hand) && c.getName().equals(LATTICE);
-            final boolean bridge = sa.isSpell() && c.isInZone(ZoneType.Hand) && c.getName().equals(BRIDGE) && ai.getLife() <= 2 * damage(ai) + 1 && bridgeHolds(ai);
+            final boolean bridge = sa.isSpell() && c.isInZone(ZoneType.Hand) && c.getName().equals(BRIDGE)
+                    && ai.getLife() <= (Rival.has("V") ? 5 : 2) * damage(ai) + 1 && bridgeHolds(ai);
             //he stays in play with one counter
             final boolean wish = !locked && !ready && c.equals(karn) && sa.isPwAbility() && sa.getApi() == ApiType.ChangeZone
                     && karn.getCurrentLoyalty() >= 3 && choose(ai, ai.getCardsIn(ZoneType.Sideboard)) != null;

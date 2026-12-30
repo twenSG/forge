@@ -215,6 +215,10 @@ final class Plans {
 
     /** Whether one more use of The One Ring kills its owner soon, with no fresh one in the hand that would take its place. */
     static boolean ringKills(final Player ai, final int burden) {
+        final int through = Rival.has("V") ? KarnWish.throughBridge(ai, ai.getCardsIn(ZoneType.Hand).size() + burden + 1) : 0;
+        if (through > 0 && ai.getLife() <= 4 * through) {
+            return true; //with so many cards Ensnaring Bridge stops nothing any more
+        }
         if (burden <= 0 || !ai.canLoseLife()) {
             return false;
         }

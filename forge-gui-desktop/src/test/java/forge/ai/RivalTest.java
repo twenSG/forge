@@ -1309,6 +1309,32 @@ public class RivalTest extends AITest {
     }
 
     @Test
+    public void karnFindsEnsnaringBridgeEarly() {
+        addCards("Reality Smasher", 2, opponent);
+        AssertJUnit.assertEquals("Ensnaring Bridge", karnFinds(3));
+    }
+
+    /** The lock does not stop creatures that are in play. */
+    @Test
+    public void ensnaringBridgeComesBeforeTheLock() {
+        addCards("Reality Smasher", 2, opponent);
+        AssertJUnit.assertEquals("Ensnaring Bridge", karnFinds(6));
+    }
+
+    @Test
+    public void theLockWinsTheRace() {
+        addCard("Savannah Lions", opponent);
+        AssertJUnit.assertEquals("Mycosynth Lattice", karnFinds(6));
+    }
+
+    @Test
+    public void afterEnsnaringBridgeComesTheLock() {
+        addCards("Reality Smasher", 2, opponent);
+        addCard("Ensnaring Bridge", ai);
+        AssertJUnit.assertEquals("Mycosynth Lattice", karnFinds(6));
+    }
+
+    @Test
     public void karnFindsTheOneRingEarly() {
         AssertJUnit.assertEquals("The One Ring", karnFinds(4));
     }
