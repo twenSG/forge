@@ -1338,6 +1338,19 @@ public class RivalTest extends AITest {
     }
 
     @Test
+    public void karnFindsEnsnaringBridgeEarly() {
+        addCard("Reality Smasher", opponent);
+        AssertJUnit.assertEquals("Ensnaring Bridge", karnFinds(3));
+    }
+
+    /** The lock does not stop creatures that are in play. */
+    @Test
+    public void ensnaringBridgeComesBeforeTheLock() {
+        addCard("Reality Smasher", opponent);
+        AssertJUnit.assertEquals("Ensnaring Bridge", karnFinds(6));
+    }
+
+    @Test
     public void karnFindsCityscapeLeveler() {
         addCards("Reality Smasher", 2, opponent);
         addCardToZone("Cityscape Leveler", ai, ZoneType.Sideboard);
