@@ -19,6 +19,6 @@ jobs:
           cache: maven
       - run: curl -fsSL --retry 5 -o forge-gui/res/lists/meta-decks.zip "https://github.com/${{ github.repository }}/raw/refs/heads/meta-decks/meta-decks.zip"
       - name: Test
-        run: xvfb-run -a mvn -B -ntp test -pl forge-gui-desktop -am -Dtest=RivalTest,SaveCodeTest -Dsurefire.failIfNoSpecifiedTests=false
+        run: xvfb-run -a mvn -B -ntp test -pl forge-gui-desktop -am -Dtest=RivalTest,SaveCodeTest,MetaTournamentTest -Dsurefire.failIfNoSpecifiedTests=false
       - name: Test with the full rules file
         run: RIVAL_BRAIN="$PWD/.github/brain-tests/all14.txt" xvfb-run -a mvn -B -ntp test -pl forge-gui-desktop -am -Dtest=RivalTest -Dsurefire.failIfNoSpecifiedTests=false

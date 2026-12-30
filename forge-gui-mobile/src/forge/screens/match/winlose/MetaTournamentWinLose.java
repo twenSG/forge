@@ -19,6 +19,7 @@ public class MetaTournamentWinLose extends ControlWinLose {
         final ViewWinLose view = getView();
         view.getBtnRestart().setEnabled(false); //disabled buttons are left out of the layout
         if (!lastGame.isMatchOver()) {
+            MetaTournament.get().gameEnded(); //so that the player can leave now and go on later
             return;
         }
         view.getBtnContinue().setEnabled(false);

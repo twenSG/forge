@@ -11,7 +11,13 @@ import java.util.List;
 import org.testng.annotations.Test;
 
 import forge.ai.AITest;
+import forge.ai.LobbyPlayerAi;
 import forge.deck.Deck;
+import forge.game.GameRules;
+import forge.game.GameType;
+import forge.game.Match;
+import forge.game.player.RegisteredPlayer;
+import forge.player.LobbyPlayerHuman;
 import forge.gamemodes.tournament.MetaTournament.Award;
 import forge.gamemodes.tournament.MetaTournament.Outcome;
 import forge.gamemodes.tournament.MetaTournament.Preset;
@@ -71,6 +77,40 @@ public class MetaTournamentTest extends AITest {
         for (int rounds = MetaTournament.MIN_ROUNDS; rounds <= MetaTournament.MAX_ROUNDS; rounds++) {
             assertTrue(play(rounds, 4, false).trophies().isEmpty());
         }
+    }
+
+    private static Match match() {
+        final GameRules rules = new GameRules(GameType.Constructed);
+        rules.setGamesPerMatch(3);
+        return new Match(rules, List.of(new RegisteredPlayer(deck()).setPlayer(new LobbyPlayerHuman("Me")),
+                new RegisteredPlayer(deck()).setPlayer(new LobbyPlayerAi("AI", null))), "Test");
+    }
+
+    /** A match that was left goes on with its next game, also after the app was closed. */
+    @Test
+    public void aMatchGoesOn() {
+        for (final String games : List.of("W", "L", "LW", "WL")) {
+            MetaTournament t = MetaTournament.start("Test", "Modern", 3, 0, 3, deck());
+            assertEquals(t.getMatchScore(), "");
+            final List<String> lines = new java.util.ArrayList<>(t.toLines());
+            lines.add(1, "match=" + games);
+            t = MetaTournament.load(splitLines(lines));
+            final Match match = match();
+            t.goOn(match);
+            final int won = games.replace("L", "").length(), lost = games.length() - won;
+            assertEquals(match.getOutcomes().size(), games.length());
+            assertEquals(match.getGamesWonBy(match.getPlayers().get(0).getPlayer()), won);
+            assertEquals(match.getGamesWonBy(match.getPlayers().get(1).getPlayer()), lost);
+            assertFalse(match.isMatchOver());
+            assertEquals(match.getLastOutcome().isWinner(match.getPlayers().get(0)), games.endsWith("W"));
+            t.gameEnded(match);
+            assertEquals(t.getMatchScore(), won + "-" + lost);
+            assertEquals(MetaTournament.load(splitLines(t.toLines())).getMatchScore(), won + "-" + lost);
+            t.pickPairing();
+            t.finishMatch(true, 2, lost);
+            assertEquals(t.getMatchScore(), "");
+        }
+        MetaTournament.drop();
     }
 
     @Test

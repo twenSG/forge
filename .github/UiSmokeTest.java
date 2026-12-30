@@ -273,6 +273,19 @@ public class UiSmokeTest {
         waitFor("tournament", 30, () -> MetaTournament.get() != null);
     }
 
+    private static void readTournamentAgain() throws Exception {
+        ui(() -> { //read the saved file again
+            final java.lang.reflect.Field current = MetaTournament.class.getDeclaredField("current");
+            current.setAccessible(true);
+            current.set(null, null);
+            final java.lang.reflect.Field loaded = MetaTournament.class.getDeclaredField("loaded");
+            loaded.setAccessible(true);
+            loaded.set(null, false);
+            Forge.getCurrentScreen().onActivate();
+            return null;
+        });
+    }
+
     private static void pressOnScreen(final String text) throws Exception {
         ui(() -> {
             find(Forge.getCurrentScreen(), FButton.class, text).trigger();
@@ -348,16 +361,7 @@ public class UiSmokeTest {
         enter(1, 1);
         for (int round = 1; round <= 6; round++) {
             waitFor("larger event, round " + round, 60, () -> Forge.getCurrentScreen() instanceof MetaTournamentScreen && FOverlay.getTopOverlay() == null);
-            ui(() -> { //read the saved file again
-                final java.lang.reflect.Field current = MetaTournament.class.getDeclaredField("current");
-                current.setAccessible(true);
-                current.set(null, null);
-                final java.lang.reflect.Field loaded = MetaTournament.class.getDeclaredField("loaded");
-                loaded.setAccessible(true);
-                loaded.set(null, false);
-                Forge.getCurrentScreen().onActivate();
-                return null;
-            });
+            readTournamentAgain();
             Thread.sleep(500);
             picture("larger-round-" + round);
             pressOnScreen("Standings");
@@ -386,8 +390,19 @@ public class UiSmokeTest {
                 while (!(FOverlay.getTopOverlay() instanceof ViewWinLose)) {
                     press("OK"); //an achievement, or the news of the tournament
                 }
-                if (!last) {
+                if (!last && round % 2 == 0) {
                     press("Next Game");
+                } else if (!last) { //leave the match after the first game, close the app, and go on
+                    press("Quit Match");
+                    waitFor("tournament after the first game", 60, () -> Forge.getCurrentScreen() instanceof MetaTournamentScreen && FOverlay.getTopOverlay() == null);
+                    readTournamentAgain();
+                    Thread.sleep(500);
+                    if (!"1-0".equals(MetaTournament.get().getMatchScore())) {
+                        throw new AssertionError("The match does not go on: " + MetaTournament.get().getMatchScore());
+                    }
+                    picture("left-match-" + round);
+                    start();
+                    waitFor("second game", 120, () -> isPlaying() && MatchController.getHostedMatch().getMatch().getOutcomes().size() == 1);
                 }
             }
             press("Back to tournament");

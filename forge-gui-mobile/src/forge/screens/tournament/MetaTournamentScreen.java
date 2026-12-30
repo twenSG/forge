@@ -74,7 +74,7 @@ public class MetaTournamentScreen extends LaunchScreen {
             lblStatus.setText(tournament.getEvent() + " - " + tournament.getFormat() + "\n\n"
                     + tournament.getRoundName() + "\n"
                     + Forge.getLocalizer().getMessage("lblTourneyRecord", tournament.getRecord()) + "\n"
-                    + Forge.getLocalizer().getMessage("lblTourneyOpponent", tournament.getOpponentName()) + "\n"
+                    + Forge.getLocalizer().getMessage("lblTourneyOpponent", tournament.getOpponentName()) + (tournament.getMatchScore().isEmpty() ? "" : "  (" + tournament.getMatchScore() + ")") + "\n"
                     + Forge.getLocalizer().getMessage("lblTourneyYourDeck", tournament.getUserDeck().getName()) + "\n\n"
                     + Forge.getLocalizer().getMessage("lblTourneyPressStart"));
         }

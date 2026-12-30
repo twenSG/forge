@@ -1,12 +1,18 @@
 package forge.gamemodes.tournament;
 
 import forge.LobbyPlayer;
+import forge.ai.LobbyPlayerAi;
 import forge.deck.Deck;
 import forge.deck.MetaDeckPack;
 import forge.deck.io.DeckSerializer;
+import forge.game.Game;
+import forge.game.GameEndReason;
+import forge.game.GameOutcome;
 import forge.game.GameRules;
 import forge.game.GameType;
 import forge.game.GameView;
+import forge.game.Match;
+import forge.game.player.Player;
 import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.match.HostedMatch;
 import forge.gamemodes.tournament.Tournament.AiMatches;
@@ -44,7 +50,7 @@ import java.util.TreeMap;
 /**
  * A constructed tournament of the player against the AI with recent meta decks: Swiss rounds, and a top cut after them for the
  * best players. Pairings, results and standings come from {@link Tournament}. The opponent's deck is drawn when they are met.
- * It is saved after each match, as plain text. A match that was not finished is played again from its first game.
+ * It is saved after each game, as plain text. A match that was left goes on with its next game.
  */
 public final class MetaTournament {
     /** The events on offer. cut is the size of the top cut, 0 for none. */
@@ -110,6 +116,8 @@ public final class MetaTournament {
     private final Map<Integer, Deck> decks = new TreeMap<>();
     private HostedMatch hostedMatch;
     private TournamentPairing hostedPairing;
+    /** The finished games of the match that is not over, in order: W for the player, L for the opponent. */
+    private String played = "";
 
     private MetaTournament(final String event0, final String format0, final int games0, final int cut0, final Deck userDeck0) {
         event = event0;
@@ -293,7 +301,55 @@ public final class MetaTournament {
         rules.setGamesPerMatch(games);
         rules.setPlayForAnte(false);
         hostedMatch = GuiBase.getInterface().hostMatch();
+        hostedMatch.setBeforeMatch(this::goOn);
         hostedMatch.startMatch(rules, null, players, human, GuiBase.getInterface().getNewGuiGame());
+    }
+
+    /** Gives a new match the games that were played before the player left it. */
+    void goOn(final Match match) {
+        for (final char winner : played.toCharArray()) {
+            final Game game = match.createGame();
+            for (final Player player : game.getPlayers()) {
+                if (player.getController().isAI() == (winner == 'W')) {
+                    player.concede();
+                }
+            }
+            game.setGameOver(GameEndReason.AllOpponentsLost);
+        }
+    }
+
+    /** Saves the games of the match so far. The order of all but the last does not matter. */
+    public void gameEnded() {
+        if (hostedMatch != null) {
+            gameEnded(hostedMatch.getMatch());
+        }
+    }
+
+    void gameEnded(final Match match) {
+        if (match.isMatchOver()) {
+            return;
+        }
+        final StringBuilder all = new StringBuilder();
+        String last = "";
+        for (final GameOutcome outcome : match.getOutcomes()) {
+            final RegisteredPlayer winner = outcome.getWinningPlayer();
+            if (winner == null) {
+                continue; //a drawn game
+            }
+            final String letter = winner.getPlayer() instanceof LobbyPlayerAi ? "L" : "W";
+            if (outcome == match.getLastOutcome()) {
+                last = letter;
+            } else {
+                all.append(letter);
+            }
+        }
+        played = all + last;
+        save();
+    }
+
+    /** The score of the match that was left, such as "1-0", or an empty text. */
+    public String getMatchScore() {
+        return played.isEmpty() ? "" : StringUtils.countMatches(played, 'W') + "-" + StringUtils.countMatches(played, 'L');
     }
 
     void pickPairing() {
@@ -311,6 +367,7 @@ public final class MetaTournament {
     /** Records the player's finished match, decides the others of the round, and saves. */
     public Outcome finishMatch(final boolean won, final int gamesWon, final int gamesLost) {
         hostedMatch = null;
+        played = "";
         final int needed = games / 2 + 1;
         final int mine = won ? needed : Math.min(gamesWon, needed - 1);
         final int theirs = won ? Math.min(gamesLost, needed - 1) : needed;
@@ -526,6 +583,9 @@ public final class MetaTournament {
         out.add("format=" + format);
         out.add("games=" + games);
         out.add("cut=" + cut);
+        if (!played.isEmpty()) {
+            out.add("match=" + played);
+        }
         for (final String name : swiss.save().entrants()) {
             out.add("player=" + plain(name));
         }
@@ -601,6 +661,8 @@ public final class MetaTournament {
         final List<String> head = parts.get("event");
         final MetaTournament t = new MetaTournament(value(head, "name"), value(head, "format"), Integer.parseInt(value(head, "games")),
                 Integer.parseInt(value(head, "cut")), readDeck(parts.get("deck " + HUMAN)));
+        final String games = value(head, "match");
+        t.played = games != null && games.matches("[WL]+") && games.length() < t.games ? games : "";
         t.swiss = t.readStage(parts.get("swiss"), Structure.SWISS, values(head, "player"));
         final List<String> topPart = parts.get("top");
         if (topPart != null) {

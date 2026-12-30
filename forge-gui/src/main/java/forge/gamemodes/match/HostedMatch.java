@@ -76,6 +76,9 @@ public class HostedMatch {
         startGameHook = hook;
     }
     public void setEndGameHook(Runnable hook) { endGameHook = hook; }
+    private java.util.function.Consumer<Match> beforeMatch = null;
+    /** Called with the new match before its first game, such as to go on with a match that was left. */
+    public void setBeforeMatch(final java.util.function.Consumer<Match> hook) { beforeMatch = hook; }
     public void setOnMatchOver(Runnable callback) { onMatchOver = callback; }
 
     public static GameRules getDefaultRules(final GameType gameType) {
@@ -149,6 +152,7 @@ public class HostedMatch {
         this.match.subscribeToEvents(HapticEngine.instance);
         this.match.subscribeToEvents(visitor);
         this.matchPlaylist = playlist;
+        if (beforeMatch != null) { beforeMatch.accept(match); }
         startGame();
     }
 
