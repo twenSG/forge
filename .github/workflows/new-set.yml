@@ -1,0 +1,55 @@
+name: Build when Forge has a new set
+# Once a day: did the original project add a set (a new file in editions) since the last look? Then build the three apps with it.
+on:
+  schedule:
+    - cron: '20 21 * * *'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Look back so many days'
+        default: '1'
+      build:
+        description: 'Start the builds if there is a new set'
+        type: boolean
+        default: false
+permissions:
+  actions: write
+  contents: read
+concurrency: new-set
+jobs:
+  look:
+    if: github.repository_owner == 'twenSG'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: New sets since the last look
+        id: sets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAYS: ${{ inputs.days }}
+        run: |
+          if [ -n "$DAYS" ]; then
+            SINCE=$(date -u -d "$DAYS days ago" +%FT%TZ)
+          else # GitHub can start a schedule late or not at all, so go on from the last one that worked
+            SINCE=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/new-set.yml/runs?event=schedule&status=success&per_page=1" -q '.workflow_runs[0].created_at // empty')
+            SINCE=${SINCE:-$(date -u -d "1 day ago" +%FT%TZ)}
+          fi
+          echo "since $SINCE"
+          git clone -q --filter=blob:none --no-checkout --single-branch https://github.com/Card-Forge/forge.git "$RUNNER_TEMP/forge"
+          cd "$RUNNER_TEMP/forge"
+          BEFORE=$(git rev-list -1 --first-parent --before="$SINCE" HEAD)
+          NEW=$(git diff --no-renames --diff-filter=A --name-only "$BEFORE" HEAD -- forge-gui/res/editions)
+          if [ -n "$NEW" ]; then
+            echo "$NEW" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No new set" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Start the builds
+        if: steps.sets.outputs.new == 'true' && (github.event_name == 'schedule' || inputs.build)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for w in ios-build-ipa.yml android-build.yml windows-build.yml; do
+            gh workflow run "$w" --repo "$GITHUB_REPOSITORY" --ref master
+          done
