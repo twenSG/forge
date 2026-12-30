@@ -1176,6 +1176,57 @@ public class RivalTest extends AITest {
         AssertJUnit.assertNull(confluence(PhaseType.MAIN2, ai));
     }
 
+    private SpellAbility melts(final String metal, final int loyalty, final String... others) {
+        addCard("Karn, the Great Creator", ai).setCounters(forge.game.card.CounterEnumType.LOYALTY, loyalty);
+        if (metal != null) { addCard(metal, ai); }
+        for (final String name : others) { addCard(name, opponent); }
+        awake();
+        return chosen();
+    }
+
+    private void isAimedAt(final SpellAbility sa, final String host, final String target) {
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(host, sa.getHostCard().getName());
+        AssertJUnit.assertEquals(target, sa.getTargets().getFirstTargetedCard() == null ? null : sa.getTargets().getFirstTargetedCard().getName());
+    }
+
+    @Test
+    public void karnKillsALandWithLiquimetalCoating() {
+        addCards("Wastes", 2, ai);
+        final SpellAbility coat = melts("Liquimetal Coating", 5, "Underground Sea");
+        isAimedAt(coat, "Liquimetal Coating", "Underground Sea");
+        resolveAll(coat, "Coating");
+        final SpellAbility plus = chosen();
+        isAimedAt(plus, "Karn, the Great Creator", "Underground Sea");
+        resolveAll(plus, "Karn");
+        game.getAction().checkStateEffects(true);
+        AssertJUnit.assertTrue(opponent.getLandsInPlay().isEmpty());
+    }
+
+    @Test
+    public void karnKillsAMox() {
+        isAimedAt(melts(null, 2, "Mox Opal", "Lotus Petal"), "Karn, the Great Creator", "Mox Opal");
+    }
+
+    @Test
+    public void karnAttacksWithTheBiggestPermanentAfterTheLock() {
+        addCard("Ugin, Eye of the Storms", ai).setCounters(forge.game.card.CounterEnumType.LOYALTY, 7);
+        addCard("Manifold Key", ai);
+        addCard("Mycosynth Lattice", ai);
+        isAimedAt(melts(null, 3, "Island"), "Karn, the Great Creator", "Ugin, Eye of the Storms");
+    }
+
+    @Test
+    public void torqueStopsAPlaneswalker() {
+        addCard("Karn, the Great Creator", ai).setCounters(forge.game.card.CounterEnumType.LOYALTY, 5);
+        addCard("Liquimetal Torque", ai);
+        addCard("Teferi, Time Raveler", opponent).setCounters(forge.game.card.CounterEnumType.LOYALTY, 4);
+        addCards("Island", 2, opponent);
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.UPKEEP, opponent);
+        isAimedAt(chosen(), "Liquimetal Torque", "Teferi, Time Raveler");
+    }
+
     @Test
     public void karnFindsNoLatticeAgainstAnotherKarn() {
         addCard("Karn, the Great Creator", opponent).setCounters(forge.game.card.CounterEnumType.LOYALTY, 5);

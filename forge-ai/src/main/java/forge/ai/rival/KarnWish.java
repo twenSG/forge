@@ -50,6 +50,21 @@ final class KarnWish {
         return named(ai.getOpponents().getCardsIn(ZoneType.Battlefield), KARN) != null;
     }
 
+    /** Whether Mycosynth Lattice can come in this turn, from the hand or with the second ability of Karn. */
+    static boolean locksNow(final Player ai) {
+        final int mana = ComputerUtilMana.getAvailableManaEstimate(ai, true);
+        final Card karn = karn(ai);
+        return !locksBoth(ai) && mana >= 6 && (named(ai.getCardsIn(ZoneType.Hand), LATTICE) != null
+                || karn != null && karn.getCurrentLoyalty() >= 2 && named(ai.getCardsIn(ZoneType.Sideboard), LATTICE) != null);
+    }
+
+    /** Whether Karn takes a card in this turn. */
+    static boolean wishes(final Player ai) {
+        final Card karn = karn(ai);
+        return karn != null && karn.getCurrentLoyalty() >= 3 && named(ai.getCardsIn(ZoneType.Hand), LATTICE) == null
+                && choose(ai, ai.getCardsIn(ZoneType.Sideboard)) != null;
+    }
+
     private static Card named(final CardCollectionView cards, final String name) {
         for (final Card c : cards) {
             if (c.getName().equals(name)) {
