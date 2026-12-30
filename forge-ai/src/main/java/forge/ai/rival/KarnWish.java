@@ -182,8 +182,9 @@ final class KarnWish {
 
     /** How much more damage comes through the own Ensnaring Bridge with so many cards in the hand. */
     static int throughBridge(final Player ai, final int cards) {
-        if (named(ai.getCardsIn(ZoneType.Battlefield), BRIDGE) == null) {
-            return 0;
+        final boolean soon = named(ai.getCardsIn(ZoneType.Hand), BRIDGE) != null || karn(ai) != null && named(ai.getCardsIn(ZoneType.Sideboard), BRIDGE) != null;
+        if (named(ai.getCardsIn(ZoneType.Battlefield), BRIDGE) == null && !soon) {
+            return 0; //The One Ring only wins a turn before the Bridge: more cards would open it (a player's advice)
         }
         final int now = ai.getCardsIn(ZoneType.Hand).size();
         int damage = 0;
