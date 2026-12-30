@@ -1,5 +1,4 @@
-brain 1 2026-12-30-test-1
-# The newest rules of the AI Rival. The app reads this file when it starts. What it can hold: forge-ai/.../rival/Brain.java and Plans.java
+brain 1 2026-12-30-test-2
 # --- dredgeplan
 # The plan of a player for LED Dredge. A dredger into the graveyard, then replace every draw; Therapies with the creatures that come
 # back; Dread Return for the kill or for more cards; and never dredge the whole library away.
@@ -199,4 +198,12 @@ rule land +18 card=Wasteland; theyhave=$fastland; theirlands<=4; mylands>=1; !my
 rule do +40 card=Wasteland; from=Battlefield; ability~Destroy; theyhave=$fastland; theirlands<=4; mylands>=2; do.target=$fastland
 # --- one land and a cheap spell that finds the next
 rule keep +5 hand.size>=6; hand.lands=1; ihold=Ponder|Brainstorm|Preordain; hand.cheap>=3; !mydeck~Reanimator
+# --- the Karn of the opponent stops the own lands too, as soon as Mycosynth Lattice makes them artifacts
+rule wait -10 card=Mycosynth Lattice; from=Hand; theyhave=Karn, the Great Creator
+# --- The One Ring: the original AI does not cast it
+rule do +22 card=The One Ring; from=Hand; !ihave=The One Ring
+# --- a second One Ring: protection again, no burden; the old one goes
+rule do +20 card=The One Ring; from=Hand; ihave=The One Ring; ringturns<=4
+rule do +20 card=The One Ring; from=Hand; ihave=The One Ring; attack>=5; count me battlefield The One Ring&@tapped>=1
+number ring.turns 4
 end
