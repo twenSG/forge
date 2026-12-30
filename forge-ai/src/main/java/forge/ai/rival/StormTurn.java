@@ -494,7 +494,7 @@ final class StormTurn {
             for (final int color : s.will ? new int[] {1, 2, 3} : new int[] {1}) {
                 final State next = s.copy();
                 crack(next, 1, color);
-                best = better(best, search(next), 1, new Step("crack", "Lion's Eye Diamond", "WUBRG".charAt(color), false));
+                best = better(best, search(next), 1, new Step("crack", "Lion's Eye Diamond", String.valueOf("WUBRG".charAt(color)), false));
             }
         }
         return best;
