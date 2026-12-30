@@ -45,6 +45,11 @@ final class KarnWish {
         return karn(ai) != null;
     }
 
+    /** With Mycosynth Lattice his Karn stops the own lands too: nobody can do anything until a library is empty. */
+    private static boolean locksBoth(final Player ai) {
+        return named(ai.getOpponents().getCardsIn(ZoneType.Battlefield), KARN) != null;
+    }
+
     private static Card named(final CardCollectionView cards, final String name) {
         for (final Card c : cards) {
             if (c.getName().equals(name)) {
@@ -83,7 +88,7 @@ final class KarnWish {
         }
         final int mana = ComputerUtilMana.getAvailableManaEstimate(ai, true), lands = ComputerUtilMana.getAvailableManaEstimate(ai, false);
         final int damage = damage(ai);
-        final Card lattice = named(options, LATTICE);
+        final Card lattice = locksBoth(ai) ? null : named(options, LATTICE);
         if (lattice != null && mana >= lattice.getCMC() && ai.getLife() > 2 * damage) {
             return lattice; //now; it does not stop creatures that are in play
         }
@@ -155,7 +160,7 @@ final class KarnWish {
             if (c == null) {
                 continue;
             }
-            final boolean lattice = !locked && sa.isSpell() && c.isInZone(ZoneType.Hand) && c.getName().equals(LATTICE);
+            final boolean lattice = !locked && !locksBoth(ai) && sa.isSpell() && c.isInZone(ZoneType.Hand) && c.getName().equals(LATTICE);
             final boolean bridge = sa.isSpell() && c.isInZone(ZoneType.Hand) && c.getName().equals(BRIDGE) && ai.getLife() <= 2 * damage(ai) + 1 && bridgeHolds(ai);
             //he stays in play with one counter
             final boolean wish = !locked && !ready && c.equals(karn) && sa.isPwAbility() && sa.getApi() == ApiType.ChangeZone
