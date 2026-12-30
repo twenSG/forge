@@ -1039,6 +1039,45 @@ public class RivalTest extends AITest {
         return ai.getCardsIn(ZoneType.Hand).isEmpty() ? "nothing" : ai.getCardsIn(ZoneType.Hand).getFirst().getName();
     }
 
+    /** What a Tron player with seven mana does with a card in the hand. */
+    private SpellAbility tronPlays(final PhaseType phase, final String... names) {
+        for (final String land : new String[] {"Urza's Mine", "Urza's Tower", "Urza's Power Plant"}) { addCard(land, ai); }
+        addCards("Plains", 3, opponent);
+        addCards("Savannah Lions", 1, opponent);
+        for (int i = 0; i < 30; i++) { addCardToZone("Urza's Tower", ai, ZoneType.Library); }
+        for (final String name : names) { hand(name); }
+        awake();
+        game.getPhaseHandler().devModeSet(phase, ai);
+        final SpellAbility sa = chosen();
+        final StringBuilder text = new StringBuilder("TRON " + phase + " " + String.join("+", names) + " -> " + sa + " | ");
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            for (final SpellAbility own : c.getAllPossibleAbilities(ai, false)) {
+                own.setActivatingPlayer(ai);
+                text.append(c.getName()).append(" play=").append(own.canPlay()).append(" pay=").append(ComputerUtilCost.canPayCost(own, ai, false))
+                        .append(" ai=").append(((PlayerControllerAi) ai.getController()).getAi().canPlaySa(own)).append(" waits=").append(Rival.waits(ai, own)).append("; ");
+            }
+        }
+        System.out.println(text);
+        return sa;
+    }
+
+    @Test
+    public void tronRing() { tronPlays(PhaseType.MAIN2, "The One Ring"); }
+    @Test
+    public void tronRing1() { tronPlays(PhaseType.MAIN1, "The One Ring"); }
+    @Test
+    public void tronFlute() { tronPlays(PhaseType.MAIN2, "Disruptor Flute"); }
+    @Test
+    public void tronConfluence() { tronPlays(PhaseType.MAIN2, "Eldrazi Confluence"); }
+    @Test
+    public void tronUgin() { tronPlays(PhaseType.MAIN2, "Ugin, Eye of the Storms"); }
+    @Test
+    public void tronKarn() { tronPlays(PhaseType.MAIN2, "Karn, the Great Creator"); }
+    @Test
+    public void tronCommand() { tronPlays(PhaseType.MAIN2, "Kozilek's Command"); }
+    @Test
+    public void tronTrinisphere() { tronPlays(PhaseType.MAIN2, "Trinisphere"); }
+
     @Test
     public void karnFindsNoLatticeAgainstAnotherKarn() {
         addCard("Karn, the Great Creator", opponent).setCounters(forge.game.card.CounterEnumType.LOYALTY, 5);
