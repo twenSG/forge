@@ -1314,6 +1314,44 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals("Ensnaring Bridge", karnFinds(3));
     }
 
+    @Test
+    public void karnFindsCityscapeLeveler() {
+        addCards("Reality Smasher", 2, opponent);
+        addCardToZone("Cityscape Leveler", ai, ZoneType.Sideboard);
+        AssertJUnit.assertEquals("Cityscape Leveler", karnFinds(8));
+    }
+
+    /** It costs 8: with less mana Karn takes something else. */
+    @Test
+    public void cityscapeLevelerNeedsTheMana() {
+        addCards("Reality Smasher", 2, opponent);
+        addCardToZone("Cityscape Leveler", ai, ZoneType.Sideboard);
+        AssertJUnit.assertEquals("Ensnaring Bridge", karnFinds(7));
+    }
+
+    /** Cast it with a creature to destroy, and from the graveyard. */
+    @Test
+    public void cityscapeLevelerDestroysACreature() {
+        addCards("Wastes", 8, ai);
+        addCard("Reality Smasher", opponent);
+        hand("Cityscape Leveler");
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Cityscape Leveler", sa.getHostCard().getName());
+    }
+
+    @Test
+    public void cityscapeLevelerComesBack() {
+        addCards("Wastes", 8, ai);
+        addCard("Reality Smasher", opponent);
+        addCardToZone("Cityscape Leveler", ai, ZoneType.Graveyard);
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Cityscape Leveler", sa.getHostCard().getName());
+    }
+
     /** The lock does not stop creatures that are in play. */
     @Test
     public void ensnaringBridgeComesBeforeTheLock() {

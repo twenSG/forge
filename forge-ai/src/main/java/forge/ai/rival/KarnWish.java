@@ -112,6 +112,10 @@ final class KarnWish {
         if (lattice != null && mana >= lattice.getCMC() && ai.getLife() > 2 * damage && (early == null || early.getCMC() > mana || winsRace(ai, damage))) {
             return lattice; //now; it does not stop creatures that are in play
         }
+        final Card leveler = Rival.has("V") && damage >= 3 && creatures(ai) <= 2 ? named(options, "Cityscape Leveler") : null;
+        if (leveler != null && leveler.getCMC() <= mana) {
+            return leveler; //destroys one of them, also if it is countered, and blocks the other (a player's advice)
+        }
         if (early != null && early.getCMC() <= mana) {
             return early;
         }
@@ -145,6 +149,16 @@ final class KarnWish {
             }
         }
         return lattice;
+    }
+
+    private static int creatures(final Player ai) {
+        int creatures = 0;
+        for (final Player opponent : ai.getOpponents()) {
+            for (final Card c : opponent.getCreaturesInPlay()) {
+                creatures += c.getNetPower() > 0 ? 1 : 0;
+            }
+        }
+        return creatures;
     }
 
     /** Whether the lock kills the opponent before his creatures, which still attack, kill the AI. */
