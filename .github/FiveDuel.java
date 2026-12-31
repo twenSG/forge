@@ -46,6 +46,9 @@ final class FiveDuel {
                     if (all.contains("Urza's Mine") && all.contains("Urza's Power Plant") && !all.contains("4 Mystic Forge")) {
                         title = "Tron" + title.substring(title.indexOf('|'));
                     }
+                    if (title.startsWith("Storm other|")) {
+                        title = (all.contains("Dark Ritual") ? "Black Storm" : "Echo Storm") + title.substring(title.indexOf('|'));
+                    }
                     names.put(deck, title);
                     field.add(deck);
                     final String type = title.substring(0, title.indexOf('|'));
