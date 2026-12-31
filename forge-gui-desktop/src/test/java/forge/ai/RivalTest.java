@@ -2279,6 +2279,7 @@ public class RivalTest extends AITest {
         spy.setHostCard(game.getAction().moveToStack(spy.getHostCard(), spy));
         game.getStack().add(spy);
         opponentCasts("Force of Will", spy);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, ai);
         final SpellAbility sa = Rival.answer(ai, new ArrayList<>(), x -> ComputerUtilCost.canPayCost(x, ai, false));
         AssertJUnit.assertNotNull(sa);
         AssertJUnit.assertEquals(pact, sa.getHostCard());
