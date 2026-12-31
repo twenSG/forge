@@ -1,5 +1,5 @@
-minutes=60
-seed=2710
+minutes=75
+seed=2720
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Dshow=8,-Dbrain=all17,-Donly=Oops,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQUGV -Dfive=true,-Dshow=8,-Dbrain=all17,-Donly=Oops -Dfive=true,-Dshow=8,-Dbrain=all17,-Donly=Black_Storm -Dfive=true,-Dshow=8,-Dbrain=all17,-Donly=Black_Storm,-Drival.n.storm.go=25,-Drival.n.storm.least=15 -Dfive=true,-Dshow=8,-Dbrain=all17,-Donly=Black_Storm,-Drival.n.storm.go=10,-Drival.n.storm.least=5 -Dfive=true,-Dshow=8,-Dbrain=all17,-Donly=Echo_Storm -Dfive=true,-Dshow=8,-Dbrain=echosafe,-Donly=Echo_Storm -Dfive=true,-Dshow=8,-Dbrain=echosafe,-Donly=Echo_Storm,-Drival.n.storm.reckless=1
+opts=-Dfive=true,-Dshow=3,-Dbrain=all17,-Donly=Oops -Dfive=true,-Dshow=3,-Dbrain=echosafe -Dfive=true,-Dshow=3,-Dbrain=all17,-Donly=Echo_Storm -Dfive=true,-Dshow=3,-Dbrain=echosafe,-Donly=Echo_Storm -Dfive=true,-Dshow=3,-Dbrain=all17,-Donly=Oops,-Drival.n.oops.keep=3 -Dfive=true,-Dshow=3,-Dbrain=echosafe -Dfive=true,-Dshow=3,-Dbrain=all17,-Donly=Echo_Storm -Dfive=true,-Dshow=3,-Dbrain=echosafe,-Donly=Echo_Storm -Dfive=true,-Dshow=3,-Dbrain=all17,-Donly=Oops,-Drival.n.oops.least=5 -Dfive=true,-Dshow=3,-Dbrain=echosafe -Dfive=true,-Dshow=3,-Dbrain=echosafe -Dfive=true,-Dshow=3,-Dbrain=echosafe,-Donly=Echo_Storm -Dfive=true,-Dshow=3,-Dbrain=all17,-Donly=Echo_Storm -Dfive=true,-Dshow=3,-Dbrain=echosafe -Dfive=true,-Dshow=3,-Dbrain=echosafe -Dfive=true,-Dshow=3,-Dbrain=echosafe
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
