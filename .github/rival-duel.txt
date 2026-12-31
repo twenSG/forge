@@ -1,5 +1,5 @@
-minutes=75
-seed=2720
+minutes=78
+seed=2730
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Dshow=3,-Dbrain=all17,-Donly=Oops -Dfive=true,-Dshow=3,-Dbrain=echosafe -Dfive=true,-Dshow=3,-Dbrain=all17,-Donly=Echo_Storm -Dfive=true,-Dshow=3,-Dbrain=echosafe,-Donly=Echo_Storm -Dfive=true,-Dshow=3,-Dbrain=all17,-Donly=Oops,-Drival.n.oops.keep=3 -Dfive=true,-Dshow=3,-Dbrain=echosafe -Dfive=true,-Dshow=3,-Dbrain=all17,-Donly=Echo_Storm -Dfive=true,-Dshow=3,-Dbrain=echosafe,-Donly=Echo_Storm -Dfive=true,-Dshow=3,-Dbrain=all17,-Donly=Oops,-Drival.n.oops.least=5 -Dfive=true,-Dshow=3,-Dbrain=echosafe -Dfive=true,-Dshow=3,-Dbrain=echosafe -Dfive=true,-Dshow=3,-Dbrain=echosafe,-Donly=Echo_Storm -Dfive=true,-Dshow=3,-Dbrain=all17,-Donly=Echo_Storm -Dfive=true,-Dshow=3,-Dbrain=echosafe -Dfive=true,-Dshow=3,-Dbrain=echosafe -Dfive=true,-Dshow=3,-Dbrain=echosafe
+opts=-Dfive=true,-Dbrain=echosafe,-Drival.explore=15
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
