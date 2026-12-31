@@ -124,8 +124,10 @@ final class StormPlan {
         final SpellAbility sa = c.getFirstSpellAbility();
         final boolean discard = c.getName().equals("Thoughtseize") || c.getName().equals("Duress");
         final StormTurn.Type type;
-        if (symbols <= 1 && c.getCMC() <= 2 && sa != null && Integer.bitCount(colors) <= 1 && (discard || !sa.usesTargeting() && (c.isPermanent() || c.getName().equals("Veil of Summer") || c.getName().equals("Silence")))) {
+        final boolean draws = StormTurn.DRAWS.contains(c.getName()) && Brain.number("storm.cantrips", 1) > 0;
+        if (symbols <= 1 && c.getCMC() <= 2 && sa != null && Integer.bitCount(colors) <= 1 && (discard || draws || !sa.usesTargeting() && (c.isPermanent() || c.getName().equals("Veil of Summer") || c.getName().equals("Silence")))) {
             type = new StormTurn.Type(c.getName(), StormTurn.Kind.FILL, colors, 0, 0, c.getManaCost().getGenericCost(), symbols == 0 ? 0 : colors);
+            type.draws = draws;
         } else {
             type = new StormTurn.Type(c.getName(), StormTurn.Kind.OTHER, colors, 0, 0, 0, 0);
         }
@@ -142,6 +144,7 @@ final class StormPlan {
                 }
             }
         }
+        result.put(StormTurn.UNKNOWN, new StormTurn.Type(StormTurn.UNKNOWN, StormTurn.Kind.OTHER, 0, 0, 0, 0, 0));
         return new ArrayList<>(result.values());
     }
 

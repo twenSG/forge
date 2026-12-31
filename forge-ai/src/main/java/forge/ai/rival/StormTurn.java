@@ -25,6 +25,7 @@ final class StormTurn {
         final int colors, mana, amount; //its own colors; for lands what it makes and how much
         final int generic, need; //the cost of a cheap spell: generic mana and one colored mana
         int cost; //the mana value, for Ad Nauseam
+        boolean draws; //one spell more, and a card that nobody knows yet
 
         Type(final String name0, final Kind kind0, final int colors0, final int mana0, final int amount0, final int generic0, final int need0) {
             name = name0;
@@ -195,6 +196,10 @@ final class StormTurn {
     private final int samples, nodesPerSample;
     private final double afterEcho;
     private int nodes, limit;
+    /** The name of the card that a cantrip draws. */
+    static final String UNKNOWN = "?";
+    static final List<String> DRAWS = Arrays.asList("Brainstorm", "Ponder", "Preordain", "Flow State", "Consider");
+    private int unknown = -1;
     private boolean late; //the time is up: every search ends
     private final long seed;
     private Map<String, Line> known = new HashMap<>();
@@ -216,6 +221,9 @@ final class StormTurn {
         afterEcho = afterEcho0;
         until = until0;
         Arrays.fill(of, -1);
+        for (int i = 0; i < types.size(); i++) {
+            unknown = types.get(i).name.equals(UNKNOWN) ? i : unknown;
+        }
         for (int i = 0; i < types.size(); i++) {
             of[types.get(i).kind.ordinal()] = i;
         }
@@ -468,11 +476,14 @@ final class StormTurn {
                         }
                         break;
                     case FILL:
-                        final State paid = pay(s, type.generic, type.need, type.need == 0 ? 0 : 1);
+                        final State paid = type.draws && unknown < 0 ? null : pay(s, type.generic, type.need, type.need == 0 ? 0 : 1);
                         if (paid != null) {
                             final State next = take(paid, id, yard);
                             next.storm++;
                             next.safe |= SAFE.contains(type.name);
+                            if (type.draws) {
+                                next.hand[unknown]++;
+                            }
                             used(next, id, yard);
                             best = better(best, search(next), 1, new Step("cast", type.name, null, yard));
                         }
