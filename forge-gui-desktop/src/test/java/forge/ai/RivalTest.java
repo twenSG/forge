@@ -1366,6 +1366,35 @@ public class RivalTest extends AITest {
         isAimedAt(chosen(), "Thespian's Stage", "Dark Depths");
     }
 
+    /** Dark Depths and the Stage are in play, with this many Forests. */
+    private SpellAbility lage(final PhaseType phase, final Player turn, final int forests, final String... cards) {
+        addCards("Forest", forests, ai);
+        addCard("Thespian's Stage", ai);
+        addCard("Dark Depths", ai).setCounters(forge.game.card.CounterEnumType.ICE, 10);
+        addCardToZone("Life from the Loam", ai, ZoneType.Library);
+        for (final String card : cards) { hand(card); }
+        awake();
+        game.getPhaseHandler().devModeSet(phase, turn);
+        return chosen();
+    }
+
+    @Test
+    public void maritLageWaitsForTheEndStep() {
+        AssertJUnit.assertNull(lage(PhaseType.MAIN2, ai, 2, "Exploration")); //the mana stays for her
+    }
+
+    @Test
+    public void maritLageComesInTheEndStep() {
+        isAimedAt(lage(PhaseType.END_OF_TURN, opponent, 2), "Thespian's Stage", "Dark Depths");
+    }
+
+    @Test
+    public void moreManaIsForOtherSpells() {
+        final SpellAbility sa = lage(PhaseType.MAIN2, ai, 3, "Exploration");
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals("Exploration", sa.getHostCard().getName());
+    }
+
     @Test
     public void theStageWaitsForDarkDepthsInTheHand() {
         AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain(LAGE)));

@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Predicate;
 
+import forge.ai.ComputerUtilMana;
+import forge.ai.ComputerUtilCombat;
 import forge.game.ability.ApiType;
 import forge.game.card.Card;
 import forge.game.card.CardCollectionView;
@@ -85,6 +87,38 @@ final class LandsLine {
         return null;
     }
 
+    /**
+     * Marit Lage comes in the end step of the opponent (a player's advice): Prismatic Ending and all else that is slow comes too late,
+     * and she attacks as early as if she came now. The mana for her stays there until then.
+     */
+    static boolean holds(final Player ai) {
+        final Card depths = depths(ai);
+        if (depths == null || Defence.karakas(ai) != null || !ai.getAllCards().anyMatch(c -> c.getName().equals(LOAM))) {
+            return false;
+        }
+        return ai.getLandsInPlay().anyMatch(c -> c.getName().equals(STAGE) && c.isUntapped()) && ComputerUtilMana.getAvailableManaEstimate(ai, true) >= 3;
+    }
+
+    /** What must wait for her: the copy in the own turn, and all that takes its two mana. */
+    static boolean reserves(final Player ai, final SpellAbility sa) {
+        if (sa.getHostCard() == null || sa.isManaAbility() || sa.isLandAbility() || !holds(ai)) {
+            return false;
+        }
+        final PhaseHandler phase = ai.getGame().getPhaseHandler();
+        if (sa.getApi() == ApiType.Clone && sa.isActivatedAbility() && sa.getHostCard().getName().equals(STAGE)) {
+            return ai.getGame().getStack().isEmpty() && !phase.is(PhaseType.END_OF_TURN) && !blocks(ai);
+        }
+        final int cost = ComputerUtilMana.calculateManaCost(sa.getPayCosts(), sa, ai, true, 0, false).getConvertedManaCost();
+        return cost > 0 && ComputerUtilMana.getAvailableManaEstimate(ai, true) - 1 - cost < 2;
+    }
+
+    /** She comes earlier when she must block. */
+    private static boolean blocks(final Player ai) {
+        final PhaseHandler phase = ai.getGame().getPhaseHandler();
+        return phase.getPlayerTurn().isOpponentOf(ai) && phase.is(PhaseType.COMBAT_DECLARE_ATTACKERS) && ai.getGame().getCombat() != null
+                && ComputerUtilCombat.lifeInDanger(ai, ai.getGame().getCombat());
+    }
+
     /** In the own turn, Marit Lage gives the opponent a turn to answer; in its end step she attacks at once. */
     static boolean waits(final Player ai, final SpellAbility sa) {
         return Brain.number("lage.wait", 0) > 0 && sa.isActivatedAbility() && sa.getApi() == ApiType.Clone && sa.getHostCard() != null && sa.getHostCard().isLand()
@@ -96,6 +130,9 @@ final class LandsLine {
         //in decks without the card (Selesnya Depths) this lost some games in the tests
         if (!ai.getGame().getStack().isEmpty() || !ai.getAllCards().anyMatch(c -> c.getName().equals(LOAM))) {
             return null;
+        }
+        if (Rival.has("X") && blocks(ai) && Defence.karakas(ai) == null) {
+            return lage(ai, choices, canCast);
         }
         if (phase.is(PhaseType.END_OF_TURN) && phase.getPlayerTurn().isOpponentOf(ai)) {
             return Defence.karakas(ai) == null ? lage(ai, choices, canCast) : null;
