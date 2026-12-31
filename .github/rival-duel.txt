@@ -1,5 +1,5 @@
-minutes=70
-seed=2620
-jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]
-opts=-Dfive=true,-Dshow=10,-Donly=Lands,-Dbrain=all14 -Dfive=true,-Dshow=10,-Donly=Lands,-Dbrain=lands4 -Dfive=true,-Dshow=10,-Donly=Lands,-Dbrain=lands5
+minutes=75
+seed=2630
+jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+opts=-Dfive=true,-Dshow=10,-Donly=Lands,-Dbrain=all14,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQUGV -Dfive=true,-Dshow=10,-Donly=Lands,-Dbrain=lands4,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQUGV -Dfive=true,-Dshow=10,-Donly=Lands,-Dbrain=lands8,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQUGV -Dfive=true,-Dshow=10,-Donly=Lands,-Dbrain=lands7
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
