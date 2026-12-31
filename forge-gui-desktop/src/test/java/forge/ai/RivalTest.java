@@ -1395,6 +1395,26 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals("Exploration", sa.getHostCard().getName());
     }
 
+    /** Dark Depths without counters: with the trigger on the stack Wasteland takes the land, and there is no Marit Lage. */
+    @Test
+    public void wastelandInResponseToMaritLage() {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule respond +95 card=Wasteland|Strip Mine|Ghost Quarter; from=Battlefield; ability~estroy; stack=Dark Depths; stack.mine=0; do.target=Dark Depths")));
+        addCard("Wasteland", ai);
+        addCard("Thespian's Stage", opponent);
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, opponent);
+        addCard("Dark Depths", opponent);
+        game.getTriggerHandler().resetActiveTriggers();
+        game.getAction().checkStateEffects(true);
+        game.getStack().addAllTriggeredAbilitiesToStack();
+        AssertJUnit.assertFalse(game.getStack().isEmpty());
+        final SpellAbility sa = chosen();
+        isAimedAt(sa, "Wasteland", "Dark Depths");
+        resolveAll(sa, "Wasteland");
+        AssertJUnit.assertTrue(opponent.getCreaturesInPlay().isEmpty());
+        AssertJUnit.assertEquals(1, opponent.getLandsInPlay().size());
+    }
+
     @Test
     public void theStageWaitsForDarkDepthsInTheHand() {
         AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain(LAGE)));
