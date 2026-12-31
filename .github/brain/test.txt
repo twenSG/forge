@@ -1,4 +1,4 @@
-brain 1 2026-12-31-test-2
+brain 1 2027-01-01-test-1
 # --- dredgeplan
 # The plan of a player for LED Dredge. A dredger into the graveyard, then replace every draw; Therapies with the creatures that come
 # back; Dread Return for the kill or for more cards; and never dredge the whole library away.
@@ -216,4 +216,32 @@ rule wait -10 mydeck~Lands; card=Thespian's Stage; from=Battlefield; ability~cop
 # --- Wasteland against Marit Lage: with the trigger on the stack both lands are gone (a player's advice)
 rule respond +95 card=Wasteland|Strip Mine|Ghost Quarter; from=Battlefield; ability~estroy; stack=Dark Depths; stack.mine=0; do.target=Dark Depths
 rule wait -10 card=Wasteland|Strip Mine|Ghost Quarter; from=Battlefield; ability~estroy; theyhave=Dark Depths; theyhave=Thespian's Stage
+# --- echolock: Hullbreacher or Narset first, then seven new cards that the opponent does not get
+rule list.lock +0 card=Hullbreacher|Narset, Parter of Veils
+rule list.wheel +0 card=Echo of Eons|Day's Undoing
+rule do +92 own=$lock; own=Echo of Eons; card=Lotus Petal|Mox Opal|Chrome Mox; from=Hand; ihold=$lock; !ihave=$lock; mana>=2; phase=Main1
+rule do +90 own=$lock; own=Echo of Eons; card=$lock; from=Hand; !ihave=$lock; phase=Main1
+rule do +89 own=$lock; own=Echo of Eons; card=Lotus Petal|Mox Opal|Lion's Eye Diamond; from=Hand; ihave=$lock; ihold=$wheel; phase=Main1
+rule do +88 own=$lock; own=Echo of Eons; card=Echo of Eons; from=Graveyard; ihave=$lock; phase=Main1
+rule do +87 own=$lock; own=Echo of Eons; card=Echo of Eons; from=Hand; ihave=$lock; phase=Main1
+rule do +86 own=$lock; own=Echo of Eons; card=Day's Undoing; from=Hand; ihave=$lock; phase=Main1
+rule do +85 own=$lock; own=Echo of Eons; card=Lion's Eye Diamond; from=Battlefield; ihave=$lock; ihold=Echo of Eons; phase=Main1; do.color=U
+rule wait -10 own=$lock; own=Echo of Eons; card=Day's Undoing; !ihave=$lock; ihold=$lock
+# Grapeshot only for the whole life
+rule wait -20 own=Echo of Eons; card=Grapeshot; storm<=18; theirlife>=16
+rule wait -20 own=Echo of Eons; card=Grapeshot; storm<=13; theirlife>=11
+rule wait -20 own=Echo of Eons; card=Grapeshot; storm<=8; theirlife>=6
+rule do +97 own=Echo of Eons; card=Grapeshot; from=Hand; storm>=19; theirlife<=20; do.target=them
+rule do +97 own=Echo of Eons; card=Grapeshot; from=Hand; storm>=14; theirlife<=15; do.target=them
+rule do +97 own=Echo of Eons; card=Grapeshot; from=Hand; storm>=9; theirlife<=10; do.target=them
+rule do +97 own=Echo of Eons; card=Grapeshot; from=Hand; storm>=4; theirlife<=5; do.target=them
+# --- echosafe: 13 % of the lost games were lost to the own empty library
+rule list.ends +0 card=Echo of Eons|Grapeshot|Brain Freeze|Tendrils of Agony|Burning Wish|Day's Undoing
+rule do +99 own=Echo of Eons; own=Lion's Eye Diamond; card=Echo of Eons; from=Graveyard; library<=12; phase=Main1
+rule wait -80 own=Echo of Eons; own=Lion's Eye Diamond; ihave=Anthropological Mission; library<=9; !type=Creature; from=Hand; !card=$ends
+rule wait -80 own=Echo of Eons; own=Lion's Eye Diamond; card=Does Machines; library<=12
+rule wait -80 own=Echo of Eons; own=Lion's Eye Diamond; card=The One Ring; from=Battlefield; library<=14
+rule wait -80 own=Echo of Eons; own=Lion's Eye Diamond; card=Stock Up|Otherworldly Gaze|Mind's Desire; library<=9
+rule wait -20 own=Echo of Eons; card=Brain Freeze; storm<=13
+rule do +98 own=Echo of Eons; own=Lion's Eye Diamond; card=Brain Freeze; from=Hand; storm>=14; do.target=them
 end
