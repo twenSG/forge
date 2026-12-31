@@ -52,7 +52,7 @@ final class FiveDuel {
                     names.put(deck, title);
                     field.add(deck);
                     final String type = title.substring(0, title.indexOf('|'));
-                    if (!SKIP.contains(type)) { types.computeIfAbsent(type, k -> new ArrayList<>()).add(deck); }
+                    if (!SKIP.contains(type) || "Oops".equals(type) && "Oops".equals(System.getProperty("only"))) { types.computeIfAbsent(type, k -> new ArrayList<>()).add(deck); }
                 }
             }
             title = line.substring(1);
