@@ -1,0 +1,231 @@
+brain 1 echohold50
+# --- dredgeplan
+# The plan of a player for LED Dredge. A dredger into the graveyard, then replace every draw; Therapies with the creatures that come
+# back; Dread Return for the kill or for more cards; and never dredge the whole library away.
+rule list.dredgers +0 card=Golgari Grave-Troll|Stinkweed Imp|Golgari Thug|Shambling Shell|Darkblast|Dakmor Salvage
+rule list.red +0 card=Mountain|Volcanic Island|Badlands|Steam Vents|Blood Crypt
+rule list.helpers +0 card=Poxwalkers|Narcomoeba|Ichorid|Prized Amalgam
+# a red land first: Looting on turn one, and haste from Anger
+rule search.battlefield +8 mydeck~Dredge; card=Volcanic Island
+rule search.battlefield +5 mydeck~Dredge; card=Mountain
+# 1 find a dredger
+rule do +70 mydeck~Dredge; card=Otherworldly Gaze; from=Hand; !ihold=$dredgers; !iburied=$dredgers
+rule do +12 mydeck~Dredge; card=Otherworldly Gaze; library>=15
+# 2 put it into the graveyard: Therapy on oneself, then Looting
+rule do +60 mydeck~Dredge; card=Cabal Therapy; from=Hand; ihold=$dredgers; !iburied=$dredgers; do.target=me; do.name=$dredgers
+rule do +50 mydeck~Dredge; card=Faithless Looting; from=Hand; library>=10
+rule do +48 mydeck~Dredge; card=Careful Study; from=Hand; library>=10
+# 3 dredge with every draw
+rule do +47 mydeck~Dredge; card=Faithless Looting; from=Graveyard; iburied=$dredgers; library>=16
+rule do +46 mydeck~Dredge; card=Cephalid Coliseum; from=Battlefield; ability~hreshold; iburied=$dredgers; library>=20; do.target=me
+rule do +45 mydeck~Dredge; card=Ox of Agonas; from=Graveyard; iburied=$dredgers; library>=20
+rule do +44 mydeck~Dredge; card=Breakthrough; from=Hand; iburied=$dredgers; library>=26
+# 4 Lion's Eye Diamond pays for the flashback, and the rest of the hand goes where it belongs
+rule do +40 mydeck~Dredge; card=Lion's Eye Diamond; from=Hand; iburied=$dredgers; iburied=Faithless Looting; library>=16
+rule do +40 mydeck~Dredge; card=Lion's Eye Diamond; from=Hand; iburied=$dredgers; iburied=Ox of Agonas; count me graveyard @any>=9; library>=20
+rule do +39 mydeck~Dredge; card=Lion's Eye Diamond; from=Battlefield; iburied=$dredgers; iburied=Faithless Looting; library>=16; do.color=R
+rule do +39 mydeck~Dredge; card=Lion's Eye Diamond; from=Battlefield; iburied=$dredgers; iburied=Ox of Agonas; count me graveyard @any>=9; library>=20; do.color=R
+rule do +38 mydeck~Dredge; card=Lion's Eye Diamond; from=Hand; ihold=$dredgers; ihold=Faithless Looting; !ihave=$red
+rule do +37 mydeck~Dredge; card=Lion's Eye Diamond; from=Battlefield; ihold=$dredgers; ihold=Faithless Looting; !ihave=$red; do.color=R
+# 5 Therapy with a creature that comes back, or that makes Zombies with Bridge from Below
+rule do +30 mydeck~Dredge; card=Cabal Therapy; from=Graveyard; ihave=$helpers; do.target=them
+rule wait -10 mydeck~Dredge; card=Cabal Therapy; from=Graveyard; !ihave=$helpers
+rule pick.sacrifice +30 mydeck~Dredge; card=Poxwalkers
+rule pick.sacrifice +20 mydeck~Dredge; card=Narcomoeba|Ichorid|Prized Amalgam
+rule pick.sacrifice -200 mydeck~Dredge; card=Ashen Rider|Ox of Agonas|Griselbrand|Archon of Cruelty; source=Cabal Therapy|Dread Return
+# 6 Dread Return: Ashen Rider if that kills now, else Ox of Agonas for more dredging
+rule do +25 mydeck~Dredge; card=Dread Return; from=Graveyard; iburied=Anger; ihave=$red; margin<=-1
+rule do +25 mydeck~Dredge; card=Dread Return; from=Graveyard; phase=Main2
+rule wait -10 mydeck~Dredge; card=Dread Return; from=Graveyard; phase=Main1
+rule pick.target +60 mydeck~Dredge; source=Dread Return; card=Ashen Rider; iburied=Anger; ihave=$red; margin>=-5
+rule pick.target +40 mydeck~Dredge; source=Dread Return; card=Ox of Agonas; library>=20
+rule pick.target +30 mydeck~Dredge; source=Dread Return; card=Ashen Rider
+rule pick.target +20 mydeck~Dredge; source=Dread Return; card=Golgari Grave-Troll
+rule pick.target +5 mydeck~Dredge; source=Dread Return; power>=3
+# what to throw away
+rule pick.discard +40 mydeck~Dredge; card=$dredgers
+rule pick.discard +30 mydeck~Dredge; card=Bridge from Below|Anger
+rule pick.discard +25 mydeck~Dredge; card=Dread Return|Cabal Therapy|Poxwalkers|Narcomoeba|Ox of Agonas|Ashen Rider|Ichorid
+rule pick.discard -5 mydeck~Dredge; card=Faithless Looting|Breakthrough|Careful Study
+rule pick.discard -10 mydeck~Dredge; type=Land; mylands<=1
+rule pick.discard -20 mydeck~Dredge; card=Lion's Eye Diamond
+rule pick.surveil +40 mydeck~Dredge; card=$dredgers|Bridge from Below|Anger|Dread Return|Cabal Therapy|Poxwalkers|Narcomoeba|Ox of Agonas|Ashen Rider|Ichorid
+rule pick.surveil -5 mydeck~Dredge; type=Land; mylands<=0; handlands<=0
+rule pick.surveil +5 mydeck~Dredge; type=Land; mylands>=2
+# Ox of Agonas eats what does nothing any more
+rule pick.exile +20 mydeck~Dredge; source=Ox of Agonas; type=Land
+rule pick.exile +15 mydeck~Dredge; source=Ox of Agonas; card=Breakthrough|Careful Study|Lion's Eye Diamond|Otherworldly Gaze
+rule pick.exile -20 mydeck~Dredge; source=Ox of Agonas; card=$dredgers|Bridge from Below
+rule pick.exile -15 mydeck~Dredge; source=Ox of Agonas; card=Dread Return|Cabal Therapy|Poxwalkers|Anger|Ashen Rider|Faithless Looting
+# the biggest dredger, while enough cards are left to draw
+rule pick.dredge +20 mydeck~Dredge; left>=8
+rule pick.dredge +5 mydeck~Dredge; dredge>=5; left>=8
+rule pick.dredge +2 mydeck~Dredge; dredge>=6; left>=8
+rule pick.dredge -50 mydeck~Dredge; left<=7
+# --- reanimator3
+# The plan of a player for Rakdos Reanimator: a huge creature into the graveyard on turn one, back into play, and Griselbrand draws at once
+rule list.fat +0 card=Griselbrand|Atraxa, Grand Unifier|Archon of Cruelty|Borborygmos Enraged|Raph & Mikey, Troublemakers|Valgavoth, Terror Eater|Koma, World-Eater
+rule list.back +0 card=Reanimate|Animate Dead|Shallow Grave|Exhume|Necromancy
+rule list.out +0 card=Faithless Looting|Cabal Therapy|Unmask|Thoughtseize|Collective Brutality|Bitter Triumph|Careful Study|Chart a Course|Hapless Researcher|Putrid Imp
+# 0 a land that is untapped now, if this turn can be the turn
+rule list.now +0 card=Badlands|Underground Sea|Swamp|Snow-Covered Swamp|Bayou|Scrubland
+rule search.battlefield +9 mydeck~Reanimator; own=Shallow Grave; card=Badlands; ihold=$back; ihold=$out; ihold=$fat; mylands<=1
+rule search.battlefield +7 mydeck~Reanimator; own=Shallow Grave; card=$now; ihold=$back; ihold=$out; ihold=$fat; mylands<=1
+rule search.battlefield +7 mydeck~Reanimator; own=Shallow Grave; card=$now; ihold=$back; iburied=$fat; mylands<=1
+rule land +9 mydeck~Reanimator; own=Shallow Grave; card=$now; ihold=$back; ihold=$out; ihold=$fat; mylands<=1
+rule land +9 mydeck~Reanimator; own=Shallow Grave; card=$now; ihold=$back; iburied=$fat; mylands<=1
+# 1 Griselbrand in play: cards for life, before anything else
+rule do +95 mydeck~Reanimator; own=Shallow Grave; card=Griselbrand; from=Battlefield; mylife>=15; library>=10; do.times=2
+rule do +95 mydeck~Reanimator; own=Shallow Grave; card=Griselbrand; from=Battlefield; mylife<=14; mylife>=10; spare>=10; library>=10; do.times=2
+rule wait -10 mydeck~Reanimator; own=Shallow Grave; card=Griselbrand; from=Battlefield; mylife<=14; spare<=9
+# 2 a huge creature is in the graveyard: bring it back
+rule do +90 mydeck~Reanimator; own=Shallow Grave; card=Lotus Petal; from=Hand; iburied=$fat; ihold=$back; mana<=1
+rule do +88 mydeck~Reanimator; own=Shallow Grave; card=Dark Ritual; from=Hand; iburied=$fat; ihold=Animate Dead|Shallow Grave|Exhume; !ihold=Reanimate; mana<=1
+rule do +86 mydeck~Reanimator; own=Shallow Grave; card=Reanimate; from=Hand; iburied=$fat; mylife>=9
+rule do +84 mydeck~Reanimator; own=Shallow Grave; card=Animate Dead|Exhume|Necromancy; from=Hand; iburied=$fat
+rule do +82 mydeck~Reanimator; own=Shallow Grave; card=Shallow Grave; from=Hand; iburied=$fat; !ihave=$fat; phase=Main1
+rule pick.target +60 mydeck~Reanimator; own=Shallow Grave; source=Reanimate|Animate Dead|Necromancy; card=Griselbrand
+rule pick.target +50 mydeck~Reanimator; own=Shallow Grave; source=Reanimate|Animate Dead|Necromancy; card=Atraxa, Grand Unifier
+rule pick.target +40 mydeck~Reanimator; own=Shallow Grave; source=Reanimate|Animate Dead|Necromancy; card=Archon of Cruelty|Valgavoth, Terror Eater|Koma, World-Eater
+rule pick.target +30 mydeck~Reanimator; own=Shallow Grave; source=Reanimate|Animate Dead|Necromancy; card=$fat
+rule pick.target -25 mydeck~Reanimator; own=Shallow Grave; source=Reanimate; card=Griselbrand; mylife<=15
+rule pick.target -25 mydeck~Reanimator; own=Shallow Grave; source=Animate Dead|Necromancy; card=Griselbrand; mylife<=7
+rule pick.target +30 mydeck~Reanimator; own=Shallow Grave; source=Reanimate|Animate Dead|Necromancy; card=Archon of Cruelty; theircreatures>=1; theircreatures<=2; attack>=4
+rule pick.target -60 mydeck~Reanimator; own=Shallow Grave; source=Reanimate; power<=4
+rule pick.target -200 mydeck~Reanimator; own=Shallow Grave; source=Reanimate|Animate Dead|Necromancy; copy>=1
+rule wait -10 mydeck~Reanimator; own=Shallow Grave; card=Reanimate; mylife<=8
+rule wait -10 mydeck~Reanimator; own=Shallow Grave; card=Reanimate; mylife<=12; ihave=$fat
+rule wait -10 mydeck~Reanimator; own=Shallow Grave; card=Thoughtseize; mylife<=5
+rule wait -10 mydeck~Reanimator; own=Shallow Grave; card=Animate Dead; mylife<=7; count me graveyard $fat>=1; theircreatures<=0; ihave=$fat
+rule wait -10 mydeck~Reanimator; own=Shallow Grave; card=Dark Ritual; !iburied=$fat; !ihold=$out
+rule wait -10 mydeck~Reanimator; own=Shallow Grave; card=Dark Ritual; !ihold=$back; !ihold=Unmask|Collective Brutality
+rule wait -10 mydeck~Reanimator; own=Shallow Grave; card=$back; !iburied=$fat; count them graveyard @Creature&@big<=0; !count me graveyard @Creature&@big>=1
+# 3 put it there: the own hand is the target
+rule do +76 mydeck~Reanimator; own=Shallow Grave; card=Lotus Petal; from=Hand; ihold=$fat; ihold=$back; ihold=$out; !iburied=$fat; !ihave=$fat; mana<=2
+rule do +74 mydeck~Reanimator; own=Shallow Grave; card=Dark Ritual; from=Hand; ihold=$fat; ihold=$back; ihold=$out; !iburied=$fat; !ihave=$fat; mana<=2
+rule do +70 mydeck~Reanimator; own=Shallow Grave; card=Cabal Therapy; from=Hand; ihold=$fat; !iburied=$fat; !ihave=$fat; do.target=me; do.name=$fat
+rule do +68 mydeck~Reanimator; own=Shallow Grave; card=Unmask; from=Hand; free>=1; count me hand Thoughtseize|Cabal Therapy|Dark Ritual|Raph & Mikey, Troublemakers|Archon of Cruelty>=1; ihold=$fat; ihold=$back; !iburied=$fat; !ihave=$fat; do.target=me
+rule do +66 mydeck~Reanimator; own=Shallow Grave; card=Thoughtseize; from=Hand; ihold=$fat; ihold=$back; !iburied=$fat; !ihave=$fat; do.target=me
+rule do +69 mydeck~Reanimator; own=Shallow Grave; card=Faithless Looting; from=Hand; library>=4
+rule do +62 mydeck~Reanimator; own=Shallow Grave; card=Faithless Looting; from=Graveyard; library>=4; !iburied=$fat
+rule do +69 mydeck~Reanimator; own=Shallow Grave; card=Careful Study; from=Hand; library>=4
+rule do +60 mydeck~Reanimator; own=Shallow Grave; card=Chart a Course; from=Hand; ihold=$fat; !iburied=$fat; library>=4; phase=Main1
+rule pick.discard -15 mydeck~Reanimator; own=Shallow Grave; card=Force of Will|Brainstorm
+rule pick.discard +50 mydeck~Reanimator; own=Shallow Grave; card=Griselbrand; !iburied=$fat
+rule pick.discard +45 mydeck~Reanimator; own=Shallow Grave; card=Atraxa, Grand Unifier; !iburied=$fat
+rule pick.discard +40 mydeck~Reanimator; own=Shallow Grave; card=$fat
+rule pick.discard -30 mydeck~Reanimator; own=Shallow Grave; card=$back
+rule pick.discard -20 mydeck~Reanimator; own=Shallow Grave; card=Dark Ritual|Lotus Petal
+rule pick.discard +10 mydeck~Reanimator; own=Shallow Grave; type=Land; mylands>=2
+rule pick.exile +20 mydeck~Reanimator; own=Shallow Grave; source=Unmask; card=Thoughtseize|Cabal Therapy|Dark Ritual
+rule pick.exile +15 mydeck~Reanimator; own=Shallow Grave; source=Unmask; card=Raph & Mikey, Troublemakers|Archon of Cruelty|Unmask
+rule pick.exile -20 mydeck~Reanimator; own=Shallow Grave; source=Unmask; card=Griselbrand|Atraxa, Grand Unifier
+rule pick.exile -40 mydeck~Reanimator; own=Shallow Grave; source=Unmask; card=$back
+# no way to throw the creature away, or none to bring it back: no plan, a new hand
+rule keep -8 mydeck~Reanimator; own=Shallow Grave; hand.size>=6; !ihold=$out
+rule keep -8 mydeck~Reanimator; own=Shallow Grave; hand.size>=6; !ihold=$back; !ihold=Faithless Looting
+rule keep +5 mydeck~Reanimator; own=Shallow Grave; hand.size>=6; ihold=$out; ihold=$back; hand.lands>=1
+rule keep +5 mydeck~Reanimator; own=Shallow Grave; hand.size>=6; ihold=Faithless Looting; hand.lands>=1
+# 4 the creature is in play: now the hand of the opponent
+rule do +40 mydeck~Reanimator; own=Shallow Grave; card=Unmask; from=Hand; free>=1; ihave=$fat; do.target=them
+rule do +38 mydeck~Reanimator; own=Shallow Grave; card=Thoughtseize; from=Hand; ihave=$fat; mylife>=7; do.target=them
+rule pick.surveil +40 mydeck~Reanimator; own=Shallow Grave; card=$fat; !iburied=$fat
+rule pick.surveil -30 mydeck~Reanimator; own=Shallow Grave; card=$back
+rule pick.surveil -10 mydeck~Reanimator; own=Shallow Grave; type=Land; mylands<=1; handlands<=0
+# --- storm
+rule list.free +0 card=Lotus Petal|Lion's Eye Diamond|Chrome Mox|Mox Opal
+rule list.nomox +0 card=Lotus Petal|Lion's Eye Diamond|Mox Opal
+rule list.rituals +0 card=Dark Ritual|Rite of Flame|Cabal Ritual|Seething Song
+rule list.blue +0 card=Island|Underground Sea|Volcanic Island|Tundra|Tropical Island|Undercity Sewers|Flooded Strand|Polluted Delta|Misty Rainforest|Scalding Tarn
+rule respond +60 mydeck~TES|EPIC|Epic|Storm; card=Lotus Petal|Lion's Eye Diamond; from=Battlefield; stack=Gaea's Will; stack.mine=1; do.color=B
+rule pick.sacrifice +40 mydeck~TES|EPIC|Epic|Storm; source=Beseech the Mirror; is=@tapped
+rule pick.sacrifice +30 mydeck~TES|EPIC|Epic|Storm; source=Beseech the Mirror; card=Lotus Petal
+rule pick.sacrifice +20 mydeck~TES|EPIC|Epic|Storm; source=Beseech the Mirror; card=Chrome Mox|Mox Opal
+rule pick.sacrifice +10 mydeck~TES|EPIC|Epic|Storm; source=Beseech the Mirror; card=Lion's Eye Diamond
+rule pick.sacrifice -50 mydeck~TES|EPIC|Epic|Storm; source=Beseech the Mirror; card=Lion's Eye Diamond
+rule pick.imprint +220 mydeck~TES|EPIC|Epic|Storm; card=Burning Wish; ihold=Gamble
+rule pick.imprint +220 mydeck~TES|EPIC|Epic|Storm; card=Beseech the Mirror; ihold=Burning Wish; ihave=Lion's Eye Diamond
+rule pick.imprint -200 mydeck~TES|EPIC|Epic|Storm; card=$rituals|Tendrils of Agony|Echo of Eons
+rule pick.imprint -200 mydeck~TES|EPIC|Epic|Storm; card=Beseech the Mirror|Burning Wish|Gamble
+rule pick.imprint +15 mydeck~TES|EPIC|Epic|Storm; card=Veil of Summer|Hexing Squelcher|Song of Creation|Runehorn Hellkite
+# --- sneakfast
+rule list.key +0 card=Show and Tell|Omniscience|Sneak Attack|Emrakul, the Aeons Torn|Atraxa, Grand Unifier
+rule list.engine +0 card=Sneak Attack|Omniscience
+rule list.big +0 card=Atraxa, Grand Unifier|Emrakul, the Aeons Torn|Griselbrand|Omniscience
+rule list.nowblue +0 card=Volcanic Island|Island|Steam Vents
+rule list.pieces +0 card=Show and Tell|Sneak Attack|Omniscience|Emrakul, the Aeons Torn|Atraxa, Grand Unifier|Griselbrand|Archon of Cruelty
+rule list.fast +0 card=Ancient Tomb|City of Traitors
+rule list.spells +0 card=Show and Tell|Sneak Attack
+# the faster the slam the better (a player's advice): 7 cards without any piece won 45 % (707 games), 6 cards 51 % (1,864)
+rule keep -8 mydeck~Sneak; hand.size>=7; !ihold=$pieces
+rule keep +4 mydeck~Sneak; ihold=$fast; ihold=$spells; ihold=$big
+rule land +20 mydeck~Sneak; card=$fast; ihold=Lotus Petal|Simian Spirit Guide; ihold=Show and Tell; ihold=$big; mylands<=0
+rule land +20 mydeck~Sneak; card=$fast; ihold=$spells; ihold=$big; mylands>=1; mylands<=3; !ihave=$fast
+rule do +84 mydeck~Sneak|Omni; card=Lotus Petal; from=Hand; ihold=Show and Tell; ihold=$big; mana>=2; mana<=2; phase=Main1
+rule do +80 mydeck~Sneak|Omni; card=Show and Tell; from=Hand; ihold=$big; !ihave=Sneak Attack; !ihave=Omniscience
+rule do +78 mydeck~Sneak|Omni; card=Sneak Attack; from=Hand; ihold=Atraxa, Grand Unifier|Emrakul, the Aeons Torn|Griselbrand; !ihave=Sneak Attack
+rule search.battlefield +9 mydeck~Sneak|Omni; card=$nowblue; ihold=Show and Tell|Sneak Attack; mylands>=2; mylands<=4
+# which 7 cards win less than a new hand: from the opening hands of the test games
+# --- early
+# a creature that grows each turn dies before anything else is cast
+rule list.removal +0 card=Swords to Plowshares|Fatal Push|Lightning Bolt|Galvanic Discharge|Unholy Heat|Erode|Bitter Triumph|Snuff Out
+rule list.snowball +0 card=Ocelot Pride|Guide of Souls|Ajani, Nacatl Pariah|Badgermole Cub|Ragavan, Nimble Pilferer|Dragon's Rage Channeler|Delver of Secrets|Tamiyo, Inquisitive Student|Psychic Frog|Orcish Bowmasters|Stoneforge Mystic|Voice of Victory|Heritage Druid|Priest of Titania|Goblin Welder|Goblin Engineer|Elvish Reclaimer|Phelia, Exuberant Shepherd|Eldrazi Linebreaker|Glaring Fleshraker|Thought-Knot Seer|It That Heralds the End|Wastescape Battlemage|Amped Raptor|Agate Instigator|Moonshadow
+rule do +25 card=Swords to Plowshares|Fatal Push|Erode; from=Hand; count them battlefield $snowball>=1; do.target=$snowball
+rule do +24 card=Lightning Bolt|Galvanic Discharge|Unholy Heat; from=Hand; count them battlefield $snowball&@left3>=1; do.target=$snowball&@left3
+# Cephalid Breakfast
+rule list.pilot +0 card=Nomads en-Kor|Shuko
+rule do +90 card=$pilot; from=Battlefield; ihave=Cephalid Illusionist; library>=4; do.target=Cephalid Illusionist; do.times=30; own=Thassa's Oracle
+rule do +80 card=Dread Return; from=Graveyard; library<=6; count me graveyard Thassa's Oracle>=1; do.target=Thassa's Oracle
+rule pick.sacrifice +60 source=Dread Return|Cabal Therapy; card=Narcomoeba|Nomads en-Kor|Cephalid Illusionist
+# --- lands3
+# Maze of Ith stops the big attacker; Crop Rotation and the land drop finish Marit Lage
+rule list.mystage +0 card=Thespian's Stage
+rule land +25 mydeck~Lands; card=Maze of Ith; attack>=3; !ihave=Maze of Ith; mylands>=2
+rule land +14 mydeck~Lands; card=Maze of Ith; attack>=9; mylands>=3
+rule land +30 mydeck~Lands; card=Dark Depths; ihave=$mystage; !ihave=Dark Depths; mylands>=3
+rule land +22 mydeck~Lands; card=Thespian's Stage; ihave=Dark Depths; !ihave=$mystage; mylands>=1
+rule do +60 mydeck~Lands; card=Crop Rotation; from=Hand; ihave=$mystage; !ihave=Dark Depths; !ihold=Dark Depths; count me library Dark Depths>=1; mana>=4
+rule do +60 mydeck~Lands; card=Crop Rotation; from=Hand; ihave=Dark Depths; !ihave=$mystage; !ihold=$mystage; count me library $mystage>=1; mana>=4
+rule search.battlefield +40 mydeck~Lands; card=Thespian's Stage; ihave=Dark Depths; !ihave=$mystage
+rule search.battlefield +40 mydeck~Lands; card=Dark Depths; ihave=$mystage; !ihave=Dark Depths
+rule pick.sacrifice -200 mydeck~Lands; card=Dark Depths|Thespian's Stage; source=Crop Rotation
+rule pick.sacrifice +20 mydeck~Lands; is=@tapped; source=Crop Rotation
+rule pick.sacrifice +10 mydeck~Lands; card=Bojuka Bog|Forest; source=Crop Rotation
+# --- wasteland
+# the lands that make two mana die first, while the opponent has few
+rule list.fastland +0 card=Eldrazi Temple|Ancient Tomb|Eye of Ugin|City of Traitors|Gaea's Cradle|Planar Nexus|Urza's Workshop|Mishra's Workshop
+rule land +18 card=Wasteland; theyhave=$fastland; theirlands<=4; mylands>=1; !mydeck~Lands
+rule do +40 card=Wasteland; from=Battlefield; ability~Destroy; theyhave=$fastland; theirlands<=4; mylands>=2; do.target=$fastland
+# --- one land and a cheap spell that finds the next
+rule keep +5 hand.size>=6; hand.lands=1; ihold=Ponder|Brainstorm|Preordain; hand.cheap>=3; !mydeck~Reanimator
+# --- the Karn of the opponent stops the own lands too, as soon as Mycosynth Lattice makes them artifacts
+rule wait -10 card=Mycosynth Lattice; from=Hand; theyhave=Karn, the Great Creator
+# --- The One Ring: the original AI does not cast it
+rule do +22 card=The One Ring; from=Hand; !ihave=The One Ring; !theirdeck~Eldrazi; !theirdeck~Energy
+# --- against fast creatures it is one turn without an attack (a player's advice), so it waits for an attack that hurts
+rule do +22 card=The One Ring; from=Hand; !ihave=The One Ring; theirdeck~Eldrazi; attack>=4
+rule do +22 card=The One Ring; from=Hand; !ihave=The One Ring; theirdeck~Energy; attack>=4
+# --- a second One Ring: protection again, no burden; the old one goes
+rule do +20 card=The One Ring; from=Hand; ihave=The One Ring; ringturns<=4
+rule do +20 card=The One Ring; from=Hand; ihave=The One Ring; attack>=5; count me battlefield The One Ring&@tapped>=1
+number ring.turns 4
+# --- Marit Lage: Dark Depths comes as soon as the copy can be paid, and the copy before any other spell
+rule land +31 mydeck~Lands; card=Dark Depths; ihave=$mystage; !ihave=Dark Depths; !theyhave=Karakas; mana>=3
+rule do +75 mydeck~Lands; card=Thespian's Stage; from=Battlefield; ability~copy; ihave=Dark Depths; !theyhave=Karakas; do.target=Dark Depths
+rule wait -10 mydeck~Lands; card=Thespian's Stage; from=Battlefield; ability~copy; ihold=Dark Depths; !ihave=Dark Depths
+# --- Wasteland against Marit Lage: with the trigger on the stack both lands are gone (a player's advice)
+rule respond +95 card=Wasteland|Strip Mine|Ghost Quarter; from=Battlefield; ability~estroy; stack=Dark Depths; stack.mine=0; do.target=Dark Depths
+rule wait -10 card=Wasteland|Strip Mine|Ghost Quarter; from=Battlefield; ability~estroy; theyhave=Dark Depths; theyhave=Thespian's Stage
+# --- echolock: Hullbreacher or Narset first, then seven new cards that the opponent does not get
+rule list.lock +0 card=Hullbreacher|Narset, Parter of Veils
+rule list.wheel +0 card=Echo of Eons|Day's Undoing
+rule do +92 own=$lock; own=Echo of Eons; card=Lotus Petal|Mox Opal|Chrome Mox; from=Hand; ihold=$lock; !ihave=$lock; mana>=2; phase=Main1
+rule do +90 own=$lock; own=Echo of Eons; card=$lock; from=Hand; !ihave=$lock; phase=Main1
+rule do +89 own=$lock; own=Echo of Eons; card=Lotus Petal|Mox Opal|Lion's Eye Diamond; from=Hand; ihave=$lock; ihold=$wheel; phase=Main1
+rule do +88 own=$lock; own=Echo of Eons; card=Echo of Eons; from=Graveyard; ihave=$lock; phase=Main1
+rule do +87 own=$lock; own=Echo of Eons; card=Echo of Eons; from=Hand; ihave=$lock; phase=Main1
+rule do +86 own=$lock; own=Echo of Eons; card=Day's Undoing; from=Hand; ihave=$lock; phase=Main1
+rule do +85 own=$lock; own=Echo of Eons; card=Lion's Eye Diamond; from=Battlefield; ihave=$lock; ihold=Echo of Eons; phase=Main1; do.color=U
+rule wait -10 own=$lock; own=Echo of Eons; card=Day's Undoing; !ihave=$lock; ihold=$lock
+number storm.reckless 50
+end
