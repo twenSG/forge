@@ -23,6 +23,7 @@ public class DigUntilAi extends SpellAbilityAi {
      * script has them: aimed at the opponent. The card scripts are not touched.
      */
     private static boolean millsSelf(final Player ai, final SpellAbility sa) {
+        if (forge.ai.rival.Rival.millsItself(ai)) { return true; }
         return sa.getHostCard() != null
                 && AiCardLists.has(AiCardLists.Role.SELF_MILL_OUTLET, sa.getHostCard())
                 && ai.getController() instanceof PlayerControllerAi

@@ -947,6 +947,8 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public CardCollectionView tuckCardsViaMulligan(CardCollectionView hand, int cardsToReturn) {
+        final CardCollectionView rivalBottom = forge.ai.rival.Rival.bottoms(player, hand, cardsToReturn);
+        if (rivalBottom != null) { return rivalBottom; }
         if (brains.useSmartMulligan()) {
             try {
                 return CardCollection.getView(OpeningHand.toBottom(player, hand, cardsToReturn,

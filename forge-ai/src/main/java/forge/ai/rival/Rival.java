@@ -45,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQUGV");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQUGVP");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -570,6 +570,10 @@ public final class Rival {
         if (storm != null) {
             return storm;
         }
+        final SpellAbility oops = oops(ai) ? guard(() -> OopsLine.next(ai, canCast), null) : null;
+        if (oops != null) {
+            return oops;
+        }
         final SpellAbility plan = guard(() -> Plans.next(ai, canCast), null);
         if (plan != null) {
             return plan;
@@ -738,7 +742,22 @@ public final class Rival {
 
     /** Whether to pay for an effect of the own spell that the original AI would leave out: Wrath of the Skies. */
     public static boolean pays(final Player ai, final SpellAbility sa) {
-        return has("D") && plays(ai) && guard(() -> Defence.isOwnWrath(ai, sa), false);
+        return has("D") && plays(ai) && guard(() -> Defence.isOwnWrath(ai, sa), false) || oops(ai) && guard(() -> OopsLine.pays(ai, sa), false);
+    }
+
+    /** Whether {@link OopsLine} plays the deck. */
+    private static boolean oops(final Player ai) {
+        return has("P") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> OopsLine.isDeck(ai), false);
+    }
+
+    /** Balustrade Spy: the own library, because the win follows. */
+    public static boolean millsItself(final Player ai) {
+        return oops(ai) && guard(() -> OopsLine.millsItself(ai), false);
+    }
+
+    /** The cards of the opening hand that go to the bottom, or null for the original choice. */
+    public static CardCollectionView bottoms(final Player ai, final CardCollectionView hand, final int amount) {
+        return amount > 0 && oops(ai) ? guard(() -> OopsLine.bottoms(ai, hand, amount), null) : null;
     }
 
     /** A number to choose for an own spell, or -1 for the original choice. */
@@ -820,6 +839,11 @@ public final class Rival {
         if (destination == ZoneType.Exile && origin.contains(ZoneType.Hand) && storms(ai) && guard(() -> StormPlan.imprintsNothing(ai), false)) {
             takesNone = true;
             return null;
+        }
+        final Card forOops = oops(ai) ? guard(() -> OopsLine.choose(ai, destination, origin, options), null) : null;
+        if (forOops != null) {
+            fromTheBrain = true;
+            return forOops;
         }
         final Card wanted = guard(() -> searches(ai, destination, origin, options), null);
         if (wanted != null) {
@@ -1006,6 +1030,9 @@ public final class Rival {
         if (!plays(ai)) {
             return null;
         }
+        if (oops(ai)) {
+            return guard(() -> OopsLine.keeps(ai, cardsToReturn), null);
+        }
         final Boolean rule = Brain.hasRules("keep") ? guard(() -> Brain.keeps(ai, cardsToReturn), null) : null;
         if (rule == null && cardsToReturn == 0 && has("H", ai) && guard(() -> Brain.mulls(ai), false)) {
             return Boolean.FALSE;
@@ -1084,6 +1111,7 @@ public final class Rival {
             return true; //enough mana to keep it: Quantum Riddler
         }
         return waitsForCombat(ai, sa) || waitsForTheBrain(ai, sa)
+                || oops(ai) && guard(() -> OopsLine.waits(ai, sa), false)
                 || storms(ai) && guard(() -> StormPlan.waits(ai, sa), false)
                 || plays(ai) && Marked.waits(sa)
                 || plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Plans.waits(ai, sa), false)

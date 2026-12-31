@@ -428,6 +428,20 @@ final class Plans {
     // ---------------------------------------------------------------------------------------------------------- choices
 
     /** The name for a spell of the plan that asks for one, or null. A card in the own hand if the spell aims at it. */
+    static void names(final Player ai, final String card, final String name, final String target) {
+        NAMES.put(ai, new String[] {card, name, target});
+    }
+
+    /** The part of a spell that has a target, or null. */
+    static SpellAbility targeting(final SpellAbility sa) {
+        for (SpellAbility part = sa; part != null; part = part.getSubAbility()) {
+            if (part.usesTargeting()) {
+                return part;
+            }
+        }
+        return null;
+    }
+
     static String name(final Player ai, final SpellAbility sa) {
         final String[] wanted = NAMES.remove(ai);
         if (wanted == null || sa.getHostCard() == null || !sa.getHostCard().getName().equals(wanted[0])) {

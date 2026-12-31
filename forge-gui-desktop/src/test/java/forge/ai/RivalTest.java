@@ -2230,6 +2230,52 @@ public class RivalTest extends AITest {
         playsOn();
     }
 
+    private String oops(final String... hand) {
+        final java.util.List<String> deck = new ArrayList<>(java.util.Arrays.asList("Agadeem's Awakening", "Agadeem's Awakening", "Agadeem's Awakening", "Agadeem's Awakening", "Balustrade Spy", "Balustrade Spy",
+                "Balustrade Spy", "Balustrade Spy", "Boggart Trawler", "Boggart Trawler", "Bridge from Below", "Cabal Ritual", "Cabal Ritual", "Cabal Therapy", "Cabal Therapy", "Dark Ritual", "Dark Ritual",
+                "Dread Return", "Elvish Spirit Guide", "Elvish Spirit Guide", "Fell the Profane", "Fell the Profane", "Lively Dirge", "Lively Dirge", "Lotus Petal", "Lotus Petal", "Memory's Journey", "Narcomoeba",
+                "Narcomoeba", "Poxwalkers", "Poxwalkers", "Simian Spirit Guide", "Simian Spirit Guide", "Thassa's Oracle", "Thoughtseize", "Chrome Mox"));
+        for (final String name : hand) {
+            deck.remove(name);
+            hand(name);
+        }
+        for (final String name : deck) { addCardToZone(name, ai, ZoneType.Library); }
+        for (int i = 0; i < 20; i++) { addCardToZone("Island", opponent, ZoneType.Library); }
+        awake();
+        return playsOn() + " | " + game.getOutcome();
+    }
+
+    @Test
+    public void oopsSpyOnTurnOne() {
+        final String did = oops("Agadeem's Awakening", "Dark Ritual", "Elvish Spirit Guide", "Balustrade Spy", "Boggart Trawler");
+        AssertJUnit.assertTrue(did, game.isGameOver() && !ai.hasLost());
+    }
+
+    @Test
+    public void oopsLivelyDirgeOnTurnOne() {
+        final String did = oops("Fell the Profane", "Dark Ritual", "Lotus Petal", "Simian Spirit Guide", "Lively Dirge");
+        AssertJUnit.assertTrue(did, game.isGameOver() && !ai.hasLost());
+    }
+
+    @Test
+    public void oopsWithTheOracleInHand() {
+        final String did = oops("Boggart Trawler", "Dark Ritual", "Lotus Petal", "Thassa's Oracle", "Balustrade Spy", "Narcomoeba");
+        AssertJUnit.assertTrue(did, game.isGameOver() && !ai.hasLost());
+    }
+
+    @Test
+    public void oopsChromeMoxAndCabalRitual() {
+        final String did = oops("Chrome Mox", "Boggart Trawler", "Cabal Ritual", "Balustrade Spy", "Elvish Spirit Guide", "Boggart Trawler");
+        AssertJUnit.assertTrue(did, game.isGameOver() && !ai.hasLost());
+    }
+
+    @Test
+    public void oopsWaits() {
+        final String did = oops("Dark Ritual", "Elvish Spirit Guide", "Lotus Petal", "Thoughtseize", "Narcomoeba");
+        AssertJUnit.assertFalse(did, did.contains("Lotus Petal"));
+        AssertJUnit.assertEquals(Boolean.FALSE, Rival.keepsHand(ai, 0));
+    }
+
     @Test
     public void wishclawTalismanFindsTheWin() {
         blackStorm();
