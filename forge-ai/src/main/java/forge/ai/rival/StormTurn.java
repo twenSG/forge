@@ -195,6 +195,7 @@ final class StormTurn {
     private final int samples, nodesPerSample;
     private final double afterEcho;
     private int nodes, limit;
+    private boolean late; //the time is up: every search ends
     private final long seed;
     private Map<String, Line> known = new HashMap<>();
     private boolean inside; //after the first Echo of Eons
@@ -235,7 +236,8 @@ final class StormTurn {
     }
 
     private boolean isOver() {
-        return nodes > limit || (nodes & 255) == 0 && System.currentTimeMillis() > until;
+        late |= (nodes & 63) == 0 && System.currentTimeMillis() > until;
+        return late || nodes > limit;
     }
 
     // ------------------------------------------------------------------------------------------------------- mana
