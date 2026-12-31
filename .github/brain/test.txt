@@ -1,4 +1,4 @@
-brain 1 2026-12-31-test-1
+brain 1 2026-12-31-test-2
 # --- dredgeplan
 # The plan of a player for LED Dredge. A dredger into the graveyard, then replace every draw; Therapies with the creatures that come
 # back; Dread Return for the kill or for more cards; and never dredge the whole library away.
@@ -201,7 +201,10 @@ rule keep +5 hand.size>=6; hand.lands=1; ihold=Ponder|Brainstorm|Preordain; hand
 # --- the Karn of the opponent stops the own lands too, as soon as Mycosynth Lattice makes them artifacts
 rule wait -10 card=Mycosynth Lattice; from=Hand; theyhave=Karn, the Great Creator
 # --- The One Ring: the original AI does not cast it
-rule do +22 card=The One Ring; from=Hand; !ihave=The One Ring
+rule do +22 card=The One Ring; from=Hand; !ihave=The One Ring; !theirdeck~Eldrazi; !theirdeck~Energy
+# --- against fast creatures it is one turn without an attack (a player's advice), so it waits for an attack that hurts
+rule do +22 card=The One Ring; from=Hand; !ihave=The One Ring; theirdeck~Eldrazi; attack>=4
+rule do +22 card=The One Ring; from=Hand; !ihave=The One Ring; theirdeck~Energy; attack>=4
 # --- a second One Ring: protection again, no burden; the old one goes
 rule do +20 card=The One Ring; from=Hand; ihave=The One Ring; ringturns<=4
 rule do +20 card=The One Ring; from=Hand; ihave=The One Ring; attack>=5; count me battlefield The One Ring&@tapped>=1
