@@ -1350,6 +1350,34 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals("Ensnaring Bridge", karnFinds(6));
     }
 
+    private static final String[] LAGE = {"rule list.mystage +0 card=Thespian's Stage",
+            "rule land +31 card=Dark Depths; ihave=$mystage; !ihave=Dark Depths; !theyhave=Karakas; mana>=3",
+            "rule do +75 card=Thespian's Stage; from=Battlefield; ability~copy; ihave=Dark Depths; !theyhave=Karakas; do.target=Dark Depths",
+            "rule wait -10 card=Thespian's Stage; from=Battlefield; ability~copy; ihold=Dark Depths; !ihave=Dark Depths"};
+
+    @Test
+    public void theCopyOfDarkDepthsComesFirst() {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain(LAGE)));
+        addCards("Forest", 2, ai);
+        addCard("Thespian's Stage", ai);
+        addCard("Dark Depths", ai).setCounters(forge.game.card.CounterEnumType.ICE, 10);
+        hand("Exploration");
+        awake();
+        isAimedAt(chosen(), "Thespian's Stage", "Dark Depths");
+    }
+
+    @Test
+    public void theStageWaitsForDarkDepthsInTheHand() {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain(LAGE)));
+        addCards("Forest", 2, ai);
+        addCard("Ancient Tomb", ai);
+        addCard("Thespian's Stage", ai);
+        hand("Dark Depths");
+        awake();
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertFalse(sa != null && sa.getHostCard().getName().equals("Thespian's Stage"));
+    }
+
     @Test
     public void karnFindsCityscapeLeveler() {
         addCards("Reality Smasher", 2, opponent);
