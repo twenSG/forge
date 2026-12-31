@@ -44,7 +44,7 @@ public class RepeatAi extends SpellAbilityAi {
     @Override
     public boolean confirmAction(Player player, SpellAbility sa, PlayerActionConfirmMode mode, String message, Map<String, Object> params) {
       //TODO add logic to have computer make better choice (ArsenalNut)
-        return false;
+        return forge.ai.rival.Rival.another(player, sa);
     }
 
     @Override

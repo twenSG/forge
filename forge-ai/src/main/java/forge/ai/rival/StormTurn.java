@@ -16,7 +16,7 @@ final class StormTurn {
     /** Colors as bits: W 1, U 2, B 4, R 8, G 16, colorless 32. */
     static final int W = 1, U = 2, B = 4, R = 8, G = 16, C = 32, ANY = 31;
 
-    enum Kind { LED, PETAL, CHROME, OPAL, FREE, RITUAL, RITE, CABAL, SEETHING, GUIDE, ECHO, WISH, GAMBLE, BESEECH, WILL, INFERNAL, TENDRILS, EMPTY, FILL, LAND, OTHER }
+    enum Kind { LED, PETAL, CHROME, OPAL, FREE, RITUAL, RITE, CABAL, SEETHING, GUIDE, ECHO, WISH, GAMBLE, BESEECH, WILL, INFERNAL, TENDRILS, EMPTY, NAUSEAM, CLAW, FLAMES, FILL, LAND, OTHER }
 
     /** A card by name. */
     static final class Type {
@@ -24,6 +24,7 @@ final class StormTurn {
         final Kind kind;
         final int colors, mana, amount; //its own colors; for lands what it makes and how much
         final int generic, need; //the cost of a cheap spell: generic mana and one colored mana
+        int cost; //the mana value, for Ad Nauseam
 
         Type(final String name0, final Kind kind0, final int colors0, final int mana0, final int amount0, final int generic0, final int need0) {
             name = name0;
@@ -56,13 +57,16 @@ final class StormTurn {
             case "Infernal Tutor": return Kind.INFERNAL;
             case "Tendrils of Agony": return Kind.TENDRILS;
             case "Empty the Warrens": return Kind.EMPTY;
+            case "Ad Nauseam": return Kind.NAUSEAM;
+            case "Wishclaw Talisman": return Kind.CLAW;
+            case "Past in Flames": return Kind.FLAMES;
             default: return null;
         }
     }
 
     /** A step: what to do with which card, and what the choices are. */
     static final class Step {
-        final String act, card, choice; //act: land, cast, crack, tap
+        final String act, card, choice; //act: land, cast, crack, tap, claw
         final boolean graveyard;
 
         Step(final String act0, final String card0, final String choice0, final boolean graveyard0) {
@@ -84,7 +88,9 @@ final class StormTurn {
         int[] taps = new int[64]; //untapped lands and Moxen by the colors that they make
         int[] pool = new int[6];
         int leds, petals, opals, otherArtifacts; //untapped Diamonds, Petals; Mox Opal that is untapped; all other artifacts in play
-        int storm, life;
+        int claws; //Wishclaw Talisman that is untapped
+        int[] flash; //after Past in Flames: what can be cast from the graveyard
+        int storm, life, own = 20;
         boolean opalInPlay, land, will, safe; //safe: Veil of Summer or a discard spell this turn
         int petalId = -1, ledId = -1; //for the graveyard
 
@@ -93,6 +99,22 @@ final class StormTurn {
             grave = new int[n];
             library = new int[n];
             side = new int[n];
+        }
+
+        /** What can be cast from the graveyard. */
+        int[] yard() {
+            if (will || flash == null) {
+                return grave;
+            }
+            final int[] cards = new int[grave.length];
+            for (int i = 0; i < cards.length; i++) {
+                cards[i] = Math.min(grave[i], flash[i]);
+            }
+            return cards;
+        }
+
+        boolean fromYard() {
+            return will || flash != null;
         }
 
         /** With zones of its own. */
@@ -115,8 +137,11 @@ final class StormTurn {
             s.petals = petals;
             s.opals = opals;
             s.otherArtifacts = otherArtifacts;
+            s.claws = claws;
+            s.flash = flash == null ? null : flash.clone();
             s.storm = storm;
             s.life = life;
+            s.own = own;
             s.opalInPlay = opalInPlay;
             s.land = land;
             s.will = will;
@@ -127,12 +152,12 @@ final class StormTurn {
         }
 
         int artifacts() {
-            return leds + petals + otherArtifacts + (opalInPlay ? 1 : 0);
+            return leds + petals + claws + otherArtifacts + (opalInPlay ? 1 : 0);
         }
 
         String key() {
             return Arrays.toString(hand) + Arrays.toString(grave) + Arrays.toString(pool) + tapKey() + leds + "," + petals + "," + opals + "," + otherArtifacts + "," + storm
-                    + (opalInPlay ? "o" : "") + (land ? "l" : "") + (will ? "w" : "") + (safe ? "s" : "") + side(side);
+                    + (opalInPlay ? "o" : "") + (land ? "l" : "") + (will ? "w" : "") + (safe ? "s" : "") + side(side) + "c" + claws + (flash == null ? "" : Arrays.toString(flash));
         }
 
         private String tapKey() {
@@ -161,7 +186,7 @@ final class StormTurn {
         }
     }
 
-    static final List<String> SAFE = Arrays.asList("Veil of Summer", "Thoughtseize", "Duress", "Hexing Squelcher");
+    static final List<String> SAFE = Arrays.asList("Veil of Summer", "Thoughtseize", "Duress", "Hexing Squelcher", "Silence", "Defense Grid");
     private static final Line NOTHING = new Line(0, new ArrayList<>());
 
     final List<Type> types;
@@ -334,6 +359,9 @@ final class StormTurn {
         final State next = s.copy();
         if (graveyard) {
             next.grave[id]--;
+            if (next.flash != null && next.flash[id] > 0) {
+                next.flash[id]--;
+            }
         } else {
             next.hand[id]--;
         }
@@ -372,9 +400,10 @@ final class StormTurn {
         }
         Line best = NOTHING;
         final int tendrils = id(Kind.TENDRILS), echo = id(Kind.ECHO), led = id(Kind.LED), will = id(Kind.WILL);
-        for (int zone = 0; zone < (s.will ? 2 : 1); zone++) {
+        final int nauseam = id(Kind.NAUSEAM), flames = id(Kind.FLAMES), beseeches = id(Kind.BESEECH);
+        for (int zone = 0; zone < (s.fromYard() ? 2 : 1); zone++) {
             final boolean yard = zone == 1;
-            final int[] cards = yard ? s.grave : s.hand;
+            final int[] cards = yard ? s.yard() : s.hand;
             // the kill
             if (has(cards, tendrils) > 0 && 2 * (s.storm + 1) >= s.life && pay(s, 2, B, 2) != null) {
                 return better(NOTHING, new Line(1, new ArrayList<>()), 1, new Step("cast", types.get(tendrils).name, null, yard));
@@ -442,7 +471,7 @@ final class StormTurn {
                     case WISH:
                         final State wish = pay(s, 1, R, 1);
                         if (wish != null) {
-                            best = tutor(best, wish, id, yard, s.side, new int[] {tendrils, echo, id(Kind.EMPTY)}, 0);
+                            best = tutor(best, wish, id, yard, s.side, new int[] {tendrils, echo, id(Kind.EMPTY), beseeches, nauseam, flames}, 0);
                         }
                         break;
                     case GAMBLE:
@@ -454,13 +483,41 @@ final class StormTurn {
                     case INFERNAL:
                         final State infernal = pay(s, 1, B, 1);
                         if (infernal != null) {
-                            best = tutor(best, infernal, id, yard, s.library, new int[] {tendrils, echo, led}, 2);
+                            best = tutor(best, infernal, id, yard, s.library, new int[] {tendrils, echo, led, nauseam, flames, beseeches}, 2);
                         }
                         break;
                     case BESEECH:
                         final State beseech = pay(s, 1, B, 3);
                         if (beseech != null) {
                             best = beseech(best, beseech, id, yard, tendrils, will, echo, led);
+                        }
+                        break;
+                    case CLAW:
+                        final State claw = pay(s, 1, B, 1);
+                        if (claw != null) {
+                            final State next = take(claw, id, yard);
+                            next.storm++;
+                            next.claws++;
+                            best = better(best, search(next), 1, new Step("cast", type.name, null, yard));
+                        }
+                        break;
+                    case FLAMES:
+                        final State fire = pay(s, 3, R, 1);
+                        if (fire != null) {
+                            final State next = take(fire, id, yard);
+                            next.storm++;
+                            next.flash = spells(next.grave);
+                            used(next, id, yard);
+                            best = better(best, search(next), passes(s), new Step("cast", type.name, null, yard));
+                        }
+                        break;
+                    case NAUSEAM:
+                        final State five = pay(s, 3, B, 2);
+                        if (five != null) {
+                            final State next = take(five, id, yard);
+                            next.storm++;
+                            used(next, id, yard);
+                            best = better(best, nauseam(next), passes(s), new Step("cast", type.name, null, yard));
                         }
                         break;
                     case EMPTY:
@@ -489,15 +546,48 @@ final class StormTurn {
                 best = better(best, echo(paid, true), passes(s), new Step("cast", types.get(echo).name, null, true));
             }
         }
+        if (best.value < 1 && !s.will && has(s.grave, flames) > 0) {
+            final State paid = pay(s, 4, R, 1);
+            if (paid != null) {
+                final State next = take(paid, flames, true);
+                next.storm++;
+                next.flash = spells(next.grave);
+                best = better(best, search(next), passes(s), new Step("cast", types.get(flames).name, null, true));
+            }
+        }
+        // Wishclaw Talisman in play
+        if (best.value < 1 && s.claws > 0) {
+            final State paid = pay(s, 1, B, 0);
+            if (paid != null) {
+                paid.claws--;
+                best = tutor(best, paid, id(Kind.CLAW), false, s.library, new int[] {tendrils, echo, led, nauseam, flames, beseeches}, 3);
+            }
+        }
         // a Diamond: the hand goes to the graveyard
-        if (best.value < 1 && s.leds > 0 && (has(s.grave, echo) > 0 || has(s.hand, echo) > 0 || s.will)) {
-            for (final int color : s.will ? new int[] {1, 2, 3} : new int[] {1}) {
+        final boolean empty = Arrays.stream(s.hand).sum() == 0 && (s.claws > 0 || has(s.grave, flames) > 0);
+        if (best.value < 1 && s.leds > 0 && (has(s.grave, echo) > 0 || has(s.hand, echo) > 0 || s.fromYard() || empty)) {
+            for (final int color : s.fromYard() || empty ? new int[] {1, 2, 3} : new int[] {1}) {
                 final State next = s.copy();
                 crack(next, 1, color);
                 best = better(best, search(next), 1, new Step("crack", "Lion's Eye Diamond", String.valueOf("WUBRG".charAt(color)), false));
             }
         }
         return best;
+    }
+
+    /** Instants and sorceries, which Past in Flames gives flashback. */
+    private int[] spells(final int[] grave) {
+        final int[] result = new int[grave.length];
+        for (int i = 0; i < result.length; i++) {
+            switch (types.get(i).kind) {
+                case RITUAL: case RITE: case CABAL: case SEETHING: case WISH: case GAMBLE: case BESEECH: case INFERNAL: case TENDRILS: case EMPTY: case NAUSEAM:
+                    result[i] = grave[i];
+                    break;
+                default:
+                    break;
+            }
+        }
+        return result;
     }
 
     private static void crack(final State s, final int times, final int color) {
@@ -524,7 +614,7 @@ final class StormTurn {
         return better(best, search(next), 1, new Step("cast", types.get(id).name, null, yard));
     }
 
-    /** Burning Wish (0), Gamble (1), Infernal Tutor (2): with none, one or all Diamonds in response. */
+    /** Burning Wish (0), Gamble (1), Infernal Tutor (2), Wishclaw Talisman in play (3): with none, one or all Diamonds in response. */
     private Line tutor(final Line before, final State paid, final int id, final boolean yard, final int[] from, final int[] targets, final int how) {
         Line best = before;
         for (final int target : targets) {
@@ -536,9 +626,9 @@ final class StormTurn {
                     continue;
                 }
                 final Kind wanted = types.get(target).kind;
-                final int color = wanted == Kind.ECHO ? 1 : wanted == Kind.EMPTY ? 3 : 2;
-                final State next = take(paid, id, yard);
-                next.storm++;
+                final int color = wanted == Kind.ECHO ? 1 : wanted == Kind.EMPTY || wanted == Kind.FLAMES ? 3 : 2;
+                final State next = how == 3 ? paid.copy() : take(paid, id, yard);
+                next.storm += how == 3 ? 0 : 1;
                 if (cracked > 0) {
                     crack(next, cracked, color);
                 }
@@ -546,7 +636,7 @@ final class StormTurn {
                 if (how == 2 && !noHand) {
                     continue; //only a second copy
                 }
-                final Step cast = new Step("cast", types.get(id).name, types.get(target).name + "|" + cracked + "|" + "WUBRG".charAt(color), yard);
+                final Step cast = new Step(how == 3 ? "claw" : "cast", types.get(id).name, types.get(target).name + "|" + cracked + "|" + "WUBRG".charAt(color), yard);
                 if (how != 0) {
                     next.library = next.library.clone();
                     next.library[target]--;
@@ -554,12 +644,12 @@ final class StormTurn {
                     next.side = next.side.clone();
                     next.side[target]--;
                 }
-                if (how != 0) {
+                if (how == 1 || how == 2) {
                     used(next, id, yard); //Burning Wish goes to exile
                 }
                 next.hand[target]++;
                 if (how != 1) {
-                    best = better(best, search(next), passes(paid), cast);
+                    best = better(best, search(next), how == 3 ? 1 : passes(paid), cast);
                     continue;
                 }
                 // Gamble: one card of the hand goes, by chance
@@ -635,6 +725,23 @@ final class StormTurn {
                 best = better(best, search(next), passes(paid), new Step("cast", name, types.get(will).name + "|" + all + "|B", yard));
             }
         }
+        final int flames = id(Kind.FLAMES), nauseam = id(Kind.NAUSEAM);
+        if (bargain && !cast.will && flames >= 0 && cast.library[flames] > 0) {
+            final State next = cast.copy();
+            next.library = next.library.clone();
+            next.library[flames]--;
+            next.storm++;
+            next.flash = spells(next.grave);
+            next.grave[flames]++;
+            best = better(best, search(next), passes(paid), new Step("cast", name, types.get(flames).name + "|0|R", yard));
+        }
+        if (nauseam >= 0 && cast.library[nauseam] > 0) {
+            final State next = cast.copy();
+            next.library = next.library.clone();
+            next.library[nauseam]--;
+            next.hand[nauseam]++;
+            best = better(best, search(next), passes(paid), new Step("cast", name, types.get(nauseam).name + "|0|B", yard));
+        }
         if (echo >= 0 && cast.library[echo] > 0 && cast.leds > 0) {
             final State next = cast.copy();
             next.library = next.library.clone();
@@ -645,7 +752,56 @@ final class StormTurn {
         return best;
     }
 
-    // ------------------------------------------------------------------------------------------------------- Echo of Eons
+    // ------------------------------------------------------------------------------------------------------- new cards
+
+    /** Below this life Ad Nauseam stops: the next card must not kill. */
+    int least = 4;
+
+    /** Ad Nauseam: cards until the life is low, and then the same turn goes on. */
+    private Line nauseam(final State s) {
+        if (inside) {
+            return new Line(s.own >= 10 ? 0.6 : 0.2, new ArrayList<>());
+        }
+        int total = 0;
+        for (final int n : s.library) {
+            total += n;
+        }
+        final Map<String, Line> outer = known;
+        final int outerNodes = nodes, outerLimit = limit;
+        inside = true;
+        final Random random = new Random(seed);
+        double sum = 0;
+        int done = 0;
+        for (int i = 0; i < samples && (i == 0 || System.currentTimeMillis() < until); i++) {
+            final State next = s.copy();
+            next.library = s.library.clone();
+            int left = total;
+            while (left > 0 && next.own > least) {
+                int at = random.nextInt(left--);
+                for (int id = 0; ; id++) {
+                    at -= next.library[id];
+                    if (at < 0) {
+                        next.library[id]--;
+                        next.hand[id]++;
+                        next.own -= types.get(id).cost;
+                        break;
+                    }
+                }
+            }
+            known = new HashMap<>();
+            nodes = 0;
+            limit = nodesPerSample;
+            sum += next.own <= 0 ? 0 : search(next).value;
+            done++;
+        }
+        inside = false;
+        known = outer;
+        nodes = outerNodes;
+        limit = outerLimit;
+        final double chance = sum / done;
+        return new Line(chance + (1 - chance) * afterEcho / 2, new ArrayList<>());
+    }
+
 
     /** Seven new cards: the share of new hands that win, and something for those that do not. */
     private Line echo(final State s, final boolean flashback) {

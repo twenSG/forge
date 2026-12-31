@@ -2134,6 +2134,77 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals("Echo of Eons", sa.getHostCard().getName());
     }
 
+    /** The library of a black storm deck. */
+    private void blackStorm() {
+        final String[] deck = {"Dark Ritual", "Dark Ritual", "Dark Ritual", "Dark Ritual", "Infernal Tutor", "Infernal Tutor", "Infernal Tutor", "Lion's Eye Diamond", "Lion's Eye Diamond",
+                "Lion's Eye Diamond", "Lotus Petal", "Lotus Petal", "Lotus Petal", "Chrome Mox", "Chrome Mox", "Beseech the Mirror", "Gaea's Will", "Tendrils of Agony", "Cabal Ritual", "Cabal Ritual",
+                "Mishra's Bauble", "Mishra's Bauble", "Thoughtseize", "Duress", "Swamp", "Swamp", "Swamp", "Swamp", "Swamp", "Swamp"};
+        for (final String name : deck) { addCardToZone(name, ai, ZoneType.Library); }
+        for (int i = 0; i < 20; i++) { addCardToZone("Island", opponent, ZoneType.Library); }
+    }
+
+    /** Plays the own turn to its end, as the game does. */
+    private String playsOn() {
+        final StringBuilder did = new StringBuilder();
+        for (int i = 0; i < 60 && !game.isGameOver(); i++) {
+            final SpellAbility sa = Rival.first(ai, new ArrayList<>(), x -> ComputerUtilCost.canPayCost(x, ai, false));
+            if (sa == null) {
+                break;
+            }
+            did.append(sa.getHostCard().getName()).append("; ");
+            if (sa.isLandAbility()) {
+                ai.playLand(sa.getHostCard(), true, sa);
+            } else if (!ComputerUtil.handlePlayingSpellAbility(ai, sa, null)) {
+                return did + "NOT PAID";
+            }
+            for (int k = 0; k < 40 && !game.getStack().isEmpty() && !game.isGameOver(); k++) {
+                final SpellAbility more = Rival.goesOn(ai, game.getStack().peekAbility());
+                if (more != null) {
+                    did.append("+").append(more.getHostCard().getName()).append("; ");
+                    ComputerUtil.handlePlayingSpellAbility(ai, more, null);
+                    continue;
+                }
+                game.getStack().resolveStack();
+                game.getStack().addAllTriggeredAbilitiesToStack();
+                game.getAction().checkStateEffects(true);
+            }
+        }
+        System.out.println("STORM " + did + " life " + opponent.getLife() + " own " + ai.getLife() + " hand " + ai.getCardsIn(ZoneType.Hand));
+        return did.toString();
+    }
+
+    @Test
+    public void infernalTutorWinsWithLionsEyeDiamond() {
+        blackStorm();
+        addCards("Swamp", 2, ai);
+        for (final String name : new String[] {"Dark Ritual", "Dark Ritual", "Infernal Tutor", "Lion's Eye Diamond", "Lotus Petal"}) { hand(name); }
+        awake();
+        final String did = playsOn();
+        AssertJUnit.assertTrue(did, opponent.getLife() <= 0);
+    }
+
+    @Test
+    public void adNauseamDrawsManyCards() {
+        blackStorm();
+        addCards("Swamp", 5, ai);
+        hand("Ad Nauseam");
+        awake();
+        final String did = playsOn();
+        AssertJUnit.assertTrue(did, did.startsWith("Ad Nauseam"));
+        AssertJUnit.assertTrue(did, ai.getLife() < 14 && ai.getLife() > 0);
+    }
+
+    @Test
+    public void wishclawTalismanFindsTheWin() {
+        blackStorm();
+        addCards("Swamp", 3, ai);
+        addCard("Wishclaw Talisman", ai).setCounters(forge.game.card.CounterEnumType.WISH, 3);
+        for (final String name : new String[] {"Dark Ritual", "Dark Ritual", "Lotus Petal", "Lion's Eye Diamond"}) { hand(name); }
+        awake();
+        final String did = playsOn();
+        AssertJUnit.assertTrue(did, opponent.getLife() <= 0);
+    }
+
     @Test
     public void burningWishWaitsForTheBigTurn() {
         addCards("Volcanic Island", 2, ai);

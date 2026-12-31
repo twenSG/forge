@@ -12,6 +12,8 @@ import java.util.TreeMap;
 import java.util.function.Predicate;
 
 import forge.card.MagicColor;
+import forge.game.keyword.Keyword;
+import forge.game.card.CounterEnumType;
 import forge.game.card.Card;
 import forge.game.card.CardCollectionView;
 import forge.game.phase.PhaseHandler;
@@ -27,7 +29,7 @@ import forge.game.zone.ZoneType;
 final class StormPlan {
     private static final List<String> TYPES = Arrays.asList("Plains", "Island", "Swamp", "Mountain", "Forest");
     private static final Set<StormTurn.Kind> KEPT = new HashSet<>(Arrays.asList(StormTurn.Kind.LED, StormTurn.Kind.PETAL, StormTurn.Kind.CHROME, StormTurn.Kind.RITUAL, StormTurn.Kind.RITE,
-            StormTurn.Kind.CABAL, StormTurn.Kind.GUIDE, StormTurn.Kind.SEETHING, StormTurn.Kind.ECHO, StormTurn.Kind.WISH, StormTurn.Kind.GAMBLE, StormTurn.Kind.BESEECH, StormTurn.Kind.INFERNAL, StormTurn.Kind.TENDRILS, StormTurn.Kind.EMPTY));
+            StormTurn.Kind.CABAL, StormTurn.Kind.GUIDE, StormTurn.Kind.SEETHING, StormTurn.Kind.ECHO, StormTurn.Kind.WISH, StormTurn.Kind.GAMBLE, StormTurn.Kind.BESEECH, StormTurn.Kind.INFERNAL, StormTurn.Kind.TENDRILS, StormTurn.Kind.EMPTY, StormTurn.Kind.NAUSEAM, StormTurn.Kind.FLAMES));
 
     /** What a player of this deck is about to do. */
     private static final class Mind {
@@ -60,13 +62,15 @@ final class StormPlan {
     }
 
     static boolean isDeck(final Player ai) {
-        int diamonds = 0, tendrils = 0, engines = 0;
+        int diamonds = 0, tendrils = 0, engines = 0, rituals = 0, tutors = 0;
         for (final Card c : ai.getAllCards()) {
             diamonds += c.getName().equals("Lion's Eye Diamond") ? 1 : 0;
             tendrils += c.getName().equals("Tendrils of Agony") ? 1 : 0;
             engines += c.getName().equals("Echo of Eons") ? 1 : 0;
+            rituals += c.getName().equals("Dark Ritual") ? 1 : 0;
+            tutors += c.getName().equals("Infernal Tutor") ? 1 : 0;
         }
-        return diamonds >= 3 && tendrils + engines >= 2 && tendrils >= 1 && engines >= 1;
+        return diamonds >= 3 && tendrils >= 1 && (engines >= 1 || rituals >= 3 && tutors >= 3 && Brain.number("storm.black", 1) > 0);
     }
 
     // ------------------------------------------------------------------------------------------------------- the position
@@ -112,15 +116,21 @@ final class StormPlan {
             return new StormTurn.Type(c.getName(), StormTurn.Kind.LAND, 0, colors(c), tapped || !makesMana(c) ? -1 : amount(c), 0, 0);
         }
         if (known != null) {
-            return new StormTurn.Type(c.getName(), known, colors, 0, 0, 0, 0);
+            final StormTurn.Type type = new StormTurn.Type(c.getName(), known, colors, 0, 0, 0, 0);
+            type.cost = c.getCMC();
+            return type;
         }
         final int symbols = c.getManaCost() == null || c.getManaCost().isNoCost() ? 9 : c.getCMC() - c.getManaCost().getGenericCost();
         final SpellAbility sa = c.getFirstSpellAbility();
         final boolean discard = c.getName().equals("Thoughtseize") || c.getName().equals("Duress");
-        if (symbols <= 1 && c.getCMC() <= 2 && sa != null && Integer.bitCount(colors) <= 1 && (discard || !sa.usesTargeting() && (c.isPermanent() || c.getName().equals("Veil of Summer")))) {
-            return new StormTurn.Type(c.getName(), StormTurn.Kind.FILL, colors, 0, 0, c.getManaCost().getGenericCost(), symbols == 0 ? 0 : colors);
+        final StormTurn.Type type;
+        if (symbols <= 1 && c.getCMC() <= 2 && sa != null && Integer.bitCount(colors) <= 1 && (discard || !sa.usesTargeting() && (c.isPermanent() || c.getName().equals("Veil of Summer") || c.getName().equals("Silence")))) {
+            type = new StormTurn.Type(c.getName(), StormTurn.Kind.FILL, colors, 0, 0, c.getManaCost().getGenericCost(), symbols == 0 ? 0 : colors);
+        } else {
+            type = new StormTurn.Type(c.getName(), StormTurn.Kind.OTHER, colors, 0, 0, 0, 0);
         }
-        return new StormTurn.Type(c.getName(), StormTurn.Kind.OTHER, colors, 0, 0, 0, 0);
+        type.cost = c.getCMC();
+        return type;
     }
 
     private static List<StormTurn.Type> types(final Player ai, final Set<String> failed) {
@@ -154,6 +164,8 @@ final class StormPlan {
             } else if (kind == StormTurn.Kind.OPAL) {
                 s.opalInPlay = true;
                 s.opals += c.isUntapped() ? 1 : 0;
+            } else if (kind == StormTurn.Kind.CLAW && c.isUntapped() && c.getCounters(CounterEnumType.WISH) > 0) {
+                s.claws++;
             } else {
                 s.otherArtifacts += c.isArtifact() ? 1 : 0;
                 if (c.isUntapped() && !(c.isCreature() && c.isSick()) && makesMana(c) && !(kind == StormTurn.Kind.CHROME && c.getImprintedCards().isEmpty())) {
@@ -167,7 +179,15 @@ final class StormPlan {
         s.pool[5] = Math.max(0, ai.getManaPool().totalMana() - Arrays.stream(s.pool).sum());
         s.storm = ai.getGame().getStack().getSpellsCastThisTurn().size();
         s.life = ai.getSingleOpponent().getLife();
+        s.own = ai.getLife();
         s.land = ai.getLandsPlayedThisTurn() == 0;
+        for (final Card c : ai.getCardsIn(ZoneType.Graveyard)) {
+            final Integer id = ids.get(c.getName());
+            if (id != null && c.isInstantOrSorcery() && !c.getName().equals("Past in Flames") && !c.getName().equals("Echo of Eons") && c.hasKeyword(Keyword.FLASHBACK)) {
+                s.flash = s.flash == null ? new int[types.size()] : s.flash;
+                s.flash[id]++;
+            }
+        }
         for (final SpellAbility sa : ai.getGame().getStack().getSpellsCastThisTurn()) {
             if (ai.equals(sa.getActivatingPlayer()) && sa.getHostCard() != null) {
                 s.will |= sa.getHostCard().getName().equals("Gaea's Will");
@@ -241,7 +261,7 @@ final class StormPlan {
             mind.target = null;
             mind.imprint = null;
             mind.cracks = 0;
-            if (step.choice != null && step.act.equals("cast")) {
+            if (step.choice != null && (step.act.equals("cast") || step.act.equals("claw"))) {
                 final String[] parts = step.choice.split("\\|", -1);
                 if (parts.length == 3) {
                     mind.target = parts[0];
@@ -268,9 +288,20 @@ final class StormPlan {
                 }
             }
         }
-        final ZoneType zone = step.act.equals("crack") ? ZoneType.Battlefield : step.graveyard ? ZoneType.Graveyard : ZoneType.Hand;
+        final ZoneType zone = step.act.equals("crack") || step.act.equals("claw") ? ZoneType.Battlefield : step.graveyard ? ZoneType.Graveyard : ZoneType.Hand;
         for (final Card c : ai.getCardsIn(zone)) {
             if (!c.getName().equals(step.card)) {
+                continue;
+            }
+            if (step.act.equals("claw")) {
+                for (final SpellAbility sa : c.getSpellAbilities()) {
+                    if (sa.isActivatedAbility() && !sa.isManaAbility()) {
+                        sa.setActivatingPlayer(ai);
+                        if (sa.canPlay() && canCast.test(sa)) {
+                            return sa;
+                        }
+                    }
+                }
                 continue;
             }
             if (step.act.equals("crack") || step.act.equals("tap")) {
@@ -383,9 +414,34 @@ final class StormPlan {
         return false;
     }
 
+    /** Ad Nauseam: one more card, while the next one cannot kill and the hand does not win yet. */
+    static boolean another(final Player ai) {
+        int most = 0;
+        for (final Card c : ai.getAllCards()) { //the own deck list, not the order of the library
+            most = Math.max(most, c.isInZone(ZoneType.Library) ? c.getCMC() : 0);
+        }
+        if (ai.getLife() <= most) {
+            return false;
+        }
+        if (ai.getLife() > 10 || !isMyMain0(ai)) {
+            return true;
+        }
+        final Mind mind = mind(ai);
+        final StormTurn.Line line = line(ai, mind);
+        return line == null || line.value < 0.99;
+    }
+
+    private static boolean isMyMain0(final Player ai) {
+        final PhaseHandler phase = ai.getGame().getPhaseHandler();
+        return (phase.is(PhaseType.MAIN1, ai) || phase.is(PhaseType.MAIN2, ai)) && ai.getSingleOpponent() != null;
+    }
+
     /** What makes the storm stays in the hand until its turn. */
     static boolean waits(final Player ai, final SpellAbility sa) {
         final Card c = sa.getHostCard();
+        if (c != null && c.isInPlay() && sa.isActivatedAbility() && !sa.isManaAbility() && StormTurn.kind(c.getName()) == StormTurn.Kind.CLAW && isDeck(ai)) {
+            return true; //the opponent gets it, so only in the turn that wins
+        }
         final StormTurn.Kind kind = c == null || !sa.isSpell() || !c.isInZone(ZoneType.Hand) ? null : StormTurn.kind(c.getName());
         if (kind == null || !isDeck(ai)) {
             return false;

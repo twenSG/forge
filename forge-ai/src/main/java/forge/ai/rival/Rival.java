@@ -774,6 +774,12 @@ public final class Rival {
         return hasPiles(ai) && !sa.usesTargeting() ? guard(() -> Piles.take(ai, options), null) : null;
     }
 
+    /** Whether Ad Nauseam goes on; the original AI stops after one card. */
+    public static boolean another(final Player ai, final SpellAbility sa) {
+        return sa != null && sa.getHostCard() != null && sa.getHostCard().getName().equals("Ad Nauseam") && plays(ai)
+                && guard(() -> StormPlan.another(ai), false);
+    }
+
     /** Higher: this land pays last. Wasteland stays untapped while the opponent can make Marit Lage (a player's advice). */
     public static int manaScore(final Card c) {
         final String name = c.getName();
