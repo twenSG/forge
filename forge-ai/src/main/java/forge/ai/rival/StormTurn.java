@@ -494,9 +494,6 @@ final class StormTurn {
             for (final int color : s.will ? new int[] {1, 2, 3} : new int[] {1}) {
                 final State next = s.copy();
                 crack(next, 1, color);
-                if (led < 0 && Integer.getInteger("rival.n.storm.led", 1) == 0) {
-                    throw new IndexOutOfBoundsException("the old mistake, only for a comparison");
-                }
                 best = better(best, search(next), 1, new Step("crack", "Lion's Eye Diamond", String.valueOf("WUBRG".charAt(color)), false));
             }
         }
