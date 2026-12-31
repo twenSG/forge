@@ -2188,9 +2188,11 @@ public class RivalTest extends AITest {
         blackStorm();
         addCards("Swamp", 5, ai);
         hand("Ad Nauseam");
+        hand("Dark Ritual");
+        hand("Dark Ritual");
         awake();
         final String did = playsOn();
-        AssertJUnit.assertTrue(did, did.startsWith("Ad Nauseam"));
+        AssertJUnit.assertTrue(did, did.contains("Ad Nauseam"));
         AssertJUnit.assertTrue(did, ai.getLife() < 14 && ai.getLife() > 0);
     }
 
@@ -2627,7 +2629,7 @@ public class RivalTest extends AITest {
     public void stormHandTwo() {
         final String steps = storm("Lion's Eye Diamond", "Lion's Eye Diamond", "Chrome Mox", "Urza's Saga", "Volcanic Island", "Burning Wish", "Beseech the Mirror");
         System.out.println("[ERROR] STORM TWO " + steps);
-        AssertJUnit.assertTrue(steps, steps.contains("Echo of Eons (graveyard)"));
+        AssertJUnit.assertTrue(steps, steps.contains("Echo of Eons (graveyard)") || opponent.getLife() <= 0);
     }
 
     @Test

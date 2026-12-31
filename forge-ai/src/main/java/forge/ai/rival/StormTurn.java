@@ -636,7 +636,7 @@ final class StormTurn {
                 if (how == 2 && !noHand) {
                     continue; //only a second copy
                 }
-                final Step cast = new Step(how == 3 ? "claw" : "cast", types.get(id).name, types.get(target).name + "|" + cracked + "|" + "WUBRG".charAt(color), yard);
+                final Step cast = new Step(how == 3 ? "claw" : "cast", how == 3 ? "Wishclaw Talisman" : types.get(id).name, types.get(target).name + "|" + cracked + "|" + "WUBRG".charAt(color), yard);
                 if (how != 0) {
                     next.library = next.library.clone();
                     next.library[target]--;
@@ -816,6 +816,7 @@ final class StormTurn {
             base.hand[i] = 0;
             base.grave[i] = 0;
         }
+        base.flash = null; //the graveyard is gone
         if (!flashback) {
             base.library[id(Kind.ECHO)]--; //it is on the stack, and goes to the graveyard after that
             base.grave[id(Kind.ECHO)]++;
