@@ -1,5 +1,5 @@
-minutes=60
-seed=2690
+minutes=75
+seed=2700
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Dshow=12,-Dbrain=all17,-Donly=Echo_Storm -Dfive=true,-Dshow=12,-Dbrain=echolock,-Donly=Echo_Storm -Dfive=true,-Dshow=12,-Dbrain=echoflash,-Donly=Echo_Storm -Dfive=true,-Dshow=12,-Dbrain=echomission,-Donly=Echo_Storm
+opts=-Dfive=true,-Dshow=8,-Dbrain=all17,-Donly=Black_Storm,-Drival.n.storm.black=0 -Dfive=true,-Dshow=8,-Dbrain=all17,-Donly=Black_Storm,-Drival.n.storm.chains=0,-Drival.n.storm.drain=0,-Drival.n.storm.cantrips=0,-Drival.n.storm.last=15 -Dfive=true,-Dshow=8,-Dbrain=all17,-Donly=Black_Storm -Dfive=true,-Dshow=8,-Dbrain=stormkeep,-Donly=Black_Storm -Dfive=true,-Dshow=8,-Dbrain=all17,-Donly=Oops,-Drival.parts=ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQUGV -Dfive=true,-Dshow=8,-Dbrain=all17,-Donly=Oops -Dfive=true,-Dshow=8,-Dbrain=all17,-Donly=Oops,-Drival.n.oops.keep=3 -Dfive=true,-Dshow=8,-Dbrain=echomission2,-Donly=Echo_Storm
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
