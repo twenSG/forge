@@ -1388,6 +1388,27 @@ public class RivalTest extends AITest {
         isAimedAt(lage(PhaseType.END_OF_TURN, opponent, 2), "Thespian's Stage", "Dark Depths");
     }
 
+    /** Wasteland would take both lands with the trigger on the stack. */
+    @Test
+    public void wastelandKeepsMaritLageInCheck() {
+        addCard("Wasteland", opponent);
+        final SpellAbility sa = lage(PhaseType.END_OF_TURN, opponent, 2);
+        AssertJUnit.assertFalse(sa != null && sa.getHostCard().getName().equals("Thespian's Stage"));
+    }
+
+    @Test
+    public void aTappedWastelandDoesNot() {
+        addCard("Wasteland", opponent).tap(true, null, null);
+        isAimedAt(lage(PhaseType.END_OF_TURN, opponent, 2), "Thespian's Stage", "Dark Depths");
+    }
+
+    @Test
+    public void theOwnWastelandGoesFirst() {
+        addCard("Wasteland", opponent);
+        addCard("Wasteland", ai);
+        isAimedAt(lage(PhaseType.MAIN1, ai, 2), "Wasteland", "Wasteland");
+    }
+
     @Test
     public void moreManaIsForOtherSpells() {
         final SpellAbility sa = lage(PhaseType.MAIN2, ai, 3, "Exploration");

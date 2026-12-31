@@ -239,7 +239,7 @@ final class Defence {
     /** A land that destroys Karakas, before Marit Lage comes. */
     static SpellAbility karakas(final Player ai, final List<SpellAbility> choices) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
-        final Card karakas = karakas(ai);
+        final Card first = karakas(ai), karakas = first == null && Rival.has("X") && LandsLine.holds(ai) ? LandsLine.check(ai) : first;
         if (karakas == null || !makesLage(ai) || !ai.getGame().getStack().isEmpty() || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai)) {
             return null;
         }

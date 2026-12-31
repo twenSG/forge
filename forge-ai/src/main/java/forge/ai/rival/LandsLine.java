@@ -99,6 +99,22 @@ final class LandsLine {
         return ai.getLandsInPlay().anyMatch(c -> c.getName().equals(STAGE) && c.isUntapped()) && ComputerUtilMana.getAvailableManaEstimate(ai, true) >= 3;
     }
 
+    /**
+     * An untapped Wasteland of the opponent keeps her in check (a player's advice): used with the trigger on the stack, it takes both
+     * lands. Pithing Needle or Disruptor Flute with its name ends that.
+     */
+    static Card check(final Player ai) {
+        for (final Player opponent : ai.getOpponents()) {
+            for (final Card c : opponent.getLandsInPlay()) {
+                if (c.isUntapped() && (c.getName().equals("Wasteland") || c.getName().equals("Strip Mine") || c.getName().equals("Ghost Quarter"))
+                        && !ai.getCardsIn(ZoneType.Battlefield).anyMatch(own -> c.getName().equals(own.getNamedCard()))) {
+                    return c;
+                }
+            }
+        }
+        return null;
+    }
+
     /** What must wait for her: the copy in the own turn, and all that takes its two mana. */
     static boolean reserves(final Player ai, final SpellAbility sa) {
         if (sa.getHostCard() == null || sa.isManaAbility() || sa.isLandAbility() || !holds(ai)) {
@@ -106,7 +122,10 @@ final class LandsLine {
         }
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
         if (sa.getApi() == ApiType.Clone && sa.isActivatedAbility() && sa.getHostCard().getName().equals(STAGE)) {
-            return ai.getGame().getStack().isEmpty() && !phase.is(PhaseType.END_OF_TURN) && !blocks(ai);
+            return ai.getGame().getStack().isEmpty() && (!phase.is(PhaseType.END_OF_TURN) || phase.isPlayerTurn(ai) || check(ai) != null) && !blocks(ai);
+        }
+        if (check(ai) != null) {
+            return false; //that can take long, so the mana is for other things
         }
         final int cost = ComputerUtilMana.calculateManaCost(sa.getPayCosts(), sa, ai, true, 0, false).getConvertedManaCost();
         return cost > 0 && ComputerUtilMana.getAvailableManaEstimate(ai, true) - 1 - cost < 2;
@@ -135,7 +154,7 @@ final class LandsLine {
             return lage(ai, choices, canCast);
         }
         if (phase.is(PhaseType.END_OF_TURN) && phase.getPlayerTurn().isOpponentOf(ai)) {
-            return Defence.karakas(ai) == null ? lage(ai, choices, canCast) : null;
+            return Defence.karakas(ai) == null && (!Rival.has("X") || check(ai) == null) ? lage(ai, choices, canCast) : null;
         }
         if (!phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai)) {
             return null;
