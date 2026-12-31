@@ -253,7 +253,7 @@ public class ComputerUtilMana {
             }
         }
 
-        return score;
+        return score + forge.ai.rival.Rival.manaScore(card);
     }
 
     // mana from the sources that don't need other mana to activate (filter lands do)

@@ -208,34 +208,8 @@ rule do +20 card=The One Ring; from=Hand; ihave=The One Ring; attack>=5; count m
 number ring.turns 4
 # --- Marit Lage: Dark Depths comes as soon as the copy can be paid, and the copy before any other spell
 rule land +31 mydeck~Lands; card=Dark Depths; ihave=$mystage; !ihave=Dark Depths; !theyhave=Karakas; mana>=3
+rule do +75 mydeck~Lands; card=Thespian's Stage; from=Battlefield; ability~copy; ihave=Dark Depths; !theyhave=Karakas; do.target=Dark Depths
 rule wait -10 mydeck~Lands; card=Thespian's Stage; from=Battlefield; ability~copy; ihold=Dark Depths; !ihave=Dark Depths
-# --- Pithing Needle and Disruptor Flute: the original AI keeps them in the hand
-rule do +20 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theyhave=Karakas; do.name=Karakas
-rule do +19 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theyhave=Griselbrand; do.name=Griselbrand
-rule do +19 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theyhave=Karn, the Great Creator; do.name=Karn, the Great Creator
-rule do +18 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theyhave=Goblin Welder; do.name=Goblin Welder
-rule do +18 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theyhave=The One Ring; do.name=The One Ring
-rule do +17 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theyhave=Grindstone; do.name=Grindstone
-rule do +16 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theyhave=Walking Ballista; do.name=Walking Ballista
-rule do +15 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theyhave=Aether Vial; do.name=Aether Vial
-rule do +15 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theyhave=Wirewood Symbiote; do.name=Wirewood Symbiote
-rule do +15 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theyhave=Knight of the Reliquary; do.name=Knight of the Reliquary
-rule do +15 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theyhave=Sneak Attack; do.name=Sneak Attack
-rule do +8 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theirdeck~Reanimator; !ihave=Pithing Needle|Disruptor Flute; do.name=Griselbrand
-rule do +8 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theirdeck~Sneak; !ihave=Pithing Needle|Disruptor Flute; do.name=Griselbrand
-rule do +8 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theirdeck~Death and Taxes; !ihave=Pithing Needle|Disruptor Flute; do.name=Karakas
-rule do +8 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theirdeck~Mystic Forge; !ihave=Pithing Needle|Disruptor Flute; do.name=Karn, the Great Creator
-rule do +8 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theirdeck~Tron; !ihave=Pithing Needle|Disruptor Flute; do.name=Karn, the Great Creator
-rule do +8 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theirdeck~Sewer-Cam; !ihave=Pithing Needle|Disruptor Flute; do.name=Goblin Welder
-rule do +8 mydeck~Lands; card=Pithing Needle|Disruptor Flute; from=Hand; theirdeck~Elves; !ihave=Pithing Needle|Disruptor Flute; do.name=Wirewood Symbiote
-rule do +8 mydeck~Lands; card=Disruptor Flute; from=Hand; theirdeck~Doomsday; !ihave=Disruptor Flute; do.name=Doomsday
-rule do +8 mydeck~Lands; card=Disruptor Flute; from=Hand; theirdeck~Aluren; !ihave=Disruptor Flute; do.name=Aluren
-rule do +8 mydeck~Lands; card=Disruptor Flute; from=Hand; theirdeck~Hogaak; !ihave=Disruptor Flute; do.name=Hogaak, Arisen Necropolis
-rule do +8 mydeck~Lands; card=Disruptor Flute; from=Hand; theirdeck~EPIC; !ihave=Disruptor Flute; do.name=Burning Wish
-rule do +8 mydeck~Lands; card=Disruptor Flute; from=Hand; theirdeck~Storm; !ihave=Disruptor Flute; do.name=Lion's Eye Diamond
-rule do +8 mydeck~Lands; card=Disruptor Flute; from=Hand; theirdeck~Oops; !ihave=Disruptor Flute; do.name=Balustrade Spy
-rule do +8 mydeck~Lands; card=Disruptor Flute; from=Hand; theirdeck~Dredge; !ihave=Disruptor Flute; do.name=Lion's Eye Diamond
-rule do +8 mydeck~Lands; card=Disruptor Flute; from=Hand; theirdeck~Beanstalk; !ihave=Disruptor Flute; do.name=Up the Beanstalk
 # --- Wasteland against Marit Lage: with the trigger on the stack both lands are gone (a player's advice)
 rule respond +95 card=Wasteland|Strip Mine|Ghost Quarter; from=Battlefield; ability~estroy; stack=Dark Depths; stack.mine=0; do.target=Dark Depths
 rule wait -10 card=Wasteland|Strip Mine|Ghost Quarter; from=Battlefield; ability~estroy; theyhave=Dark Depths; theyhave=Thespian's Stage

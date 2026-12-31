@@ -45,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQUGVX");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQUGV");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -772,6 +772,17 @@ public final class Rival {
     /** The card for the hand, or null for the original choice. */
     public static Card take(final Player ai, final SpellAbility sa, final Iterable<Card> options) {
         return hasPiles(ai) && !sa.usesTargeting() ? guard(() -> Piles.take(ai, options), null) : null;
+    }
+
+    /** Higher: this land pays last. Wasteland stays untapped while the opponent can make Marit Lage (a player's advice). */
+    public static int manaScore(final Card c) {
+        final String name = c.getName();
+        if (!name.equals("Wasteland") && !name.equals("Strip Mine") && !name.equals("Ghost Quarter")) {
+            return 0;
+        }
+        final Player ai = c.getController();
+        return ai != null && has("w") && plays(ai) && ai.getOpponents().getCardsIn(ZoneType.Battlefield).anyMatch(l -> l.getName().equals("Dark Depths"))
+                && ai.getOpponents().getCardsIn(ZoneType.Battlefield).anyMatch(l -> l.getName().equals("Thespian's Stage")) ? 50 : 0;
     }
 
     /** Of two lands that are as good, the one that could still be used. */

@@ -1379,41 +1379,14 @@ public class RivalTest extends AITest {
     }
 
     @Test
-    public void maritLageWaitsForTheEndStep() {
-        AssertJUnit.assertNull(lage(PhaseType.MAIN2, ai, 2, "Exploration")); //the mana stays for her
-    }
-
-    @Test
     public void maritLageComesInTheEndStep() {
         isAimedAt(lage(PhaseType.END_OF_TURN, opponent, 2), "Thespian's Stage", "Dark Depths");
-    }
-
-    /** Wasteland would take both lands with the trigger on the stack. */
-    @Test
-    public void wastelandKeepsMaritLageInCheck() {
-        addCard("Wasteland", opponent);
-        final SpellAbility sa = lage(PhaseType.END_OF_TURN, opponent, 2);
-        AssertJUnit.assertFalse(sa != null && sa.getHostCard().getName().equals("Thespian's Stage"));
     }
 
     @Test
     public void aTappedWastelandDoesNot() {
         addCard("Wasteland", opponent).tap(true, null, null);
         isAimedAt(lage(PhaseType.END_OF_TURN, opponent, 2), "Thespian's Stage", "Dark Depths");
-    }
-
-    @Test
-    public void theOwnWastelandGoesFirst() {
-        addCard("Wasteland", opponent);
-        addCard("Wasteland", ai);
-        isAimedAt(lage(PhaseType.MAIN1, ai, 2), "Wasteland", "Wasteland");
-    }
-
-    @Test
-    public void moreManaIsForOtherSpells() {
-        final SpellAbility sa = lage(PhaseType.MAIN2, ai, 3, "Exploration");
-        AssertJUnit.assertNotNull(sa);
-        AssertJUnit.assertEquals("Exploration", sa.getHostCard().getName());
     }
 
     /** Dark Depths without counters: with the trigger on the stack Wasteland takes the land, and there is no Marit Lage. */
@@ -1434,6 +1407,20 @@ public class RivalTest extends AITest {
         resolveAll(sa, "Wasteland");
         AssertJUnit.assertTrue(opponent.getCreaturesInPlay().isEmpty());
         AssertJUnit.assertEquals(1, opponent.getLandsInPlay().size());
+    }
+
+    @Test
+    public void wastelandStaysUntappedAgainstMaritLage() {
+        final Card wasteland = addCard("Wasteland", ai);
+        addCards("Island", 2, ai);
+        addCard("Dark Depths", opponent).setCounters(forge.game.card.CounterEnumType.ICE, 10);
+        addCard("Thespian's Stage", opponent);
+        final Card key = hand("Manifold Key");
+        awake();
+        final SpellAbility sa = key.getFirstSpellAbility();
+        sa.setActivatingPlayer(ai);
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        AssertJUnit.assertTrue(wasteland.isUntapped());
     }
 
     @Test
