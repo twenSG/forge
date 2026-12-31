@@ -2270,6 +2270,21 @@ public class RivalTest extends AITest {
     }
 
     @Test
+    public void oopsPactOfNegation() {
+        oops("Thoughtseize");
+        addCards("Swamp", 1, ai);
+        final Card pact = hand("Pact of Negation");
+        final SpellAbility spy = hand("Balustrade Spy").getFirstSpellAbility();
+        spy.setActivatingPlayer(ai);
+        spy.setHostCard(game.getAction().moveToStack(spy.getHostCard(), spy));
+        game.getStack().add(spy);
+        opponentCasts("Force of Will", spy);
+        final SpellAbility sa = Rival.answer(ai, new ArrayList<>(), x -> ComputerUtilCost.canPayCost(x, ai, false));
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(pact, sa.getHostCard());
+    }
+
+    @Test
     public void oopsWaits() {
         final String did = oops("Dark Ritual", "Elvish Spirit Guide", "Lotus Petal", "Thoughtseize", "Narcomoeba");
         AssertJUnit.assertFalse(did, did.contains("Lotus Petal"));

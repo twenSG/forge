@@ -367,6 +367,35 @@ final class OopsLine {
         return DreadReturnWin.sureCast(ai, returns);
     }
 
+    /** Pact of Negation for the spell that wins: there is no next upkeep in which it has to be paid. */
+    static SpellAbility answer(final Player ai, final SpellAbility top, final Predicate<SpellAbility> canCast) {
+        if (!ai.getGame().getPhaseHandler().isPlayerTurn(ai) || !top.isSpell() || top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai)) {
+            return null;
+        }
+        final boolean over = ai.getCardsIn(ZoneType.Library).size() <= 2; //then it is this turn or never
+        final SpellAbility own = top.getApi() == ApiType.Counter && top.getTargets() != null ? top.getTargets().getFirstTargetedSpell() : null;
+        final boolean stopsUs = own != null && ai.equals(own.getActivatingPlayer()) && own.getHostCard() != null
+                && Arrays.asList(SPY, DIRGE, RETURN, REANIMATE, RITUAL, CABAL).contains(own.getHostCard().getName());
+        if (!over && !stopsUs) {
+            return null;
+        }
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            if (!c.getName().equals("Pact of Negation")) {
+                continue;
+            }
+            final SpellAbility sa = c.getFirstSpellAbility();
+            sa.setActivatingPlayer(ai);
+            sa.resetTargets();
+            if (sa.canTarget(top)) {
+                sa.getTargets().add(top);
+                if (sa.canPlay() && canCast.test(sa)) {
+                    return sa;
+                }
+            }
+        }
+        return null;
+    }
+
     // ---------------------------------------------------------------------------------------------------- choices
 
     /** Chrome Mox: the card that does nothing in this turn. */

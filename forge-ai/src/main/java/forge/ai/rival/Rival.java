@@ -432,6 +432,10 @@ public final class Rival {
         if (!plays(ai) || ai.getGame().getStack().isEmpty() || ai.getGame().isSimulationCopy()) {
             return null;
         }
+        final SpellAbility pact = oops(ai) ? guard(() -> OopsLine.answer(ai, ai.getGame().getStack().peekAbility(), canCast), null) : null;
+        if (pact != null) {
+            return pact;
+        }
         final SpellAbility response = guard(() -> Plans.next(ai, canCast), null);
         if (response != null) {
             return response;
