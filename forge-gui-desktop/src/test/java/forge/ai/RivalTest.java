@@ -2153,7 +2153,7 @@ public class RivalTest extends AITest {
             }
             did.append(sa.getHostCard().getName()).append("; ");
             if (sa.isLandAbility()) {
-                ai.playLand(sa.getHostCard(), true, sa);
+                ai.playLand(sa.getHostCard(), sa);
             } else if (!ComputerUtil.handlePlayingSpellAbility(ai, sa, null)) {
                 return did + "NOT PAID";
             }
