@@ -232,6 +232,9 @@ rule wait -20 own=Echo of Eons; card=Grapeshot; storm<=18; theirlife>=16
 rule wait -20 own=Echo of Eons; card=Grapeshot; storm<=13; theirlife>=11
 rule wait -20 own=Echo of Eons; card=Grapeshot; storm<=8; theirlife>=6
 rule do +97 own=Echo of Eons; card=Grapeshot; from=Hand; storm>=19; theirlife<=20; do.target=them
+rule do +97 own=Echo of Eons; card=Grapeshot; from=Hand; storm>=14; theirlife<=15; do.target=them
+rule do +97 own=Echo of Eons; card=Grapeshot; from=Hand; storm>=9; theirlife<=10; do.target=them
+rule do +97 own=Echo of Eons; card=Grapeshot; from=Hand; storm>=4; theirlife<=5; do.target=them
 # --- echosafe: 13 % of the lost games were lost to the own empty library
 rule list.ends +0 card=Echo of Eons|Grapeshot|Brain Freeze|Tendrils of Agony|Burning Wish|Day's Undoing
 rule do +99 own=Echo of Eons; own=Lion's Eye Diamond; card=Echo of Eons; from=Graveyard; library<=12; phase=Main1
