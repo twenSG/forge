@@ -1,5 +1,5 @@
-minutes=45
-seed=2680
+minutes=60
+seed=2690
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Dshow=15,-Dbrain=all17,-Donly=Black_Storm,-Drival.n.storm.black=0 -Dfive=true,-Dshow=15,-Dbrain=all17,-Donly=Black_Storm
+opts=-Dfive=true,-Dshow=12,-Dbrain=all17,-Donly=Echo_Storm -Dfive=true,-Dshow=12,-Dbrain=echolock,-Donly=Echo_Storm -Dfive=true,-Dshow=12,-Dbrain=echoflash,-Donly=Echo_Storm -Dfive=true,-Dshow=12,-Dbrain=echomission,-Donly=Echo_Storm
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
