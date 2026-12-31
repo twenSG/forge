@@ -741,7 +741,7 @@ public final class Rival {
 
     /** A spell that Chalice of the Void counters is no play. */
     public static boolean isStopped(final Player ai, final SpellAbility sa) {
-        return Brain.number("chalice", 1) == 1 && plays(ai) && guard(() -> Chalice.stops(ai, sa), false);
+        return Explore.isHeld(ai, sa) || Brain.number("chalice", 1) == 1 && plays(ai) && guard(() -> Chalice.stops(ai, sa), false);
     }
 
     /** Whether to pay for an effect of the own spell that the original AI would leave out: Wrath of the Skies. */
