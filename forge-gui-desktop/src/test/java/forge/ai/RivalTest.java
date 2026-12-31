@@ -2197,6 +2197,40 @@ public class RivalTest extends AITest {
     }
 
     @Test
+    public void tendrilsGainsLifeWhenTheNextAttackKills() {
+        blackStorm();
+        addCards("Swamp", 4, ai);
+        addCard("Runeclaw Bear", opponent);
+        ai.setLife(2, null);
+        for (final String name : new String[] {"Dark Ritual", "Lotus Petal", "Beseech the Mirror"}) { hand(name); }
+        awake();
+        final String did = playsOn();
+        AssertJUnit.assertTrue(did, opponent.getLife() <= 0 || ai.getLife() > 2);
+    }
+
+    @Test
+    public void twoInfernalTutors() {
+        blackStorm();
+        addCards("Swamp", 5, ai);
+        addCard("Runeclaw Bear", opponent);
+        ai.setLife(6, null);
+        opponent.setLife(17, null);
+        for (final String name : new String[] {"Dark Ritual", "Lotus Petal", "Chrome Mox", "Lion's Eye Diamond", "Infernal Tutor", "Infernal Tutor"}) { hand(name); }
+        awake();
+        final String did = playsOn();
+        AssertJUnit.assertTrue(did, opponent.getLife() < 17);
+    }
+
+    @Test
+    public void infernalTutorDoublesARitual() {
+        blackStorm();
+        addCards("Swamp", 3, ai);
+        for (final String name : new String[] {"Dark Ritual", "Infernal Tutor", "Beseech the Mirror", "Lotus Petal", "Lion's Eye Diamond"}) { hand(name); }
+        awake();
+        playsOn();
+    }
+
+    @Test
     public void wishclawTalismanFindsTheWin() {
         blackStorm();
         addCards("Swamp", 3, ai);

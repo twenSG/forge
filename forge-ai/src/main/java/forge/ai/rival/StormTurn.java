@@ -201,6 +201,10 @@ final class StormTurn {
     private boolean inside; //after the first Echo of Eons
     /** What a Goblin of Empty the Warrens is worth, in chances to win: less when the game is older. */
     double goblin = 0.055;
+    /** What a life point is worth that a Tendrils of Agony takes which does not kill: only when the next attack does. */
+    double drain = 0;
+    /** Infernal Tutor also for a second Infernal Tutor or Ritual. */
+    boolean chains = true;
     /** The chance that the opponent stops the spell that matters. */
     double counter = 0;
 
@@ -410,6 +414,9 @@ final class StormTurn {
             if (has(cards, tendrils) > 0 && 2 * (s.storm + 1) >= s.life && pay(s, 2, B, 2) != null) {
                 return better(NOTHING, new Line(1, new ArrayList<>()), 1, new Step("cast", types.get(tendrils).name, null, yard));
             }
+            if (drain > 0 && has(cards, tendrils) > 0 && pay(s, 2, B, 2) != null) {
+                best = better(best, drains(s.storm + 1), 1, new Step("cast", types.get(tendrils).name, null, yard));
+            }
             for (int id = 0; id < types.size() && best.value < 1; id++) {
                 if (cards[id] == 0) {
                     continue;
@@ -485,7 +492,9 @@ final class StormTurn {
                     case INFERNAL:
                         final State infernal = pay(s, 1, B, 1);
                         if (infernal != null) {
-                            best = tutor(best, infernal, id, yard, s.library, new int[] {tendrils, echo, led, nauseam, flames, beseeches}, 2);
+                            best = tutor(best, infernal, id, yard, s.library, chains ? new int[] {tendrils, echo, led, nauseam, flames, beseeches, id, id(Kind.RITUAL)}
+                                    : new int[] {tendrils, echo, led, nauseam, flames, beseeches}, 2);
+                            best = chains ? copies(best, infernal, id, yard) : best;
                         }
                         break;
                     case BESEECH:
@@ -679,6 +688,32 @@ final class StormTurn {
         return best;
     }
 
+    /** Infernal Tutor with a hand: a second copy of what is there. */
+    private Line copies(final Line before, final State paid, final int id, final boolean yard) {
+        Line best = before;
+        for (int same = 0; same < types.size(); same++) {
+            final Kind kind = types.get(same).kind;
+            if (kind != Kind.RITUAL && kind != Kind.CABAL && kind != Kind.LED && kind != Kind.INFERNAL || paid.library[same] <= 0) {
+                continue;
+            }
+            final State next = take(paid, id, yard);
+            if (next.hand[same] <= 0) {
+                continue;
+            }
+            next.storm++;
+            next.library = next.library.clone();
+            next.library[same]--;
+            next.hand[same]++;
+            used(next, id, yard);
+            best = better(best, search(next), passes(paid), new Step("cast", types.get(id).name, types.get(same).name + "|0|B", yard));
+        }
+        return best;
+    }
+
+    private Line drains(final int copies) {
+        return new Line(Math.min(0.4, drain * 2 * copies), new ArrayList<>());
+    }
+
     /** Beseech the Mirror with an artifact for the bargain: Tendrils of Agony or Gaea's Will at once, another card into the hand. */
     private Line beseech(final Line before, final State paid, final int id, final boolean yard, final int tendrils, final int will, final int echo, final int led) {
         Line best = before;
@@ -704,6 +739,9 @@ final class StormTurn {
         final String name = types.get(id).name;
         if (bargain && tendrils >= 0 && cast.library[tendrils] > 0 && 2 * (cast.storm + 1) >= cast.life) {
             return better(NOTHING, new Line(1, new ArrayList<>()), 1, new Step("cast", name, types.get(tendrils).name + "|0|B", yard));
+        }
+        if (drain > 0 && bargain && tendrils >= 0 && cast.library[tendrils] > 0) {
+            best = better(best, drains(cast.storm + 1), 1, new Step("cast", name, types.get(tendrils).name + "|0|B", yard));
         }
         if (bargain && !cast.will && will >= 0 && cast.library[will] > 0) {
             // all Petals and Diamonds in response, so that they come back

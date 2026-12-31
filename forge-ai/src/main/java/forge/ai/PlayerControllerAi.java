@@ -1117,6 +1117,8 @@ public class PlayerControllerAi extends PlayerController {
     @Override
     public CardCollectionView chooseCardsToRevealFromHand(int min, int max, CardCollectionView valid) {
         int numCardsToReveal = Math.min(max, valid.size());
+        final CardCollectionView wanted = forge.ai.rival.Rival.reveals(player, valid, min, max);
+        if (wanted != null) { return wanted; }
         return numCardsToReveal == 0 ? CardCollection.EMPTY : (CardCollection)valid.subList(0, numCardsToReveal);
     }
 

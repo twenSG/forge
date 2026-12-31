@@ -215,16 +215,30 @@ final class StormPlan {
             final StormTurn search = new StormTurn(types, key.hashCode(), Brain.number("storm.samples", 36), Brain.number("storm.nodes", 1500), Brain.number("storm.after", 15) / 100.0, until);
             search.goblin = (ai.getGame().getPhaseHandler().getTurn() <= 6 ? Brain.number("storm.goblin", 40) : Brain.number("storm.goblin.late", 20)) / 1000.0;
             search.counter = Plans.looksBlue(ai.getSingleOpponent()) ? Brain.number("storm.counter", 20) / 100.0 : 0;
+            search.drain = isLast(ai) ? Brain.number("storm.drain", 8) / 1000.0 : 0;
+            search.chains = Brain.number("storm.chains", 1) > 0;
             mind.line = search.best(state);
             mind.key = key;
         }
         return mind.line;
     }
 
+    /** The next attack kills: there is nothing to wait for. */
+    private static boolean isLast(final Player ai) {
+        int damage = 0;
+        for (final Card c : ai.getSingleOpponent().getCreaturesInPlay()) {
+            damage += Math.max(0, c.getNetCombatDamage());
+        }
+        return damage >= ai.getLife();
+    }
+
     /** From which chance on it goes. */
     private static double from(final Player ai, final Mind mind) {
         if (mind.going) {
             return 0.02;
+        }
+        if (isLast(ai)) {
+            return Brain.number("storm.last", 3) / 100.0;
         }
         if (Rival.isInDanger(ai)) {
             return Brain.number("storm.danger", 15) / 100.0;
@@ -375,6 +389,17 @@ final class StormPlan {
         for (final Card c : options) {
             if (c.getName().equals(mind.target)) {
                 mind.target = null;
+                return c;
+            }
+        }
+        return null;
+    }
+
+    /** The card of the hand that Infernal Tutor doubles. */
+    static Card reveals(final Player ai, final CardCollectionView valid) {
+        final String wanted = isDeck(ai) ? mind(ai).target : null;
+        for (final Card c : valid) {
+            if (wanted != null && c.getName().equals(wanted)) {
                 return c;
             }
         }

@@ -780,6 +780,15 @@ public final class Rival {
                 && guard(() -> StormPlan.another(ai), false);
     }
 
+    /** Infernal Tutor: the card of the hand that gets a second copy; null for the original choice. */
+    public static CardCollectionView reveals(final Player ai, final CardCollectionView valid, final int min, final int max) {
+        if (min != 1 || max != 1 || valid.size() < 2 || !storms(ai)) {
+            return null;
+        }
+        final Card c = guard(() -> StormPlan.reveals(ai, valid), null);
+        return c == null ? null : new CardCollection(c);
+    }
+
     /** Higher: this land pays last. Wasteland stays untapped while the opponent can make Marit Lage (a player's advice). */
     public static int manaScore(final Card c) {
         final String name = c.getName();
