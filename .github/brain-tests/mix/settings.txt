@@ -36,4 +36,4 @@ FLAT_MC_ATTACK=false/true
 FLAT_MC_LAND_CHOICE=true/false
 FLAT_MC_REACTIVE=true/false
 FLAT_MC_OPPONENT_LOOKAHEAD=0/1
-FLAT_MC_ENABLED=true/false
+FLAT_MC_ENABLED=true/false/close/early

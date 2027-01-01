@@ -112,7 +112,22 @@ public final class Explore {
     /** The setting that chance gave to this player for this game, or null. The copies of a game have the same players behind them. */
     static String setting(final Player ai, final String name) {
         final Map<String, String> drawn = DRAWN.get(ai.getLobbyPlayer().getName());
-        return drawn == null ? null : drawn.get(name);
+        final String value = drawn == null ? null : drawn.get(name);
+        return "close".equals(value) ? String.valueOf(isClose(ai)) : "early".equals(value) ? String.valueOf(!isClose(ai)) : value;
+    }
+
+    /** One of the players can lose in the next two attacks, or has not much life left. */
+    private static boolean isClose(final Player ai) {
+        final Player opponent = ai.getSingleOpponent();
+        return opponent != null && (isLow(ai, opponent) || isLow(opponent, ai));
+    }
+
+    private static boolean isLow(final Player who, final Player attacker) {
+        int power = 0;
+        for (final forge.game.card.Card c : attacker.getCreaturesInPlay()) {
+            power += Math.max(0, c.getNetCombatDamage());
+        }
+        return who.getLife() <= 7 || power > 0 && 2 * power >= who.getLife();
     }
 
     /** The test program calls this once before each game: nothing else may change the settings. */
