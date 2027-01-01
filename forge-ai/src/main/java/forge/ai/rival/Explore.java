@@ -302,7 +302,7 @@ public final class Explore {
      */
     public static forge.game.card.Card finds(final Player ai, final SpellAbility sa, final List<ZoneType> origin, final Iterable<forge.game.card.Card> cards, final forge.game.card.Card chosen) {
         final forge.game.card.Card host = sa.getHostCard();
-        if (FINDS <= 0 || chosen == null || host == null || ai.getGame().isSimulationCopy() || !origin.contains(ZoneType.Library) || host.isLand() && !host.getName().equals("Urza's Saga")) {
+        if (FINDS <= 0 || chosen == null || host == null || ai.getGame().isSimulationCopy() || !origin.contains(ZoneType.Library) || host.getName().equals("Doomsday") || host.isLand() && !host.getName().equals("Urza's Saga")) {
             return chosen;
         }
         final Map<String, forge.game.card.Card> names = new java.util.TreeMap<>();
