@@ -2,6 +2,7 @@ package forge.ai.rival;
 
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -12,6 +13,11 @@ import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
+import forge.ai.ComputerUtilAbility;
+import forge.ai.ComputerUtilCost;
+import forge.ai.ComputerUtilMana;
+import forge.game.ability.ApiType;
+import forge.game.card.Card;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
@@ -57,6 +63,9 @@ public final class Explore {
     /** What the AI wants to do now, or, if chance says no, what it wants instead. */
     public static List<SpellAbility> tries(final Player ai, final Supplier<List<SpellAbility>> choice) {
         List<SpellAbility> chosen = choice.get();
+        if (COUNTERS > 0 && !ai.getGame().isSimulationCopy()) {
+            chosen = counters(ai, chosen);
+        }
         if (PERCENT <= 0 || ai.getGame().isSimulationCopy()) {
             return chosen;
         }
@@ -81,6 +90,81 @@ public final class Explore {
             }
         }
         return null;
+    }
+
+    //---- counterspells by chance: -Drival.counters=percent
+
+    private static final int COUNTERS = Integer.getInteger("rival.counters", 0);
+
+    /**
+     * A spell of the opponent that the AI lets through is countered by chance, and one that it counters is let through by chance.
+     * The report: "+ Force of Will>Ocelot Pride" countered by chance, "- ..." let through as the AI wanted, and with "=" before
+     * the name what the AI wanted to counter: "+" countered, "-" let through by chance.
+     */
+    private static List<SpellAbility> counters(final Player ai, final List<SpellAbility> chosen) {
+        final SpellAbility top = ai.getGame().getStack().peekAbility();
+        if (top == null || !top.isSpell() || top.getHostCard() == null || top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai)) {
+            return chosen;
+        }
+        final Notebook book = book(ai);
+        final String key = "stack " + ai.getGame().getStack().peek().getId();
+        final Boolean before = book.held.get(key);
+        if (before != null) {
+            return before && chosen != null && !chosen.isEmpty() && chosen.get(0).getApi() == ApiType.Counter ? null : chosen;
+        }
+        final boolean wants = chosen != null && !chosen.isEmpty() && chosen.get(0).getApi() == ApiType.Counter;
+        if (!wants && chosen != null && !chosen.isEmpty()) {
+            return chosen; //another answer
+        }
+        final SpellAbility counter = wants ? chosen.get(0) : counter(ai, top);
+        if (counter == null) {
+            return chosen;
+        }
+        final boolean counts = wants ? RANDOM.nextInt(100) >= COUNTERS / 2 : RANDOM.nextInt(100) < COUNTERS;
+        book.held.put(key, wants && !counts);
+        final boolean own = ai.getGame().getPhaseHandler().isPlayerTurn(ai);
+        book.text.append(book.turn).append(own ? "" : "o").append(counts ? "r+ " : "r- ").append(wants ? "=" : "").append(counter.getHostCard().getName())
+                .append('>').append(top.getHostCard().getName()).append("; ");
+        return counts ? wants ? chosen : Collections.singletonList(counter) : null;
+    }
+
+    /** A counterspell that the AI can cast now against this spell, a free one first. */
+    private static SpellAbility counter(final Player ai, final SpellAbility top) {
+        final List<SpellAbility> bases = new ArrayList<>();
+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
+            for (final SpellAbility sa : c.getSpellAbilities()) {
+                if (sa.isSpell() && sa.getApi() == ApiType.Counter) {
+                    bases.add(sa);
+                }
+            }
+        }
+        SpellAbility best = null;
+        final int open = ComputerUtilMana.getAvailableManaEstimate(top.getActivatingPlayer(), false);
+        for (final SpellAbility sa : ComputerUtilAbility.getOriginalAndAltCostAbilities(bases, ai)) {
+            sa.setActivatingPlayer(ai);
+            final String tax = sa.getParam("UnlessCost");
+            if (tax != null && (!tax.matches("\\d+") || Integer.parseInt(tax) <= open)) {
+                continue; //the opponent pays
+            }
+            if (!ComputerUtilAbility.checkRestrictions(sa, ai) || !sa.canPlay() || !sa.canTargetSpellAbility(top)) {
+                continue;
+            }
+            sa.resetTargets();
+            sa.getTargets().add(top);
+            if (ComputerUtilCost.canPayCost(sa, ai, false) && top.isCounterableBy(sa)) {
+                if (best == null || rank(sa) < rank(best)) {
+                    best = sa;
+                }
+            } else {
+                sa.resetTargets();
+            }
+        }
+        return best;
+    }
+
+    /** Daze before Force of Will, and mana before cards. */
+    private static int rank(final SpellAbility sa) {
+        return sa.getParam("UnlessCost") != null ? 0 : sa.getHostCard().getName().startsWith("Force of") ? 2 : 1;
     }
 
     //---- settings by chance: -Drival.mix=file with lines NAME=now/other/other
