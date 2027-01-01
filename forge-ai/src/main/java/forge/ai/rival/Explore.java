@@ -1,10 +1,16 @@
 package forge.ai.rival;
 
+import java.lang.ref.WeakReference;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.WeakHashMap;
 import java.util.function.Supplier;
 
 import forge.game.player.Player;
@@ -76,6 +82,64 @@ public final class Explore {
             }
         }
         return null;
+    }
+
+    //---- settings by chance: -Drival.mix=file with lines NAME=now/other/other
+
+    private static final Map<String, String[]> MIX = mix(System.getProperty("rival.mix"));
+    private static final Map<Object, Map<String, String>> DRAWN = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Object, Object> GAMES = Collections.synchronizedMap(new WeakHashMap<>());
+
+    private static Map<String, String[]> mix(final String file) {
+        final Map<String, String[]> result = new LinkedHashMap<>();
+        if (file != null) {
+            try {
+                for (final String line : Files.readAllLines(Paths.get(file))) {
+                    final int i = line.indexOf('=');
+                    if (i > 0) {
+                        result.put(line.substring(0, i).trim(), line.substring(i + 1).trim().split("/"));
+                    }
+                }
+            } catch (final java.io.IOException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        return result;
+    }
+
+    static boolean hasMix() {
+        return !MIX.isEmpty();
+    }
+
+    /** The setting that chance gave to this player for this game, or null. The copies of a game have the same players behind them. */
+    static String setting(final Player ai, final String name) {
+        final String[] options = MIX.get(name);
+        return options == null ? null : drawn(ai).get(name);
+    }
+
+    private static Map<String, String> drawn(final Player ai) {
+        final Object who = ai.getLobbyPlayer(), game = ai.getGame();
+        synchronized (GAMES) {
+            final Object last = GAMES.get(who) instanceof WeakReference ? ((WeakReference<?>) GAMES.get(who)).get() : null;
+            Map<String, String> drawn = DRAWN.get(who);
+            if (drawn == null || last != game && !ai.getGame().isSimulationCopy()) {
+                drawn = new LinkedHashMap<>();
+                for (final Map.Entry<String, String[]> e : MIX.entrySet()) {
+                    drawn.put(e.getKey(), e.getValue()[RANDOM.nextInt(e.getValue().length)]);
+                }
+                DRAWN.put(who, drawn);
+                GAMES.put(who, new WeakReference<>(game));
+            }
+            return drawn;
+        }
+    }
+
+    public static String mixed(final Player ai) {
+        final StringBuilder text = new StringBuilder();
+        for (final Map.Entry<String, String> e : drawn(ai).entrySet()) { //only the number of the option
+            text.append(Arrays.asList(MIX.get(e.getKey())).indexOf(e.getValue()));
+        }
+        return text.toString();
     }
 
     public static String report(final Player ai) {

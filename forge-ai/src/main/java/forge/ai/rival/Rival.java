@@ -731,6 +731,10 @@ public final class Rival {
 
     /** A setting of the AI profile, such as "number ai.AI_IN_DANGER_THRESHOLD 8" in the rules file; 1 and 0 for true and false. */
     public static String setting(final Player ai, final forge.ai.AiProps name, final String original) {
+        if (Explore.hasMix()) {
+            final String chance = Explore.setting(ai, name.toString());
+            return chance == null ? original : chance;
+        }
         if (!Brain.hasSettings() || !plays(ai)) {
             return original;
         }
