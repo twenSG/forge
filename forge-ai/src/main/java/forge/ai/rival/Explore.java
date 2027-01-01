@@ -187,6 +187,111 @@ public final class Explore {
         return Collections.singletonList(can.get(i));
     }
 
+    //---- combat by chance: -Drival.combat=percent
+
+    private static final int COMBAT = Integer.getInteger("rival.combat", 0);
+
+    private static String life(final Player p) {
+        return p.getLife() <= 5 ? "1-5" : p.getLife() <= 10 ? "6-10" : p.getLife() <= 15 ? "11-15" : "16+";
+    }
+
+    private static boolean kills(final forge.game.card.Card a, final forge.game.card.Card b) {
+        return a.getNetCombatDamage() > 0 && (a.getNetCombatDamage() >= b.getNetToughness() - b.getDamage() || a.hasKeyword(forge.game.keyword.Keyword.DEATHTOUCH));
+    }
+
+    private static void note(final Player ai, final boolean done, final String text) {
+        final Notebook book = book(ai);
+        book.text.append(book.turn).append(ai.getGame().getPhaseHandler().isPlayerTurn(ai) ? "" : "o").append(done ? "+ " : "- ").append(text).append("; ");
+    }
+
+    /**
+     * One creature of the attack by chance, and chance says whether it does the opposite. "+ home>.." a creature that the AI keeps at home
+     * attacks, "- home>.." it stays, "+ goes>.." an attacker attacks, "- goes>.." it stays at home.
+     */
+    public static void attacks(final Player ai, final forge.game.combat.Combat combat) {
+        if (COMBAT <= 0 || ai.getGame().isSimulationCopy() || ai.getSingleOpponent() == null) {
+            return;
+        }
+        final Player opponent = ai.getSingleOpponent();
+        final List<forge.game.card.Card> can = new ArrayList<>();
+        for (final forge.game.card.Card c : ai.getCreaturesInPlay()) {
+            if (c.getNetCombatDamage() > 0 && (combat.isAttacking(c) ? combat.getDefenderByAttacker(c) == opponent : forge.game.combat.CombatUtil.canAttack(c, opponent))) {
+                can.add(c);
+            }
+        }
+        if (can.isEmpty()) {
+            return;
+        }
+        final forge.game.card.Card c = can.get(RANDOM.nextInt(can.size()));
+        boolean risky = false;
+        for (final forge.game.card.Card b : opponent.getCreaturesInPlay()) {
+            risky |= !b.isTapped() && forge.game.combat.CombatUtil.canBlock(c, b) && kills(b, c);
+        }
+        final boolean goes = combat.isAttacking(c);
+        boolean changes = RANDOM.nextInt(100) < COMBAT;
+        if (changes) {
+            if (goes) {
+                combat.removeFromCombat(c);
+            } else {
+                combat.addAttacker(c, opponent);
+            }
+            if (!forge.game.combat.CombatUtil.validateAttackers(combat)) {
+                if (goes) {
+                    combat.addAttacker(c, opponent);
+                } else {
+                    combat.removeFromCombat(c);
+                }
+                return;
+            }
+        }
+        note(ai, goes != changes, (goes ? "goes" : "home") + (risky ? ">risky" : ">safe") + ">my life " + life(ai) + ">" + c.getName());
+    }
+
+    /** The same for one attacker and one possible blocker: "open" is an attacker that the AI does not block, "stop" one that it blocks. */
+    public static void blocks(final Player ai, final forge.game.combat.Combat combat) {
+        if (COMBAT <= 0 || ai.getGame().isSimulationCopy() || combat.getAttackers().isEmpty()) {
+            return;
+        }
+        final forge.game.card.Card attacker = combat.getAttackers().get(RANDOM.nextInt(combat.getAttackers().size()));
+        final List<forge.game.card.Card> now = new ArrayList<>();
+        final List<forge.game.card.Card> can = new ArrayList<>();
+        for (final forge.game.card.Card b : combat.getBlockers(attacker)) {
+            now.add(b);
+        }
+        for (final forge.game.card.Card b : ai.getCreaturesInPlay()) {
+            if (now.isEmpty() && !combat.isBlocking(b) && forge.game.combat.CombatUtil.canBlock(attacker, b, combat)) {
+                can.add(b);
+            }
+        }
+        if (now.isEmpty() && can.isEmpty()) {
+            return;
+        }
+        final forge.game.card.Card blocker = now.isEmpty() ? can.get(RANDOM.nextInt(can.size())) : now.get(0);
+        final boolean changes = RANDOM.nextInt(100) < COMBAT;
+        if (changes) {
+            if (now.isEmpty()) {
+                combat.addBlocker(attacker, blocker);
+            } else {
+                for (final forge.game.card.Card b : now) {
+                    combat.removeBlockAssignment(attacker, b);
+                }
+            }
+            if (forge.game.combat.CombatUtil.validateBlocks(combat, ai) != null) {
+                if (now.isEmpty()) {
+                    combat.removeBlockAssignment(attacker, blocker);
+                } else {
+                    for (final forge.game.card.Card b : now) {
+                        combat.addBlocker(attacker, b);
+                    }
+                }
+                return;
+            }
+        }
+        final boolean wins = kills(blocker, attacker), dies = kills(attacker, blocker);
+        note(ai, now.isEmpty() == changes, (now.isEmpty() ? "open" : now.size() > 1 ? "gang" : "stop") + (wins ? dies ? ">trade" : ">eat" : dies ? ">chump" : ">wall")
+                + ">my life " + life(ai) + ">" + blocker.getName() + (blocker.isToken() ? " token" : "") + " on " + attacker.getName());
+    }
+
     //---- settings by chance: -Drival.mix=file with lines NAME=now/other/other
 
     private static final Map<String, String[]> MIX = mix(System.getProperty("rival.mix"));
