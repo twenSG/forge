@@ -15,4 +15,18 @@ final class Notes<V> extends WeakHashMap<Player, V> {
         super.put(player, value);
         return before;
     }
+
+    /** The notes of a game that is over are not for the equal player of the next one. */
+    @Override
+    public V get(final Object player) {
+        if (player instanceof Player) {
+            for (final Player known : keySet()) {
+                if (known != player && known.equals(player) && known.getGame() != ((Player) player).getGame() && known.getGame().isGameOver()) {
+                    remove(known);
+                    return null;
+                }
+            }
+        }
+        return super.get(player);
+    }
 }
