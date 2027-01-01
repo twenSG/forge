@@ -292,6 +292,32 @@ public final class Explore {
                 + ">my life " + life(ai) + ">" + blocker.getName() + (blocker.isToken() ? " token" : "") + " on " + attacker.getName());
     }
 
+    //---- tutors by chance: -Drival.finds=percent
+
+    private static final int FINDS = Integer.getInteger("rival.finds", 0);
+
+    /**
+     * The card that a tutor finds, by chance another one (each name has the same chance). The report:
+     * "+ Green Sun's Zenith>Dryad Arbor" the choice of the AI, "- ..." a card by chance. Fetch lands do not count.
+     */
+    public static forge.game.card.Card finds(final Player ai, final SpellAbility sa, final List<ZoneType> origin, final Iterable<forge.game.card.Card> cards, final forge.game.card.Card chosen) {
+        final forge.game.card.Card host = sa.getHostCard();
+        if (FINDS <= 0 || chosen == null || host == null || ai.getGame().isSimulationCopy() || !origin.contains(ZoneType.Library) || host.isLand() && !host.getName().equals("Urza's Saga")) {
+            return chosen;
+        }
+        final Map<String, forge.game.card.Card> names = new java.util.TreeMap<>();
+        for (final forge.game.card.Card c : cards) {
+            names.put(c.getName(), c);
+        }
+        if (names.size() < 2) {
+            return chosen;
+        }
+        final boolean other = RANDOM.nextInt(100) < FINDS;
+        final forge.game.card.Card card = other ? new ArrayList<>(names.values()).get(RANDOM.nextInt(names.size())) : chosen;
+        note(ai, !other, host.getName() + ">" + card.getName());
+        return card;
+    }
+
     //---- settings by chance: -Drival.mix=file with lines NAME=now/other/other
 
     private static final Map<String, String[]> MIX = mix(System.getProperty("rival.mix"));
