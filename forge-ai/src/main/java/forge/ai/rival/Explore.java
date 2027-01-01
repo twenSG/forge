@@ -2,6 +2,7 @@ package forge.ai.rival;
 
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -12,6 +13,8 @@ import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
+import forge.ai.ComputerUtilCost;
+import forge.game.ability.AbilityUtils;
 import forge.game.ability.ApiType;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
@@ -60,6 +63,9 @@ public final class Explore {
         List<SpellAbility> chosen = choice.get();
         if (COUNTERS > 0 && !ai.getGame().isSimulationCopy()) {
             chosen = counters(ai, chosen);
+        }
+        if (REMOVAL > 0 && !ai.getGame().isSimulationCopy() && (chosen == null || chosen.isEmpty())) {
+            chosen = removal(ai, chosen);
         }
         if (PERCENT <= 0 || ai.getGame().isSimulationCopy()) {
             return chosen;
@@ -121,6 +127,64 @@ public final class Explore {
         book.text.append(book.turn).append(own ? "" : "o").append(counts ? "r+ " : "r- ").append(wants ? "=" : "").append(counter.getHostCard().getName())
                 .append('>').append(top.getHostCard().getName()).append("; ");
         return counts ? wants ? chosen : Collections.singletonList(counter) : null;
+    }
+
+    //---- removal by chance: -Drival.removal=percent
+
+    private static final int REMOVAL = Integer.getInteger("rival.removal", 0);
+
+    /**
+     * Once in a turn, when the AI passes with a removal spell that it could cast: a creature of the opponent by chance, and chance
+     * says whether the spell is cast on it now. The report: "+ Swords to Plowshares>Ocelot Pride" cast, "-" kept as the AI wanted.
+     */
+    private static List<SpellAbility> removal(final Player ai, final List<SpellAbility> chosen) {
+        final forge.game.phase.PhaseType phase = ai.getGame().getPhaseHandler().getPhase();
+        final boolean own = ai.getGame().getPhaseHandler().isPlayerTurn(ai);
+        if (!ai.getGame().getStack().isEmpty() || (own ? phase != forge.game.phase.PhaseType.MAIN1 && phase != forge.game.phase.PhaseType.MAIN2
+                : phase != forge.game.phase.PhaseType.COMBAT_DECLARE_ATTACKERS && phase != forge.game.phase.PhaseType.END_OF_TURN)) {
+            return chosen;
+        }
+        final Notebook book = book(ai);
+        if (book.held.containsKey("removal")) {
+            return chosen;
+        }
+        final List<SpellAbility> can = new ArrayList<>();
+        final List<forge.game.card.Card> targets = new ArrayList<>();
+        for (final forge.game.card.Card c : ai.getCardsIn(ZoneType.Hand)) {
+            for (final SpellAbility sa : c.getSpellAbilities()) {
+                if (!sa.isSpell() || !sa.usesTargeting() || sa.costHasManaX()
+                        || sa.getApi() != ApiType.DealDamage && sa.getApi() != ApiType.Destroy
+                        && !(sa.getApi() == ApiType.ChangeZone && "Battlefield".equals(sa.getParam("Origin")) && "Exile".equals(sa.getParam("Destination")))) {
+                    continue;
+                }
+                sa.setActivatingPlayer(ai);
+                if (!sa.canPlay() || !ComputerUtilCost.canPayCost(sa, ai, false)) {
+                    continue;
+                }
+                for (final forge.game.card.Card target : ai.getSingleOpponent().getCreaturesInPlay()) {
+                    if (!sa.canTarget(target) || sa.getApi() == ApiType.Destroy && !target.canBeDestroyed()
+                            || sa.getApi() == ApiType.DealDamage && AbilityUtils.calculateAmount(c, sa.getParam("NumDmg"), sa) < target.getNetToughness() - target.getDamage()) {
+                        continue;
+                    }
+                    can.add(sa);
+                    targets.add(target);
+                }
+            }
+        }
+        if (can.isEmpty()) {
+            return chosen;
+        }
+        final int i = RANDOM.nextInt(can.size());
+        final boolean now = RANDOM.nextInt(100) < REMOVAL;
+        book.held.put("removal", now);
+        book.text.append(book.turn).append(own ? "" : "o").append(now ? "+ " : "- ").append(can.get(i).getHostCard().getName()).append('>')
+                .append(targets.get(i).isToken() ? "token " : "").append(targets.get(i).getName()).append("; ");
+        if (!now) {
+            return chosen;
+        }
+        can.get(i).resetTargets();
+        can.get(i).getTargets().add(targets.get(i));
+        return Collections.singletonList(can.get(i));
     }
 
     //---- settings by chance: -Drival.mix=file with lines NAME=now/other/other
