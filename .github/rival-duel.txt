@@ -1,5 +1,5 @@
 minutes=78
-seed=2790
+seed=2800
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
 opts=-Dfive=true,-Dbrain=echosafe,-Drival.mix=../.github/brain-tests/mix/settings.txt
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
