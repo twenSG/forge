@@ -42,7 +42,7 @@ final class Must {
     }
 
     /** A counterspell that the AI can cast now against this spell, a free one first. */
-    private static SpellAbility counter(final Player ai, final SpellAbility top) {
+    static SpellAbility counter(final Player ai, final SpellAbility top) {
         final List<SpellAbility> bases = new ArrayList<>();
         for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
             for (final SpellAbility sa : c.getSpellAbilities()) {
