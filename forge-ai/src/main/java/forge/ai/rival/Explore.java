@@ -318,6 +318,40 @@ public final class Explore {
         return card;
     }
 
+    //---- sideboards by chance: -Drival.sides=percent, the noise in the value of each card (100 = one ordinary card)
+
+    private static final int SIDES_NOISE = Integer.getInteger("rival.sides", 0);
+    private static final Map<String, String> SIDES = new ConcurrentHashMap<>(); //for the next game, by the name of the player
+
+    /** One number for each card name and game, added to what the card is worth. */
+    static double noise(final Map<String, Double> drawn, final String name) {
+        return SIDES_NOISE <= 0 ? 0 : drawn.computeIfAbsent(name, n -> RANDOM.nextGaussian() * SIDES_NOISE / 100.0);
+    }
+
+    /** "+ side>X" a card of the sideboard that came in, "- side>X" one that did not; "+ main>X" all copies stay, "- main>X" some are out. */
+    static void sides(final Player ai, final List<forge.item.PaperCard> main, final List<forge.item.PaperCard> side, final List<forge.item.PaperCard> result) {
+        if (SIDES_NOISE <= 0) {
+            return;
+        }
+        final Map<String, Integer> before = new java.util.TreeMap<>(), after = new HashMap<>(), all = new java.util.TreeMap<>();
+        main.forEach(c -> before.merge(c.getName(), 1, Integer::sum));
+        result.forEach(c -> after.merge(c.getName(), 1, Integer::sum));
+        main.stream().filter(c -> !c.getRules().getType().isLand()).forEach(c -> all.put(c.getName(), 1));
+        side.stream().filter(c -> !c.getRules().getType().isLand()).forEach(c -> all.put(c.getName(), 1));
+        final StringBuilder text = new StringBuilder();
+        for (final String name : all.keySet()) {
+            final int b = before.getOrDefault(name, 0), n = after.getOrDefault(name, 0);
+            final boolean sided = side.stream().anyMatch(c -> c.getName().equals(name));
+            if (b > 0) {
+                text.append("0").append(n < b ? "- " : "+ ").append("main>").append(name).append("; ");
+            }
+            if (sided) {
+                text.append("0").append(n > b ? "+ " : "- ").append("side>").append(name).append("; ");
+            }
+        }
+        SIDES.put(ai.getLobbyPlayer().getName(), text.toString());
+    }
+
     //---- settings by chance: -Drival.mix=file with lines NAME=now/other/other
 
     private static final Map<String, String[]> MIX = mix(System.getProperty("rival.mix"));
@@ -385,6 +419,7 @@ public final class Explore {
 
     public static String report(final Player ai) {
         final Notebook book = BOOKS.get(ai);
-        return book == null ? "" : book.text.toString();
+        final String side = SIDES.remove(ai.getLobbyPlayer().getName());
+        return (side == null ? "" : side) + (book == null ? "" : book.text.toString());
     }
 }

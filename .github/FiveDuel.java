@@ -147,7 +147,7 @@ final class FiveDuel {
             }
             for (final Player p : game.getRegisteredPlayers()) {
                 if (!result.equals("none")) { System.out.println("PAIR HAND | " + names.get(side == 0 ? a : b).split("\\|")[0] + " | " + (result.equals("win") == (side == 0) ? "win" : "loss") + " | " + death.hands.get(p)); }
-                if (Integer.getInteger("rival.explore", 0) + Integer.getInteger("rival.counters", 0) + Integer.getInteger("rival.removal", 0) + Integer.getInteger("rival.combat", 0) + Integer.getInteger("rival.finds", 0) > 0 && !result.equals("none")) { System.out.println("PAIR TRY | " + names.get(side == 0 ? a : b).split("\\|")[0] + " | " + names.get(side == 0 ? b : a).split("\\|")[0] + " | " + (result.equals("win") == (side == 0) ? "win" : "loss") + " | " + forge.ai.rival.Explore.report(p)); }
+                if (Integer.getInteger("rival.explore", 0) + Integer.getInteger("rival.counters", 0) + Integer.getInteger("rival.removal", 0) + Integer.getInteger("rival.combat", 0) + Integer.getInteger("rival.finds", 0) + Integer.getInteger("rival.sides", 0) > 0 && !result.equals("none")) { System.out.println("PAIR TRY | " + names.get(side == 0 ? a : b).split("\\|")[0] + " | " + names.get(side == 0 ? b : a).split("\\|")[0] + " | " + (result.equals("win") == (side == 0) ? "win" : "loss") + " | " + forge.ai.rival.Explore.report(p)); }
                 if (System.getProperty("rival.mix") != null && !result.equals("none")) { System.out.println("PAIR MIX | " + names.get(side == 0 ? a : b).split("\\|")[0] + " | " + names.get(side == 0 ? b : a).split("\\|")[0] + " | " + (result.equals("win") == (side == 0) ? "win" : "loss") + " | " + forge.ai.rival.Explore.mixed(p)); }
                 side++;
             }

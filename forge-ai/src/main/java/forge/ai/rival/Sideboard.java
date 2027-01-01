@@ -140,11 +140,12 @@ final class Sideboard {
         }
         final List<PaperCard> result = new ArrayList<>(main), left = new ArrayList<>(sideboard);
         final Set<String> came = new HashSet<>();
+        final Map<String, Double> drawn = new HashMap<>();
         for (int i = 0; i < Brain.number("side.most", 8); i++) {
             PaperCard in = null, out = null;
             double most = 0, least = 9;
             for (final PaperCard c : left) {
-                final double value = value(c.getName(), against);
+                final double value = value(c.getName(), against) + Explore.noise(drawn, c.getName());
                 if (value > most && !c.getRules().getType().isLand() && (NO_COLORS.contains(c.getName()) || c.getRules().getColor().hasNoColorsExcept(colors))) {
                     most = value;
                     in = c;
@@ -159,6 +160,7 @@ final class Sideboard {
                 if (value < 0) {
                     value = keys.contains(c.getName()) ? 2.5 : DIG.contains(c.getName()) ? 1.6 : copies.get(c.getName()) >= 3 ? 1.4 : r.getType().isCreature() ? 1.2 : 1;
                 }
+                value += Explore.noise(drawn, c.getName());
                 if (value < least) {
                     least = value;
                     out = c;
@@ -174,6 +176,7 @@ final class Sideboard {
             came.add(in.getName());
             came.remove(out.getName());
         }
+        Explore.sides(ai, main, sideboard, result);
         return result;
     }
 
