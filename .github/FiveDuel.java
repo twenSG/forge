@@ -141,6 +141,10 @@ final class FiveDuel {
                 }
             }
             int side = 0;
+            for (final Object[] kill : death.kills) { //a kill that the player did not take
+                final boolean first = kill[0] == game.getRegisteredPlayers().get(0);
+                System.out.println("PAIR MISS | " + names.get(first ? a : b).split("\\|")[0] + " | " + names.get(first ? b : a).split("\\|")[0] + " | " + (result.equals("win") == first ? "win" : "loss") + " | " + kill[1] + " | turn " + kill[2] + " | " + kill[3]);
+            }
             for (final Player p : game.getRegisteredPlayers()) {
                 if (!result.equals("none")) { System.out.println("PAIR HAND | " + names.get(side == 0 ? a : b).split("\\|")[0] + " | " + (result.equals("win") == (side == 0) ? "win" : "loss") + " | " + death.hands.get(p)); }
                 if (Integer.getInteger("rival.explore", 0) > 0 && !result.equals("none")) { System.out.println("PAIR TRY | " + names.get(side == 0 ? a : b).split("\\|")[0] + " | " + names.get(side == 0 ? b : a).split("\\|")[0] + " | " + (result.equals("win") == (side == 0) ? "win" : "loss") + " | " + forge.ai.rival.Explore.report(p)); }

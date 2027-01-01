@@ -51,6 +51,42 @@ private final Map<Player, List<Object[]>> open = new HashMap<>();
         }
     }
 
+    /** Turns on which a player had enough for a kill at the start of combat (attackers less one for each blocker, and burn): what became of it. */
+    final List<Object[]> kills = new ArrayList<>();
+    private Object[] chance;
+
+    private static int power(final Card c) { return Math.max(0, c.getNetCombatDamage()) * (c.hasKeyword(forge.game.keyword.Keyword.DOUBLE_STRIKE) ? 2 : 1); }
+
+    @Subscribe
+    public void combat(final GameEventTurnPhase e) {
+        try {
+            final int turn = game.getPhaseHandler().getTurn();
+            if (chance != null && turn != (Integer) chance[2]) { kills.add(chance); chance = null; }
+            if (e.phase() != forge.game.phase.PhaseType.COMBAT_BEGIN || chance != null) { return; }
+            final Player p = find(e.playerTurn().getId());
+            final Player o = p == null ? null : p.getSingleOpponent();
+            if (o == null) { return; }
+            final List<Card> blockers = new ArrayList<>();
+            for (final Card c : o.getCreaturesInPlay()) { if (!c.isTapped()) { blockers.add(c); } }
+            final List<Integer> blocked = new ArrayList<>();
+            int sure = 0;
+            for (final Card c : p.getCreaturesInPlay()) {
+                if (!forge.game.combat.CombatUtil.canAttack(c, o)) { continue; }
+                boolean can = false;
+                for (final Card b : blockers) { can |= forge.game.combat.CombatUtil.canBlock(c, b); }
+                if (can) { blocked.add(power(c)); } else { sure += power(c); }
+            }
+            blocked.sort(Collections.reverseOrder());
+            for (int i = blockers.size(); i < blocked.size(); i++) { sure += blocked.get(i); }
+            final int burn = forge.ai.ComputerUtil.possibleNonCombatDamage(p, o);
+            if (sure + burn < o.getLife()) { return; }
+            chance = new Object[] {p, sure >= o.getLife() ? "attack" : burn >= o.getLife() ? "burn" : "both", turn,
+                    "life " + o.getLife() + " sure " + sure + " burn " + burn + " own " + p.getLife() + " | " + names(p.getCreaturesInPlay()) + " | " + names(o.getCreaturesInPlay()) + " | " + names(p.getCardsIn(ZoneType.Hand))};
+        } catch (RuntimeException x) {
+            System.out.println("ERROR kills " + x);
+        }
+    }
+
     private Player find(final int id) {
         for (final Player p : game.getRegisteredPlayers()) { if (p.getId() == id) { return p; } }
         return null;

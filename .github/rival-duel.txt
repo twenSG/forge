@@ -1,5 +1,5 @@
-minutes=75
-seed=2850
-jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Dshow=4,-Donly=Doomsday,-Dbrain=echosafe,-Drival.mix=../.github/brain-tests/mix/search.txt -Dfive=true,-Dshow=4,-Donly=Death_and_Taxes,-Dbrain=echosafe -Dfive=true,-Dshow=4,-Donly=Death_and_Taxes,-Dbrain=stonelate -Dfive=true,-Dshow=4,-Donly=Boros_Energy,-Dbrain=echosafe -Dfive=true,-Dshow=4,-Donly=Doomsday,-Dbrain=echosafe,-Drival.mix=../.github/brain-tests/mix/search.txt -Dfive=true,-Dshow=4,-Donly=Death_and_Taxes,-Dbrain=echosafe -Dfive=true,-Dshow=4,-Donly=Death_and_Taxes,-Dbrain=stonelate -Dfive=true,-Dshow=4,-Donly=Boros_Energy,-Dbrain=opening
+minutes=4
+seed=2861
+jobs=[0,1]
+opts=-Dfive=true,-Dbo3=true,-Dbrain=echosafe
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
