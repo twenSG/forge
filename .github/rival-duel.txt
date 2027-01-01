@@ -1,5 +1,5 @@
-minutes=4
-seed=2901
-jobs=[0,1]
-opts=-Dfive=true,-Dshow=4,-Dbrain=must,-Drival.combat=40
+minutes=78
+seed=2900
+jobs=[0,1,2,3,4,5,6,7]
+opts=-Dfive=true,-Dshow=2,-Dbrain=must,-Drival.combat=40
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
