@@ -1,0 +1,1 @@
+FLAT_MC_ENABLED=true/false
