@@ -1,5 +1,5 @@
 minutes=4
-seed=2871
+seed=2872
 jobs=[0,1]
 opts=-Dfive=true,-Dshow=3,-Dbrain=echosafe,-Drival.counters=50,-Donly=Azorius_Tempo+Izzet_Delver+Hogaak_Tempo+Beanstalk_Control+Sneak_and_Show+Doomsday+Aluren
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy

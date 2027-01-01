@@ -102,7 +102,7 @@ public final class Explore {
      * the name what the AI wanted to counter: "+" countered, "-" let through by chance.
      */
     private static List<SpellAbility> counters(final Player ai, final List<SpellAbility> chosen) {
-        final SpellAbility top = ai.getGame().getStack().peekAbility();
+        final SpellAbility top = ai.getGame().getStack().isEmpty() ? null : ai.getGame().getStack().peekAbility();
         if (top == null || !top.isSpell() || top.getHostCard() == null || top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai)) {
             return chosen;
         }
