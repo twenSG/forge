@@ -107,6 +107,7 @@ final class FiveDuel {
             int won = 0, lostGames = 0;
             for (int number = 1; number <= (bo3 ? 3 : 1) && won < (bo3 ? 2 : 1) && lostGames < (bo3 ? 2 : 1); number++) {
             final Game game = match.createGame();
+            if (System.getProperty("rival.mix") != null) { for (final Player p : game.getRegisteredPlayers()) { forge.ai.rival.Explore.draws(p); } }
             game.setNoGUIUser();
             game.AI_FLAT_MONTE_CARLO = true;
             game.AI_FLAT_MONTE_CARLO_LITE = true;

@@ -1,6 +1,5 @@
 package forge.ai.rival;
 
-import java.lang.ref.WeakReference;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Arrays;
@@ -88,7 +87,6 @@ public final class Explore {
 
     private static final Map<String, String[]> MIX = mix(System.getProperty("rival.mix"));
     private static final Map<Object, Map<String, String>> DRAWN = Collections.synchronizedMap(new WeakHashMap<>());
-    private static final Map<Object, Object> GAMES = Collections.synchronizedMap(new WeakHashMap<>());
 
     private static Map<String, String[]> mix(final String file) {
         final Map<String, String[]> result = new LinkedHashMap<>();
@@ -113,30 +111,23 @@ public final class Explore {
 
     /** The setting that chance gave to this player for this game, or null. The copies of a game have the same players behind them. */
     static String setting(final Player ai, final String name) {
-        final String[] options = MIX.get(name);
-        return options == null ? null : drawn(ai).get(name);
+        final Map<String, String> drawn = DRAWN.get(ai.getLobbyPlayer());
+        return drawn == null ? null : drawn.get(name);
     }
 
-    private static Map<String, String> drawn(final Player ai) {
-        final Object who = ai.getLobbyPlayer(), game = ai.getGame();
-        synchronized (GAMES) {
-            final Object last = GAMES.get(who) instanceof WeakReference ? ((WeakReference<?>) GAMES.get(who)).get() : null;
-            Map<String, String> drawn = DRAWN.get(who);
-            if (drawn == null || last != game && !ai.getGame().isSimulationCopy()) {
-                drawn = new LinkedHashMap<>();
-                for (final Map.Entry<String, String[]> e : MIX.entrySet()) {
-                    drawn.put(e.getKey(), e.getValue()[RANDOM.nextInt(e.getValue().length)]);
-                }
-                DRAWN.put(who, drawn);
-                GAMES.put(who, new WeakReference<>(game));
-            }
-            return drawn;
+    /** The test program calls this once before each game: nothing else may change the settings. */
+    public static void draws(final Player ai) {
+        final Map<String, String> drawn = new LinkedHashMap<>();
+        for (final Map.Entry<String, String[]> e : MIX.entrySet()) {
+            drawn.put(e.getKey(), e.getValue()[RANDOM.nextInt(e.getValue().length)]);
         }
+        DRAWN.put(ai.getLobbyPlayer(), drawn);
     }
 
+    /** The number of the option of each setting. */
     public static String mixed(final Player ai) {
         final StringBuilder text = new StringBuilder();
-        for (final Map.Entry<String, String> e : drawn(ai).entrySet()) { //only the number of the option
+        for (final Map.Entry<String, String> e : DRAWN.get(ai.getLobbyPlayer()).entrySet()) {
             text.append(Arrays.asList(MIX.get(e.getKey())).indexOf(e.getValue()));
         }
         return text.toString();
