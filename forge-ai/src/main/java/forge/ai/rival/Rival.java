@@ -192,6 +192,14 @@ public final class Rival {
 
     //---- what the original AI asks
 
+    /** What the AI does with this priority. */
+    public static java.util.List<SpellAbility> chooses(final Player ai, final Supplier<java.util.List<SpellAbility>> choice) {
+        return Explore.tries(ai, () -> {
+            final java.util.List<SpellAbility> chosen = choice.get();
+            return plays(ai) ? guard(() -> Must.change(ai, chosen), chosen) : chosen;
+        });
+    }
+
     /** Whether to counter the spell, or null if Rival does not play. */
     public static Boolean wantsToCounter(final Player ai, final SpellAbility counter, final SpellAbility target) {
         if (!plays(ai) || target == null || target.getHostCard() == null) {

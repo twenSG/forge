@@ -1022,7 +1022,7 @@ public class PlayerControllerAi extends PlayerController {
 
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
-        return forge.ai.rival.Explore.tries(player, brains::chooseSpellAbilityToPlay);
+        return forge.ai.rival.Rival.chooses(player, brains::chooseSpellAbilityToPlay);
     }
 
     @Override
