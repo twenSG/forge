@@ -72,6 +72,11 @@ public class RivalDuel {
     }
 
     public static void main(final String[] args) throws Exception {
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> { //an error must not leave the machine waiting
+            System.out.println("ERROR in " + t.getName() + " " + e);
+            for (final StackTraceElement at : e.getStackTrace()) { System.out.println("ERROR   " + at); }
+            if ("main".equals(t.getName())) { System.exit(1); }
+        });
         final long seed = Long.parseLong(args[0]);
         final long end = System.currentTimeMillis() + Long.parseLong(args[1]) * 60000;
         final String[] profiles = {args[2], args[3]};

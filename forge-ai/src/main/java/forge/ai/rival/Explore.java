@@ -9,7 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 import forge.game.player.Player;
@@ -86,7 +86,7 @@ public final class Explore {
     //---- settings by chance: -Drival.mix=file with lines NAME=now/other/other
 
     private static final Map<String, String[]> MIX = mix(System.getProperty("rival.mix"));
-    private static final Map<Object, Map<String, String>> DRAWN = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<String, Map<String, String>> DRAWN = new ConcurrentHashMap<>(); //by the name of the player: "A" and "B"
 
     private static Map<String, String[]> mix(final String file) {
         final Map<String, String[]> result = new LinkedHashMap<>();
@@ -111,7 +111,7 @@ public final class Explore {
 
     /** The setting that chance gave to this player for this game, or null. The copies of a game have the same players behind them. */
     static String setting(final Player ai, final String name) {
-        final Map<String, String> drawn = DRAWN.get(ai.getLobbyPlayer());
+        final Map<String, String> drawn = DRAWN.get(ai.getLobbyPlayer().getName());
         return drawn == null ? null : drawn.get(name);
     }
 
@@ -121,13 +121,13 @@ public final class Explore {
         for (final Map.Entry<String, String[]> e : MIX.entrySet()) {
             drawn.put(e.getKey(), e.getValue()[RANDOM.nextInt(e.getValue().length)]);
         }
-        DRAWN.put(ai.getLobbyPlayer(), drawn);
+        DRAWN.put(ai.getLobbyPlayer().getName(), drawn);
     }
 
     /** The number of the option of each setting. */
     public static String mixed(final Player ai) {
         final StringBuilder text = new StringBuilder();
-        for (final Map.Entry<String, String> e : DRAWN.get(ai.getLobbyPlayer()).entrySet()) {
+        for (final Map.Entry<String, String> e : DRAWN.get(ai.getLobbyPlayer().getName()).entrySet()) {
             text.append(Arrays.asList(MIX.get(e.getKey())).indexOf(e.getValue()));
         }
         return text.toString();
