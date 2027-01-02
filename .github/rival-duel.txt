@@ -1,5 +1,5 @@
-minutes=4
-seed=2981
-jobs=[0,1]
-opts=-Dfive=true,-Dshow=10,-Dbrain=carpet,-Dwith=Dauthi_Voidwalker
+minutes=80
+seed=2980
+jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+opts=-Dfive=true,-Dshow=8,-Dbrain=carpet,-Donly=Elves,-Drival.not.Y=A -Dfive=true,-Dshow=8,-Dbrain=carpet,-Donly=Elves -Dfive=true,-Dshow=8,-Dbrain=carpet,-Donly=Elves,-Drival.not.Y=A -Dfive=true,-Dshow=8,-Dbrain=carpet,-Donly=Elves -Dfive=true,-Dshow=8,-Dbrain=carpet,-Donly=Elves,-Drival.not.Y=A -Dfive=true,-Dshow=8,-Dbrain=carpet,-Donly=Elves -Dfive=true,-Dshow=8,-Dbrain=carpet,-Dwith=Dauthi_Voidwalker,-Drival.not.Y=A -Dfive=true,-Dshow=8,-Dbrain=carpet,-Dwith=Dauthi_Voidwalker
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
