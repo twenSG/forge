@@ -68,6 +68,11 @@ final class FiveDuel {
         final String only = System.getProperty("only");
         if (only != null) { types.keySet().removeIf(k -> !Arrays.asList(only.replace('_', ' ').split("\\+")).contains(k)); }
         if (types.isEmpty()) { throw new IllegalArgumentException("no such deck: " + only); }
+        final String with = System.getProperty("with"); //only the decks with this card in the main deck
+        if (with != null) {
+            types.values().forEach(l -> l.removeIf(d -> d.getMain().countByName(with.replace('_', ' ')) == 0));
+            types.values().removeIf(List::isEmpty);
+        }
         final String against = System.getProperty("against");
         if (against != null) { field.removeIf(d -> !names.get(d).contains(against.replace('_', ' '))); }
         final java.util.Set<String> planned = new java.util.HashSet<>();
