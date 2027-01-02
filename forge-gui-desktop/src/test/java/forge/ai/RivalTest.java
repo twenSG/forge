@@ -3824,7 +3824,7 @@ public class RivalTest extends AITest {
         awake();
         game.getPhaseHandler().devModeSet(PhaseType.UPKEEP, ai);
         playUntilPhase(game, PhaseType.END_OF_TURN);
-        AssertJUnit.assertTrue("ABILITY " + gameStateToString(game), ai.getCreaturesInPlay().anyMatch(c -> c.getName().equals("Griselbrand")));
+        AssertJUnit.assertTrue("VOID " + llog() + gameStateToString(game), ai.getCreaturesInPlay().anyMatch(c -> c.getName().equals("Griselbrand")));
     }
 
     private void sabertoothLoop(final String big, final String elf, final String finisher, final ZoneType zone) {

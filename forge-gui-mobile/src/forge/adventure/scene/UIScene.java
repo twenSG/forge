@@ -21,7 +21,6 @@ import forge.Forge;
 import forge.FrameRate;
 import forge.adventure.stage.GameHUD;
 import forge.adventure.util.*;
-import forge.gui.GuiBase;
 
 import java.time.LocalTime;
 
