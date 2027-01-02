@@ -1,11 +1,11 @@
 name: Release page
 
-# After each new app: one release with the date, with the Android, iPhone and Windows app attached.
+# After each new app: one release with the date, with the iPhone and Windows app attached.
 
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: [Build iOS IPA, Build Android app, Build Windows app]
+    workflows: [Build iOS IPA, Build Windows app]
     types: [completed]
     branches: [master]
 

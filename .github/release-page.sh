@@ -1,14 +1,14 @@
 #!/bin/bash
-# One page for each version: takes the newest Android, iPhone and Windows app from their own releases, and attaches
-# them to a page with the date. The own releases stay, because the Android app gets its data from there.
+# One page for each version: takes the newest iPhone and Windows app from their own releases, and attaches
+# them to a page with the date. The own releases stay, because old links go there.
 set -euo pipefail
 export TZ=Asia/Singapore
-names=(Android:android:forge-thor.apk:Forge-Rival-Android.apk iPhone:ios:forge-ios-unsigned.ipa:Forge-Rival-iPhone-unsigned.ipa Windows:windows:forge-windows-setup.exe:Forge-Rival-Windows-setup.exe)
+names=(iPhone:ios:forge-ios-unsigned.ipa:Forge-Rival-iPhone-unsigned.ipa Windows:windows:forge-windows-setup.exe:Forge-Rival-Windows-setup.exe)
 today=$(date +%F)
 last=$(gh release list --limit 100 --json tagName,publishedAt -q '[.[]|select(.tagName|test("^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"))]|sort_by(.publishedAt)|last|.tagName+" "+.publishedAt')
 read -r lastTag lastTime <<< "$last"
 page=$today
-# The three builds end at different times: all of them belong to one page, also after midnight
+# The two builds end at different times: all of them belong to one page, also after midnight
 [ $(( $(date +%s) - $(date -d "$lastTime" +%s) )) -lt 43200 ] && page=$lastTag
 
 mkdir -p files; table=""; : > files/versions.txt
@@ -59,5 +59,10 @@ if gh release view "$page" > /dev/null 2>&1; then
   gh release edit "$page" --title "$title" --notes-file notes.md --latest
 else
   gh release create "$page" files/* --target "$GITHUB_SHA" --title "$title" --notes-file notes.md --latest
+fi
+# There is no Android app any more (2 January 2027)
+gh release delete-asset "$page" Forge-Rival-Android.apk -y 2>/dev/null || true
+if gh release view 2026-12-29 --json body -q .body > old.md 2>/dev/null && grep -q "Android" old.md; then
+  grep -v "Android" old.md > new.md && gh release edit 2026-12-29 --notes-file new.md
 fi
 gh release view "$page" --json url,assets -q '.url, (.assets[]|.name+" "+(.size|tostring))'

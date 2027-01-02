@@ -50,6 +50,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for w in ios-build-ipa.yml android-build.yml windows-build.yml; do
+          for w in ios-build-ipa.yml windows-build.yml; do
             gh workflow run "$w" --repo "$GITHUB_REPOSITORY" --ref master
           done
