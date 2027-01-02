@@ -119,6 +119,7 @@ public final class GauntletData implements IHasForgeLog {
                 String.class.getPackage().getName()+".*"
         });
         xStream.registerConverter(new DeckSectionToXml());
+        xStream.registerConverter(new forge.util.EnumSaveConverter());
         xStream.autodetectAnnotations(true);
 
         // Alias for renamed
