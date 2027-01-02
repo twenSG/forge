@@ -216,6 +216,11 @@ public final class Rival {
         return Explore.finds(ai, sa, origin, cards, chosen);
     }
 
+    /** Whether the ability is worth any card of the hand that is not a key card. */
+    public static boolean discardsFor(final Player ai, final Card source) {
+        return source != null && has("Y", ai) && plays(ai) && guard(() -> Abilities.discardsFor(ai, source), false);
+    }
+
     /** The land for earthbend, or null for the original choice. */
     public static Card earth(final Player ai) {
         return has("Y", ai) && plays(ai) ? guard(() -> SabertoothLoop.earth(ai), null) : null;
@@ -702,7 +707,8 @@ public final class Rival {
             final Card one = guard(() -> Plans.best("pick.discard", ai, sa, options), null);
             return one == null ? null : new CardCollection(one);
         }
-        return plays(ai) ? guard(() -> Plans.best("pick.discard", ai, sa, options, min), null) : null;
+        final CardCollection small = has("Y", ai) && plays(ai) ? guard(() -> Abilities.throwsAway(ai, sa, new CardCollection(options), min), null) : null;
+        return small != null ? small : plays(ai) ? guard(() -> Plans.best("pick.discard", ai, sa, options, min), null) : null;
     }
 
     /** What may pay for a cost that sacrifices something. */

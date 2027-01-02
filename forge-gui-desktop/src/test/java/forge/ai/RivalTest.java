@@ -3879,4 +3879,19 @@ public class RivalTest extends AITest {
         final SpellAbility sa = plays();
         AssertJUnit.assertTrue("LOOP " + sa, sa == null || !sa.isManaAbility());
     }
+
+    @Test
+    public void theSpeakerFindsACreatureForASmallCard() {
+        addCards("Forest", 4, ai);
+        hand("Formidable Speaker");
+        hand("Natural Order");
+        hand("Llanowar Elves");
+        addCardToZone("Craterhoof Behemoth", ai, ZoneType.Library);
+        library();
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, ai);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertTrue("LOOP " + ai.getCardsIn(ZoneType.Hand) + ai.getCardsIn(ZoneType.Graveyard) + ai.getCreaturesInPlay(),
+                ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.getName().equals("Natural Order")) && ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.getName().equals("Craterhoof Behemoth")));
+    }
 }

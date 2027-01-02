@@ -211,6 +211,37 @@ final class Abilities {
         return isElf(c) && !c.isToken() && !c.isTapped() && !combat.isBlocking(c);
     }
 
+    //---- Formidable Speaker
+
+    private static final List<String> KEYS = Arrays.asList("Natural Order", "Green Sun's Zenith", "Craterhoof Behemoth");
+
+    /** Formidable Speaker: a small card for the best creature of the library. */
+    static boolean discardsFor(final Player ai, final Card source) {
+        return source.getName().equals("Formidable Speaker") && ai.getCardsIn(ZoneType.Hand).anyMatch(c -> !KEYS.contains(c.getName()));
+    }
+
+    /** The card for the Speaker: a land that is too much, a small creature, never a key card. */
+    static CardCollection throwsAway(final Player ai, final SpellAbility sa, final CardCollection options, final int min) {
+        if (min != 1 || sa == null || sa.getHostCard() == null || !sa.getHostCard().getName().equals("Formidable Speaker")) {
+            return null;
+        }
+        Card worst = null;
+        int least = Integer.MAX_VALUE;
+        final int lands = ai.getLandsInPlay().size();
+        for (final Card c : options) {
+            int value = KEYS.contains(c.getName()) ? 100 : c.isLand() ? c.getName().equals("Gaea's Cradle") ? ai.getCardsIn(ZoneType.Battlefield).anyMatch(b -> b.getName().equals("Gaea's Cradle")) ? 5 : 60 : lands >= 3 ? 8 : 40
+                    : c.getCMC() >= 5 ? 15 : 20 + 5 * c.getCMC();
+            if (c.getName().equals("Wirewood Symbiote") || c.getName().equals("Badgermole Cub")) {
+                value += 15;
+            }
+            if (value < least) {
+                worst = c;
+                least = value;
+            }
+        }
+        return worst == null ? null : new CardCollection(worst);
+    }
+
     //---- Allosaurus Shepherd
 
     private static SpellAbility shepherd(final Player ai, final List<SpellAbility> chosen) {

@@ -254,7 +254,7 @@ public class ComputerUtilCost {
      * @return true, if successful
      */
     public static boolean checkDiscardCost(final Player ai, final Cost cost, final Card source, SpellAbility sa) {
-        if (cost == null) {
+        if (cost == null || forge.ai.rival.Rival.discardsFor(ai, source)) {
             return true;
         }
 
