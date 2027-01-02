@@ -12,6 +12,10 @@ jobs:
   update:
     runs-on: windows-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        show: ['', 'yes']
     steps:
       - uses: actions/checkout@v7
         with:
@@ -20,4 +24,5 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          SHOW: ${{ matrix.show }}
         run: .github\windows\update.ps1

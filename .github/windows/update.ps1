@@ -29,9 +29,20 @@ function Shot($n) {
     for ($at = 0; $at -lt $d.Length; $at += 4000) { Write-Host "PICTURE update/$n.jpg $($d.Substring($at, [Math]::Min(4000, $d.Length - $at)))" }
 }
 
-$env:JAVA_TOOL_OPTIONS = '-Dforge.app.number=1 -Dforge.app.update=true'
+# the options go into the file of the launcher, as the app would start it
+$cfg = "$dir\app\Forge.cfg"
+Get-Content $cfg
+(Get-Content $cfg) -replace '^\[JavaOptions\]$', "[JavaOptions]`njava-options=-Dforge.app.number=1`njava-options=-Dforge.app.update=true" | Set-Content $cfg
+if ($env:SHOW) { # with the messages of the app
+    $o = @(Get-Content $cfg | Where-Object { $_ -like 'java-options=*' } | ForEach-Object { $_.Substring(13) }) + @("-Djpackage.app-path=$dir\Forge.exe", '-cp', "`"$dir\app\forge.jar`"", 'forge.app.Main')
+    $o = $o | ForEach-Object { if ($_ -like '* *' -and $_ -notlike '"*') { "`"$_`"" } else { $_ } }
+    $old = Start-Process -PassThru "$env:JAVA_HOME_17_X64\bin\java.exe" -WorkingDirectory $dir -ArgumentList $o -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+    foreach ($i in 1..10) { Start-Sleep 10; Write-Host "JAVA $($i * 10) s: $((Get-Item "$env:TEMP\Forge-Rival-Windows-setup.exe" -ErrorAction SilentlyContinue).Length) installer $(@(Get-Process 'Forge-Rival-Windows-setup*' -ErrorAction SilentlyContinue).Count) java $(!$old.HasExited)" }
+    Get-Content out.txt -Tail 60; Write-Host '== errors'; Get-Content err.txt -Tail 60
+    Get-Process java, Forge* -ErrorAction SilentlyContinue | Stop-Process -Force
+    exit 0
+}
 $old = Start-Process -PassThru "$dir\Forge.exe" -WorkingDirectory $dir
-$env:JAVA_TOOL_OPTIONS = ''
 $done = $false
 foreach ($i in 1..36) {
     Start-Sleep 10
