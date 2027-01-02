@@ -37,14 +37,7 @@ jobs:
       # Only for this build: nothing is pushed, so the repository stays as it is
       - name: Add the newest cards of the original project
         if: github.event_name == 'schedule' || inputs.latest_cards
-        run: |
-          git config user.name build && git config user.email build@localhost
-          git fetch -q --filter=blob:none https://github.com/Card-Forge/forge master
-          if ! git merge -q --no-edit FETCH_HEAD; then
-            echo "::error title=Conflict with the original project::These files changed on both sides. Build again without the newest cards, or have the conflict solved."
-            git diff --name-only --diff-filter=U
-            exit 1
-          fi
+        run: bash .github/add-newest.sh
       - name: Add the meta decks
         run: |
           curl -fsSL --retry 5 --retry-all-errors -o forge-gui/res/lists/meta-decks.zip \
