@@ -34,7 +34,7 @@ final class Abilities {
 
     /** The card that the Voidwalker takes: chosen with the Voidwalker still in play. */
     private static final ThreadLocal<Card> TAKES = new ThreadLocal<>();
-    private static final ThreadLocal<int[]> TRIES = ThreadLocal.withInitial(() -> new int[1]);
+    private static final ThreadLocal<int[]> TRIES = ThreadLocal.withInitial(() -> new int[2]);
     /** While the Shepherd is paid: the lands pay, the Elves attack. */
     private static final ThreadLocal<Boolean> LANDS_PAY = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
@@ -64,6 +64,9 @@ final class Abilities {
     static List<SpellAbility> change(final Player ai, final List<SpellAbility> chosen) {
         PAYS.remove();
         LANDS_PAY.set(Boolean.FALSE);
+        if (TAKES.get() != null && (TAKES.get().getGame() != ai.getGame() || TRIES.get()[1] != ai.getGame().getPhaseHandler().getTurn())) {
+            TAKES.remove(); //another game has the same numbers for its cards
+        }
         if (ai.getGame().isSimulationCopy() || ai.getSingleOpponent() == null) {
             return chosen;
         }
@@ -288,6 +291,7 @@ final class Abilities {
         }
         TAKES.set(prize);
         TRIES.get()[0] = 0;
+        TRIES.get()[1] = ai.getGame().getPhaseHandler().getTurn();
         return sa;
     }
 
