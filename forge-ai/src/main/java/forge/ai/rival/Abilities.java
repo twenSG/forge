@@ -323,7 +323,7 @@ final class Abilities {
         Card best = null;
         int most = least;
         for (final Card c : ai.getSingleOpponent().getCardsIn(ZoneType.Exile)) {
-            if (c.getCounters(CounterType.getType("VOID")) > 0 && c != TAKES.get() && (main || c.isInstant())) {
+            if (c.getCounters(CounterType.getType("VOID")) > 0 && !c.equals(TAKES.get()) && (main || c.isInstant())) {
                 final int value = helps(ai, c);
                 if (value > most) {
                     best = c;
