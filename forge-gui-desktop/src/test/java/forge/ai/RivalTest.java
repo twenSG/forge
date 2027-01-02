@@ -3918,7 +3918,7 @@ public class RivalTest extends AITest {
         addCard("Dauthi Voidwalker", ai);
         addCard("Murktide Regent", opponent).setCounters(forge.game.card.CounterEnumType.P1P1, 4);
         voided("Swords to Plowshares");
-        AssertJUnit.assertTrue("VOID", voidwalkerWalks());
+        { final boolean walks = voidwalkerWalks(); AssertJUnit.assertTrue("VOID " + Rival.lastPrize() + ai.getCardsIn(ZoneType.Battlefield) + opponent.getCardsIn(ZoneType.Exile), walks); }
         AssertJUnit.assertEquals("VOID " + opponent.getCreaturesInPlay(), 0, opponent.getCreaturesInPlay().size());
     }
 
@@ -3941,6 +3941,6 @@ public class RivalTest extends AITest {
         addCard("Dauthi Voidwalker", ai);
         voided("Orcish Bowmasters");
         voided("Ancestral Recall");
-        AssertJUnit.assertTrue("VOID " + Rival.importance(ai, voided("Tarmogoyf")), voidwalkerWalks());
+        { final boolean walks = voidwalkerWalks(); AssertJUnit.assertTrue("VOID " + Rival.lastPrize() + ai.getCardsIn(ZoneType.Battlefield) + opponent.getCardsIn(ZoneType.Exile), walks); }
     }
 }

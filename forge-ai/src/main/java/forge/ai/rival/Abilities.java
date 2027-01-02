@@ -299,6 +299,8 @@ final class Abilities {
      * The best card that the Voidwalker can take, if it is worth more than a 3/2 that cannot be blocked and shuts the graveyard.
      * A second Voidwalker in play makes this one cheap, and a Voidwalker that wins in two attacks is dear.
      */
+    static String lastPrize = "";
+
     private static Card prize(final Player ai) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
         final boolean lost = isLost(ai), main = ai.getGame().getStack().isEmpty() && phase.is(PhaseType.MAIN1, ai);
@@ -319,6 +321,7 @@ final class Abilities {
         for (final Card c : ai.getSingleOpponent().getCardsIn(ZoneType.Exile)) {
             if (c.getCounters(CounterType.getType("VOID")) > 0 && (main || c.isInstant())) {
                 final int value = helps(ai, c);
+                lastPrize += c.getName() + " " + value + " of " + most + "; ";
                 if (value > most) {
                     best = c;
                     most = value;
