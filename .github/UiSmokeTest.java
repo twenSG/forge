@@ -544,7 +544,23 @@ public class UiSmokeTest {
         }
         final java.lang.reflect.Method serializer = old.getDeclaredMethod("getSerializer");
         serializer.setAccessible(true);
-        final String good = ((com.thoughtworks.xstream.XStream) serializer.invoke(null)).toXML(data);
+        final com.thoughtworks.xstream.XStream writer = (com.thoughtworks.xstream.XStream) serializer.invoke(null);
+        writer.registerConverter(new com.thoughtworks.xstream.converters.Converter() { //Forge only reads the old file now
+            @Override public boolean canConvert(final Class c) { return c == forge.deck.CardPool.class; }
+            @Override public void marshal(final Object pool, final com.thoughtworks.xstream.io.HierarchicalStreamWriter out, final com.thoughtworks.xstream.converters.MarshallingContext context) {
+                for (final java.util.Map.Entry<forge.item.PaperCard, Integer> e : (forge.deck.CardPool) pool) {
+                    out.startNode("card");
+                    out.addAttribute("c", e.getKey().getName());
+                    out.addAttribute("s", e.getKey().getEdition());
+                    out.addAttribute("i", String.valueOf(e.getKey().getArtIndex()));
+                    if (e.getKey().isFoil()) { out.addAttribute("foil", "1"); }
+                    out.addAttribute("n", String.valueOf(e.getValue()));
+                    out.endNode();
+                }
+            }
+            @Override public Object unmarshal(final com.thoughtworks.xstream.io.HierarchicalStreamReader in, final com.thoughtworks.xstream.converters.UnmarshallingContext context) { return null; }
+        }, com.thoughtworks.xstream.XStream.PRIORITY_VERY_HIGH);
+        final String good = writer.toXML(data);
         final java.lang.reflect.Field label = forge.deck.DeckSection.class.getDeclaredField("nameLbl");
         label.setAccessible(true);
 
@@ -567,8 +583,8 @@ public class UiSmokeTest {
             if (loaded == null || loaded.getDecks().size() != 4) { throw new AssertionError("Gauntlet not loaded, time " + i); }
             for (int d = 0; d < 4; d++) {
                 for (final forge.deck.DeckSection s : forge.deck.DeckSection.values()) {
-                    final Object a = decks.get(d).get(s), b = loaded.getDecks().get(d).get(s);
-                    if (a == null ? b != null : !a.equals(b)) { throw new AssertionError("Deck " + d + " " + s + ": " + a + " / " + b); }
+                    final forge.deck.CardPool a = decks.get(d).get(s), b = loaded.getDecks().get(d).get(s);
+                    if (a == null || a.isEmpty() ? b != null && !b.isEmpty() : !a.equals(b)) { throw new AssertionError("Deck " + d + " " + s + ": " + a + " / " + b); }
                 }
             }
             if (loaded.getWins() != 1) { throw new AssertionError("Wins: " + loaded.getWins()); }
