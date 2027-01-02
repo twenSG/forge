@@ -65,6 +65,9 @@ final class Mulligan {
                 || misses(ai, hand, "Acererak the Archlich", "Aluren", "Show and Tell", "Brainstorm", "Ponder", "Stock Up"))) {
             return Boolean.FALSE;
         }
+        if (size == 7 && isIdle(hand, lands) && Explore.idle(ai, lands, Brain.number("keep.idle", 1) == 0)) {
+            return Boolean.FALSE;
+        }
         final int sources = lands + (free > 0 ? 1 : 0);
         if (size == 5) {
             return lands >= 1 && sources >= 2 && spells >= 1 && isPlayable(hand, sources) ? Boolean.TRUE : null;
@@ -73,6 +76,23 @@ final class Mulligan {
             return Boolean.TRUE;
         }
         return null;
+    }
+
+    /** Many lands, and nothing that starts the game: no spell for one or two mana that is more than an answer. */
+    private static boolean isIdle(final CardCollectionView hand, final int lands) {
+        if (lands < 4) {
+            return false;
+        }
+        int early = 0;
+        for (final Card c : hand) {
+            if (c.isLand() || c.getCMC() > 2 || c.getManaCost().countX() > 0) {
+                continue;
+            }
+            final SpellAbility sa = c.getFirstSpellAbility();
+            final forge.game.ability.ApiType api = sa == null || c.isPermanent() ? null : sa.getApi();
+            early += api == forge.game.ability.ApiType.Counter || api == forge.game.ability.ApiType.Destroy || api == forge.game.ability.ApiType.DealDamage ? 0 : 1;
+        }
+        return early == 0 || lands >= 5 && early == 1;
     }
 
     /** A deck with the first card, and a hand with none of the names (the first card itself counts only if it is a spell to cast). */

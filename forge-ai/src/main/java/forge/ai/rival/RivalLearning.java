@@ -13,6 +13,7 @@ import forge.LobbyPlayer;
 import forge.ai.ComputerUtilCard;
 import forge.ai.LobbyPlayerAi;
 import forge.game.Game;
+import forge.game.GameLogEntryType;
 import forge.game.card.Card;
 import forge.game.event.GameEvent;
 import forge.game.event.GameEventGameOutcome;
@@ -47,6 +48,7 @@ public final class RivalLearning {
     private final List<Played> open = new ArrayList<>();
     private final Map<String, List<Integer>> hurt = new HashMap<>();
     private final Set<String> seen = new TreeSet<>();
+    private final List<String> hands = new ArrayList<>();
     private boolean finished;
 
     private RivalLearning(final Player rival0, final Player player0) {
@@ -87,15 +89,36 @@ public final class RivalLearning {
             if (event instanceof GameEventSpellAbilityCast) {
                 cast((GameEventSpellAbilityCast) event);
             } else if (event instanceof GameEventTurnBegan) {
+                hand("turn " + (((GameEventTurnBegan) event).turnNumber() - 1));
                 close(((GameEventTurnBegan) event).turnNumber(), false);
             } else if (event instanceof GameEventGameOutcome) {
                 finished = true;
+                hand("the end");
+                show();
                 DeckReader.remember(player);
                 finish(((GameEventGameOutcome) event).lastTurnNumber());
             }
         } catch (final RuntimeException | LinkageError e) {
             finished = true; //nothing is learned from this game
             Rival.failed(e);
+        }
+    }
+
+    /** Kept until the game is over: nobody sees it before. */
+    private void hand(final String when) {
+        final Map<String, Integer> cards = new java.util.TreeMap<>();
+        for (final Card c : rival.getCardsIn(ZoneType.Hand)) {
+            cards.merge(c.getName(), 1, Integer::sum);
+        }
+        final StringBuilder text = new StringBuilder();
+        cards.forEach((name, n) -> text.append(text.length() == 0 ? "" : ", ").append(n > 1 ? n + " " : "").append(name));
+        hands.add("Hand of Rival after " + when + ": " + (text.length() == 0 ? "empty" : text) + " (" + rival.getLandsInPlay().size() + " lands in play)");
+    }
+
+    /** In the log of the finished game, so that a player can see (and report) why Rival did nothing. */
+    private void show() {
+        for (final String line : hands) {
+            rival.getGame().getGameLog().add(GameLogEntryType.INFORMATION, line);
         }
     }
 

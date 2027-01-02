@@ -318,6 +318,19 @@ public final class Explore {
         return card;
     }
 
+    //---- opening hands with many lands and no play: -Drival.idle=percent that goes back
+
+    private static final int IDLE = Integer.getInteger("rival.idle", 0);
+
+    static boolean idle(final Player ai, final int lands, final boolean wanted) {
+        if (IDLE <= 0) {
+            return wanted;
+        }
+        final boolean back = RANDOM.nextInt(100) < IDLE;
+        System.out.println("PAIR IDLE | " + ai.getName() + " | " + lands + " | " + (back ? "back" : "keep"));
+        return back;
+    }
+
     //---- sideboards by chance: -Drival.sides=percent, the noise in the value of each card (100 = one ordinary card)
 
     private static final int SIDES_NOISE = Integer.getInteger("rival.sides", 0);
