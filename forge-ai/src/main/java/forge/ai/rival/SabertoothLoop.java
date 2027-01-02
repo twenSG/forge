@@ -85,10 +85,10 @@ final class SabertoothLoop {
             return HOOF_COSTS;
         }
         if (find(ai, ZoneType.Library, HOOF) != null) {
-            if (find(ai, ZoneType.Hand, SPEAKER) != null && ai.getCardsIn(ZoneType.Hand).size() > 1) {
+            if (find(ai, ZoneType.Hand, SPEAKER) != null) {
                 return 3 + HOOF_COSTS;
             }
-            if (find(ai, ZoneType.Battlefield, SPEAKER) != null && ai.getCardsIn(ZoneType.Hand).size() > 0) {
+            if (find(ai, ZoneType.Battlefield, SPEAKER) != null) {
                 return 2 + 3 + HOOF_COSTS;
             }
             if (find(ai, ZoneType.Hand, ZENITH) != null) {
@@ -213,11 +213,12 @@ final class SabertoothLoop {
         }
         if (find(ai, ZoneType.Library, HOOF) != null) {
             final Card speaker = find(ai, ZoneType.Hand, SPEAKER), zenith = find(ai, ZoneType.Hand, ZENITH);
+            //the Speaker discards a card: the Elf that the Symbiote takes back will do
             if (speaker != null) {
-                return spell(ai, speaker);
+                return ai.getCardsIn(ZoneType.Hand).size() > 1 ? spell(ai, speaker) : null;
             }
             if (find(ai, ZoneType.Battlefield, SPEAKER) != null) {
-                return tooth(ai);
+                return ai.getCardsIn(ZoneType.Hand).size() > 0 ? tooth(ai) : null;
             }
             if (zenith != null) {
                 final SpellAbility sa = zenith.getFirstSpellAbility();
