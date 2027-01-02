@@ -3895,4 +3895,52 @@ public class RivalTest extends AITest {
         AssertJUnit.assertTrue("LOOP " + ai.getCardsIn(ZoneType.Hand) + ai.getCardsIn(ZoneType.Graveyard) + ai.getCreaturesInPlay(),
                 ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.getName().equals("Natural Order")) && ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.getName().equals("Badgermole Cub")));
     }
+
+    private Card voided(final String name) {
+        final Card c = addCardToZone(name, opponent, ZoneType.Exile);
+        c.addCounterInternal(forge.game.card.CounterType.getType("VOID"), 1, null, false, null, null);
+        return c;
+    }
+
+    private boolean voidwalkerWalks() {
+        library();
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.UPKEEP, ai);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        return countCardsWithName(game, "Dauthi Voidwalker") + 1 == walkers;
+    }
+
+    private int walkers;
+
+    @Test
+    public void theVoidwalkerTakesARemovalSpell() {
+        walkers = 1;
+        addCard("Dauthi Voidwalker", ai);
+        addCard("Murktide Regent", opponent).setCounters(forge.game.card.CounterEnumType.P1P1, 4);
+        voided("Swords to Plowshares");
+        AssertJUnit.assertTrue("VOID", voidwalkerWalks());
+        AssertJUnit.assertEquals("VOID " + opponent.getCreaturesInPlay(), 0, opponent.getCreaturesInPlay().size());
+    }
+
+    @Test
+    public void theVoidwalkerStaysForSmallCards() {
+        walkers = 1;
+        addCard("Dauthi Voidwalker", ai);
+        voided("Ponder");
+        voided("Dark Ritual");
+        voided("Doomsday");
+        voided("Lotus Petal");
+        voided("Llanowar Elves");
+        AssertJUnit.assertFalse("VOID", voidwalkerWalks());
+    }
+
+    @Test
+    public void oneOfTwoVoidwalkersIsCheaper() {
+        walkers = 2;
+        addCard("Dauthi Voidwalker", ai);
+        addCard("Dauthi Voidwalker", ai);
+        voided("Orcish Bowmasters");
+        voided("Ancestral Recall");
+        AssertJUnit.assertTrue("VOID " + Rival.importance(ai, voided("Tarmogoyf")), voidwalkerWalks());
+    }
 }

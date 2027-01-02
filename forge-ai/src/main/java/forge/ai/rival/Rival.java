@@ -134,7 +134,7 @@ public final class Rival {
     }
 
     /** What the card does, without knowing the deck. */
-    private static int role(final Card c) {
+    static int role(final Card c) {
         if (c.isToken()) {
             return c.isCreature() ? Math.min(60, 15 + creature(c)) : 15;
         }

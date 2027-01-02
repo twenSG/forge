@@ -4,7 +4,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import forge.ai.ComputerUtilCard;
 import forge.ai.ComputerUtilCombat;
 import forge.ai.ComputerUtilCost;
 import forge.ai.ComputerUtilMana;
@@ -33,6 +32,8 @@ final class Abilities {
     /** The Elf that pays for the Symbiote, for the game thread that asks. */
     private static final ThreadLocal<Card> PAYS = new ThreadLocal<>();
 
+    /** The card that the Voidwalker takes: chosen with the Voidwalker still in play. */
+    private static final ThreadLocal<Card> TAKES = new ThreadLocal<>();
     /** While the Shepherd is paid: the lands pay, the Elves attack. */
     private static final ThreadLocal<Boolean> LANDS_PAY = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
@@ -275,21 +276,99 @@ final class Abilities {
     //---- Dauthi Voidwalker
 
     private static SpellAbility voidwalker(final Player ai) {
-        if (!ai.getGame().getStack().isEmpty() || !ai.getGame().getPhaseHandler().is(PhaseType.MAIN1, ai)) {
+        final SpellAbility sa = ability(ai, VOIDWALKER, ApiType.ChooseCard);
+        final Card prize = sa == null ? null : prize(ai);
+        if (prize == null || !ComputerUtilCost.canPayCost(sa, ai, false)) {
             return null;
         }
-        final SpellAbility sa = ability(ai, VOIDWALKER, ApiType.ChooseCard);
-        return sa != null && !prizes(ai).isEmpty() && ComputerUtilCost.canPayCost(sa, ai, false) ? sa : null;
+        TAKES.set(prize);
+        return sa;
     }
 
-    private static CardCollection prizes(final Player ai) {
-        final CardCollection prizes = new CardCollection();
-        for (final Card c : ai.getSingleOpponent().getCardsIn(ZoneType.Exile)) {
-            if (c.getCounters(CounterType.getType("VOID")) > 0 && c.isPermanent() && !c.isLand() && (c.getCMC() >= 5 || c.isCreature() && c.getNetPower() >= 5)) {
-                prizes.add(c);
+    /** Whether an opponent is about to remove the Voidwalker: then any card that helps is better than nothing. */
+    private static boolean isLost(final Player ai) {
+        if (ai.getGame().getStack().isEmpty()) {
+            return false;
+        }
+        final SpellAbility top = ai.getGame().getStack().peekAbility();
+        return top != null && top.getActivatingPlayer() != null && top.getActivatingPlayer().isOpponentOf(ai) && top.usesTargeting()
+                && top.getTargets().getTargetCards().anyMatch(c -> c.getName().equals(VOIDWALKER) && c.getController() == ai);
+    }
+
+    /**
+     * The best card that the Voidwalker can take, if it is worth more than a 3/2 that cannot be blocked and shuts the graveyard.
+     * A second Voidwalker in play makes this one cheap, and a Voidwalker that wins in two attacks is dear.
+     */
+    private static Card prize(final Player ai) {
+        final PhaseHandler phase = ai.getGame().getPhaseHandler();
+        final boolean lost = isLost(ai), main = ai.getGame().getStack().isEmpty() && phase.is(PhaseType.MAIN1, ai);
+        if (!main && !lost) {
+            return null;
+        }
+        int body = 0, count = 0, power = 0;
+        for (final Card c : ai.getCreaturesInPlay()) {
+            if (c.getName().equals(VOIDWALKER)) {
+                body = Rival.role(c);
+                count++;
+                power += c.getNetCombatDamage();
             }
         }
-        return prizes;
+        final int least = lost ? 20 : body + (count > 1 ? Brain.number("void.second", -5) : Brain.number("void.first", 10)) + (2 * power >= ai.getSingleOpponent().getLife() ? 25 : 0);
+        Card best = null;
+        int most = least;
+        for (final Card c : ai.getSingleOpponent().getCardsIn(ZoneType.Exile)) {
+            if (c.getCounters(CounterType.getType("VOID")) > 0 && (main || c.isInstant())) {
+                final int value = helps(ai, c);
+                if (value > most) {
+                    best = c;
+                    most = value;
+                }
+            }
+        }
+        return best;
+    }
+
+    /** What the card does for the AI, cast now for free. Cards that only help their own deck (Doomsday, rituals, tutors) do nothing. */
+    private static int helps(final Player ai, final Card c) {
+        if (c.isLand()) {
+            return 0;
+        }
+        if (c.isCreature() || c.isPlaneswalker()) {
+            return Rival.role(c);
+        }
+        if (c.isPermanent()) {
+            return c.getCMC() >= 3 && !c.isAura() ? Rival.role(c) : 0;
+        }
+        final SpellAbility first = c.getFirstSpellAbility();
+        if (first == null || first.getApi() == null) {
+            return 0;
+        }
+        final SpellAbility sa = first.copy(ai);
+        switch (sa.getApi()) {
+            case Draw:
+                return sa.usesTargeting() && sa.getTargetRestrictions().canOnlyTgtOpponent() ? 0 : 20 * Math.min(4, forge.game.ability.AbilityUtils.calculateAmount(c, sa.getParamOrDefault("NumCards", "1"), sa));
+            case Destroy:
+            case DealDamage:
+            case ChangeZone:
+                if (!sa.usesTargeting() || !forge.ai.SpellApiToAi.Converter.get(sa).canPlayWithSubs(ai, sa).willingToPlay()) {
+                    return 0;
+                }
+                if (sa.getApi() == ApiType.DealDamage && sa.getTargets().getTargetPlayers().iterator().hasNext()) {
+                    return forge.game.ability.AbilityUtils.calculateAmount(c, sa.getParam("NumDmg"), sa) >= ai.getSingleOpponent().getLife() ? 100 : 0;
+                }
+                int value = 0;
+                for (final Card target : sa.getTargets().getTargetCards()) {
+                    value += target.getController() != ai && target.isInPlay() ? Rival.role(target) + 5 : 0;
+                }
+                return value;
+            case DestroyAll:
+            case DamageAll:
+                return forge.ai.SpellApiToAi.Converter.get(sa).canPlayWithSubs(ai, sa).willingToPlay() ? 70 : 0;
+            case Discard:
+                return ai.getSingleOpponent().getCardsIn(ZoneType.Hand).size() >= 2 ? 40 : 0;
+            default:
+                return 0;
+        }
     }
 
     /** What the Voidwalker takes, or null. */
@@ -297,7 +376,6 @@ final class Abilities {
         if (sa == null || sa.getHostCard() == null || !sa.getHostCard().getName().equals(VOIDWALKER)) {
             return null;
         }
-        final CardCollection prizes = prizes(ai);
-        return prizes.isEmpty() ? null : ComputerUtilCard.getMostExpensivePermanentAI(prizes);
+        return TAKES.get();
     }
 }
