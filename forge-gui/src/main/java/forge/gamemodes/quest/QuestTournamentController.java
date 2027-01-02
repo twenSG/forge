@@ -2,23 +2,16 @@ package forge.gamemodes.quest;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 import com.google.common.collect.ImmutableList;
 
-import forge.PlayerIdentity;
-import forge.deck.Deck;
 import forge.deck.DeckGroup;
 import forge.game.GameType;
-import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.limited.BoosterDraft;
-import forge.gamemodes.match.HostedMatch;
 import forge.gamemodes.quest.QuestDraftUtils.Mode;
 import forge.gamemodes.quest.QuestEventDraft.QuestDraftFormat;
 import forge.gamemodes.quest.data.QuestAchievements;
 import forge.gamemodes.quest.data.QuestPreferences;
-import forge.gamemodes.tournament.Tournament;
-import forge.gamemodes.tournament.TournamentField;
 import forge.gamemodes.tournament.TournamentRunner;
 import forge.gamemodes.tournament.system.TournamentPairing;
 import forge.gui.FThreads;
@@ -31,13 +24,12 @@ import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.localinstance.skin.FSkinProp;
 import forge.model.FModel;
 import forge.player.GamePlayerUtil;
-import forge.util.IHasForgeLog;
 import forge.util.Localizer;
 import forge.util.TextUtil;
 import forge.util.ThreadUtil;
 import forge.util.storage.IStorage;
 
-public class QuestTournamentController implements TournamentRunner.Host, IHasForgeLog {
+public class QuestTournamentController implements TournamentRunner.Host {
     private final IQuestTournamentView view;
     private final Localizer localizer = Localizer.getInstance();
     private boolean drafting = false;
@@ -155,7 +147,6 @@ public class QuestTournamentController implements TournamentRunner.Host, IHasFor
 
             if (draft.getPlayerPlacement() == 1) {
                 SOptionPane.showMessageDialog(localizer.getMessage("lblForPlacing") + placement + localizer.getMessage("lblHaveBeAwardToken"), localizer.getMessage("lblBonusToken"), FSkinProp.ICO_QUEST_NOTES);
-                FModel.getQuest().getAchievements().addDraftToken();
             }
 
         }
@@ -357,13 +348,7 @@ public class QuestTournamentController implements TournamentRunner.Host, IHasFor
     public boolean cancelDraft() {
         if (SOptionPane.showConfirmDialog(localizer.getMessage("lblLeaveDraftConfirm"), localizer.getMessage("lblLeaveDraft") + "?", localizer.getMessage("lblLeave"), localizer.getMessage("lblCancel"), false)) {
             drafting = false;
-
-            QuestController quest = FModel.getQuest();
-            QuestEventDraft draft = quest.getAchievements().getCurrentDraft();
-            quest.getAssets().addCredits(draft.getEntryFee());
-            quest.getAchievements().deleteDraft(draft);
-            quest.save();
-
+            FModel.getQuest().getAchievements().getCurrentDraft().cancel();
             return true;
         }
         return false;
@@ -399,22 +384,12 @@ public class QuestTournamentController implements TournamentRunner.Host, IHasFor
             return;
         }
 
-        final DeckGroup group = FModel.getQuest().getDraftDecks().get(QuestEventDraft.DECK_NAME);
         final QuestEventDraft draft = FModel.getQuest().getAchievements().getCurrentDraft();
-        final Tournament tournament = draft.getTournament();
-        if (runner == null || runner.isClosed() || runner.tournament() != tournament) {
-            final List<Deck> decks = new ArrayList<>();
-            decks.add(group.getHumanDeck());
-            decks.addAll(group.getAiDecks());
-            final List<PlayerIdentity> players = new ArrayList<>();
-            players.add(GamePlayerUtil.getGuiPlayer().getIdentity());
-            for (int i = 0; i < group.getAiDecks().size(); i++) {
-                players.add(new PlayerIdentity(draft.getAINames()[i], draft.getAIIcons()[i], i + 1, ""));
-            }
-            runner = new TournamentRunner(new TournamentField(tournament, players, GameType.QuestDraft, Set.of(), decks), this);
+        if (runner == null || runner.isClosed() || runner.tournament() != draft.getTournament()) {
+            runner = new TournamentRunner(draft.createField(GamePlayerUtil.getGuiPlayer().getIdentity()), this);
         }
         // The player can edit their deck between matches
-        runner.field().change(0, group.getHumanDeck());
+        runner.field().change(0, FModel.getQuest().getDraftDecks().get(QuestEventDraft.DECK_NAME).getHumanDeck());
 
         runner.ready(0);
         if (FModel.getQuestPreferences().getPrefInt(QuestPreferences.QPref.SIMULATE_AI_VS_AI_RESULTS) == 1 || GuiBase.getInterface().isLibgdxPort()) {
@@ -440,34 +415,7 @@ public class QuestTournamentController implements TournamentRunner.Host, IHasFor
     @Override
     public void open(final TournamentPairing pairing) {
         final TournamentRunner opening = runner;
-        FThreads.invokeInEdtLater(() -> {
-            try {
-                hostMatch(opening, pairing);
-            } catch (final RuntimeException ex) {
-                guiLog.error(ex, "A quest tournament match could not be opened");
-                opening.failedToOpen(pairing);
-            }
-        });
-    }
-
-    private static void hostMatch(final TournamentRunner runner, final TournamentPairing pairing) {
-        final Tournament tournament = runner.tournament();
-        final List<RegisteredPlayer> players = runner.field().players(pairing, entrant -> entrant == 0 ? GamePlayerUtil.getGuiPlayer()
-                : GamePlayerUtil.createAiPlayer(runner.field().player(entrant), null));
-        final RegisteredPlayer human = tournament.hasHuman(pairing) ? players.get(Tournament.entrants(pairing).indexOf(0)) : null;
-
-        final HostedMatch match = GuiBase.getInterface().hostMatch();
-        match.setEndGameHook(() -> runner.gameEnded(pairing, match.getMatch()));
-        match.setOnMatchOver(() -> {
-            // The player can leave the result screen before the end-game hook runs
-            runner.gameEnded(pairing, match.getMatch());
-            if (tournament.undecided().contains(pairing)) {
-                // A player who leaves a match early is probably not interested in watching more
-                tournament.undecided().stream().filter(p -> p != pairing).forEach(runner::stop);
-            }
-            runner.left(pairing, 0);
-        });
-        match.startMatch(runner.field().rules(), null, players, human, GuiBase.getInterface().getNewGuiGame());
+        FThreads.invokeInEdtLater(() -> opening.hostMatch(pairing));
     }
 
     @Override

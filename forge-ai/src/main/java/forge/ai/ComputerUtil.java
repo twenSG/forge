@@ -1196,7 +1196,6 @@ public class ComputerUtil {
             if (ai.isOpponentOf(c.getController()))
                 return c;
         }
-
         if (destroy) {
             final CardCollection indestructibles = CardLists.getKeyword(remaining, Keyword.INDESTRUCTIBLE);
             if (!indestructibles.isEmpty()) {
@@ -1206,6 +1205,7 @@ public class ComputerUtil {
 
         for (int prio = 6; prio > 0; prio--) {
             for (Card card : remaining) {
+                // TODO support checking if Captive Audience is still online
                 if (card.hasSVar("SacMe") && Integer.parseInt(card.getSVar("SacMe")) == prio) {
                     return card;
                 }
@@ -1217,7 +1217,7 @@ public class ComputerUtil {
             remaining = CardLists.filter(remaining, CardPredicates.greaterCMC(1));
         }
 
-        Card c = null;
+        Card c;
         if (CardLists.getNotType(remaining, "Creature").isEmpty()) {
             c = ComputerUtilCard.getWorstCreatureAI(remaining);
         }
