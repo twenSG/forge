@@ -5,7 +5,7 @@ import datetime, hashlib, json, os, plistlib, re, sys, zipfile
 NAME = 'Forge-Rival-iPhone-unsigned.ipa'
 page = 'https://github.com/' + os.environ.get('GH_REPO', 'twenSG/forge-rival') + '/releases/'
 with zipfile.ZipFile('files/' + NAME) as ipa:
-    info = plistlib.loads(ipa.read(next(n for n in ipa.namelist() if re.fullmatch(r'Payload/[^/]+\\.app/Info\\.plist', n))))
+    info = plistlib.loads(ipa.read(next(n for n in ipa.namelist() if re.fullmatch(r'Payload/[^/]+[.]app/Info[.]plist', n))))
 with open('files/' + NAME, 'rb') as f:
     data = f.read()
 with open('.github/whats-new.md', encoding='utf-8') as f:
