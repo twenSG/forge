@@ -533,25 +533,24 @@ public class UiSmokeTest {
     /** The second start, with what the first one saved. */
     /** Saves of gauntlets as the iPhone wrote them, which it could not load. */
     private static void gauntlets() throws Exception {
-        final forge.gamemodes.gauntlet.GauntletData data = new forge.gamemodes.gauntlet.GauntletData();
-        data.setName("Quick_1");
-        data.stamp();
+        final Class<?> old = forge.gamemodes.gauntlet.GauntletData.class; //the old file, which is converted now
+        final Object data = old.getDeclaredConstructor().newInstance();
         final List<Deck> decks = new java.util.ArrayList<>();
         for (int i = 0; i < 4; i++) { decks.add(forge.deck.MetaDeckPack.get().getRandomDeck("Modern", true)); }
-        data.setDecks(decks);
-        data.setUserDeck(decks.get(0));
-        data.setEventNames(new java.util.ArrayList<>(List.of("a", "b", "c", "d")));
-
-        final File file = forge.gamemodes.gauntlet.GauntletIO.getGauntletFile("Quick_1");
-        file.getParentFile().mkdirs();
-        forge.gamemodes.gauntlet.GauntletIO.saveGauntlet(data);
-        final String good = new String(new java.util.zip.GZIPInputStream(Files.newInputStream(file.toPath())).readAllBytes(), "UTF-8");
+        for (final Object[] field : new Object[][] {{"decks", decks}, {"userDeck", decks.get(0)}, {"completed", 1}}) {
+            final java.lang.reflect.Field f = old.getDeclaredField((String) field[0]);
+            f.setAccessible(true);
+            f.set(data, field[1]);
+        }
+        final java.lang.reflect.Method serializer = old.getDeclaredMethod("getSerializer");
+        serializer.setAccessible(true);
+        final String good = ((com.thoughtworks.xstream.XStream) serializer.invoke(null)).toXML(data);
         final java.lang.reflect.Field label = forge.deck.DeckSection.class.getDeclaredField("nameLbl");
         label.setAccessible(true);
 
         for (int i = 0; i < 4; i++) { //as saved now, then in the forms that the iPhone can have written
+            String phone = good;
             if (i > 0) {
-                String phone = good;
                 for (final forge.deck.DeckSection s : forge.deck.DeckSection.values()) {
                     final String lambda = "<fnValidator class=\"forge.deck.DeckSection$Validators$$Lambda$1\"/>", text = "<nameLbl>" + label.get(s) + "</nameLbl>";
                     final String name = "<name>" + s.name() + "</name><ordinal>" + s.ordinal() + "</ordinal>", tag = "forge.deck.DeckSection";
@@ -560,9 +559,11 @@ public class UiSmokeTest {
                     phone = phone.replace("<" + tag + ">" + s.name() + "</" + tag + ">", inside + "</" + tag + ">");
                 }
                 if (!phone.contains("Lambda")) { throw new AssertionError("Not like the saves of the iPhone: " + good.substring(0, 900)); }
-                try (java.io.OutputStream out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(file.toPath()))) { out.write(phone.getBytes("UTF-8")); }
             }
-            final forge.gamemodes.gauntlet.GauntletData loaded = forge.gamemodes.gauntlet.GauntletIO.loadGauntlet(file);
+            final File dir = Files.createTempDirectory("gauntlets").toFile();
+            try (java.io.OutputStream out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(new File(dir, "Quick_1.dat").toPath()))) { out.write(phone.getBytes("UTF-8")); }
+            forge.gamemodes.gauntlet.GauntletData.convertOld(dir);
+            final forge.gamemodes.gauntlet.Gauntlet loaded = forge.gamemodes.gauntlet.GauntletIO.read(new File(dir, "Quick_1"));
             if (loaded == null || loaded.getDecks().size() != 4) { throw new AssertionError("Gauntlet not loaded, time " + i); }
             for (int d = 0; d < 4; d++) {
                 for (final forge.deck.DeckSection s : forge.deck.DeckSection.values()) {
@@ -570,11 +571,8 @@ public class UiSmokeTest {
                     if (a == null ? b != null : !a.equals(b)) { throw new AssertionError("Deck " + d + " " + s + ": " + a + " / " + b); }
                 }
             }
-            forge.gamemodes.gauntlet.GauntletIO.saveGauntlet(loaded);
+            if (loaded.getWins() != 1) { throw new AssertionError("Wins: " + loaded.getWins()); }
         }
-        final String now = new String(new java.util.zip.GZIPInputStream(Files.newInputStream(file.toPath())).readAllBytes(), "UTF-8");
-        System.out.println("TURN new save: " + now.substring(0, Math.min(now.length(), 900)).replaceAll("\\s+", " "));
-        if (now.contains("Lambda")) { throw new AssertionError("Still saved with a lambda"); }
         ui(() -> { Forge.openScreen(new forge.screens.gauntlet.LoadGauntletScreen()); return null; });
         Thread.sleep(2500);
         picture("restart-gauntlets");
