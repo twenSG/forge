@@ -2901,6 +2901,65 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals(steps, 2, ai.getLife());
     }
 
+    /** The AI casts a creature with its last mana, the opponent answers, and the AI plays until the stack is empty. */
+    private Card castInto(final String counter, final int fetchLands, final String... library) {
+        for (int i = 0; i < fetchLands; i++) {
+            addCard("Polluted Delta", ai);
+        }
+        for (final String name : library) {
+            addCardToZone(name, ai, ZoneType.Library);
+        }
+        final Card goyf = hand("Nethergoyf");
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, ai);
+        final SpellAbility own = goyf.getFirstSpellAbility();
+        own.setActivatingPlayer(ai);
+        own.setHostCard(game.getAction().moveToStack(goyf, own));
+        game.getStack().add(own);
+        final SpellAbility sa = addCardToZone(counter, opponent, ZoneType.Hand).getFirstSpellAbility();
+        sa.setActivatingPlayer(opponent);
+        sa.getTargets().add(own);
+        sa.setHostCard(game.getAction().moveToStack(sa.getHostCard(), sa));
+        game.getStack().add(sa);
+        for (int i = 0; i < 10 && !game.getStack().isEmpty(); i++) {
+            final SpellAbility answer = chosen();
+            if (answer == null) {
+                game.getStack().resolveStack();
+            } else {
+                AssertJUnit.assertTrue("" + answer, ComputerUtil.handlePlayingSpellAbility(ai, answer, null));
+                game.getStack().resolveStack();
+            }
+        }
+        return goyf;
+    }
+
+    @Test
+    public void aFetchLandPaysForDaze() {
+        castInto("Daze", 1, "Undercity Sewers", "Underground Sea", "Swamp");
+        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Nethergoyf"));
+        AssertJUnit.assertEquals(19, ai.getLife());
+    }
+
+    @Test
+    public void threeFetchLandsPayForManaLeak() {
+        castInto("Mana Leak", 3, "Underground Sea", "Swamp", "Island", "Island");
+        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Nethergoyf"));
+    }
+
+    @Test
+    public void theFetchLandStaysWhenItCannotPay() {
+        castInto("Mana Leak", 1, "Underground Sea", "Swamp", "Island");
+        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Polluted Delta"));
+    }
+
+    @Test
+    public void theFetchLandStaysWhenALandCanPay() {
+        addCard("Swamp", ai);
+        castInto("Daze", 1, "Underground Sea", "Swamp");
+        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Nethergoyf"));
+        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Polluted Delta"));
+    }
+
     @Test
     public void theFetchLandWaitsForTheEndStep() {
         final Card fetch = addCard("Polluted Delta", ai);

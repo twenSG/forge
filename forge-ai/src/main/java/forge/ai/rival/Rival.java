@@ -613,6 +613,10 @@ public final class Rival {
         if (!plays(ai) || ai.getGame().isSimulationCopy()) {
             return null;
         }
+        final SpellAbility tax = Brain.number("tax", 1) > 0 ? guard(() -> Tax.next(ai, choices, payable), null) : null;
+        if (tax != null) {
+            return tax;
+        }
         final Predicate<SpellAbility> canCast = has("X") && guard(() -> LandsLine.holds(ai), false)
                 ? sa -> payable.test(sa) && !guard(() -> LandsLine.reserves(ai, sa), false) : payable;
         final SpellAbility life = has("z") && ai.getGame().getStack().isEmpty() ? guard(() -> LastLife.find(ai, choices, canCast), null) : null;
@@ -918,6 +922,13 @@ public final class Rival {
             final Card engine = guard(() -> FreeEngine.choose(ai, options), null);
             fromTheBrain = engine != null;
             return engine;
+        }
+        if (destination == ZoneType.Battlefield && origin.contains(ZoneType.Library) && Brain.number("tax", 1) > 0) {
+            final Card land = guard(() -> Tax.search(ai, options), null);
+            if (land != null) {
+                fromTheBrain = true;
+                return land;
+            }
         }
         if (has("I") && destination == ZoneType.Battlefield && origin.contains(ZoneType.Library)) {
             final Card land = guard(() -> SurveilLand.search(ai, options), null);
