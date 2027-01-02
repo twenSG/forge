@@ -62,20 +62,13 @@ public abstract class HudScene extends Scene implements InputProcessor, IAfterMa
     public void resize(int width, int height) {
         stage.resizeScreen(width, height);
         hud.ui.fitToUICanvas();
+        if (GuiBase.isIOS())
+            hud.getViewport().update(width, height, true);
     }
 
     @Override
     public void dispose() {
         stage.dispose();
-    }
-
-    @Override
-    public void resize(int width, int height) {
-        if (!GuiBase.isIOS())
-            return;
-        stage.getViewport().update(width, height, false); //the camera follows the player
-        hud.ui.fitToUICanvas();
-        hud.getViewport().update(width, height, true);
     }
 
     @Override
