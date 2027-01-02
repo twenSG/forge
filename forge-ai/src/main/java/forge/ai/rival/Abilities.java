@@ -277,6 +277,10 @@ final class Abilities {
 
     private static SpellAbility voidwalker(final Player ai) {
         final SpellAbility sa = ability(ai, VOIDWALKER, ApiType.ChooseCard);
+        final SpellAbility free = taken(ai);
+        if (free != null) {
+            return free;
+        }
         final Card prize = sa == null ? null : prize(ai);
         if (prize == null || !ComputerUtilCost.canPayCost(sa, ai, false)) {
             return null;
@@ -299,8 +303,6 @@ final class Abilities {
      * The best card that the Voidwalker can take, if it is worth more than a 3/2 that cannot be blocked and shuts the graveyard.
      * A second Voidwalker in play makes this one cheap, and a Voidwalker that wins in two attacks is dear.
      */
-    static String lastPrize = "";
-
     private static Card prize(final Player ai) {
         final PhaseHandler phase = ai.getGame().getPhaseHandler();
         final boolean lost = isLost(ai), main = ai.getGame().getStack().isEmpty() && phase.is(PhaseType.MAIN1, ai);
@@ -319,9 +321,8 @@ final class Abilities {
         Card best = null;
         int most = least;
         for (final Card c : ai.getSingleOpponent().getCardsIn(ZoneType.Exile)) {
-            if (c.getCounters(CounterType.getType("VOID")) > 0 && (main || c.isInstant())) {
+            if (c.getCounters(CounterType.getType("VOID")) > 0 && c != TAKES.get() && (main || c.isInstant())) {
                 final int value = helps(ai, c);
-                lastPrize += c.getName() + " " + value + " of " + most + "; ";
                 if (value > most) {
                     best = c;
                     most = value;
@@ -353,17 +354,15 @@ final class Abilities {
             case Destroy:
             case DealDamage:
             case ChangeZone:
-                if (!sa.usesTargeting() || !forge.ai.SpellApiToAi.Converter.get(sa).canPlayWithSubs(ai, sa).willingToPlay()) {
+                if (!sa.usesTargeting()) {
                     return 0;
                 }
-                if (sa.getApi() == ApiType.DealDamage && sa.getTargets().getTargetPlayers().iterator().hasNext()) {
-                    return forge.game.ability.AbilityUtils.calculateAmount(c, sa.getParam("NumDmg"), sa) >= ai.getSingleOpponent().getLife() ? 100 : 0;
+                final int damage = sa.getApi() == ApiType.DealDamage ? forge.game.ability.AbilityUtils.calculateAmount(c, sa.getParam("NumDmg"), sa) : 0;
+                if (damage >= ai.getSingleOpponent().getLife() && sa.canTarget(ai.getSingleOpponent())) {
+                    return 100;
                 }
-                int value = 0;
-                for (final Card target : sa.getTargets().getTargetCards()) {
-                    value += target.getController() != ai && target.isInPlay() ? Rival.role(target) + 5 : 0;
-                }
-                return value;
+                final Card target = target(ai, sa, damage);
+                return target == null ? 0 : Rival.role(target) + 5;
             case DestroyAll:
             case DamageAll:
                 return forge.ai.SpellApiToAi.Converter.get(sa).canPlayWithSubs(ai, sa).willingToPlay() ? 70 : 0;
@@ -372,6 +371,54 @@ final class Abilities {
             default:
                 return 0;
         }
+    }
+
+    /** The best permanent of the opponent that this spell removes. */
+    private static Card target(final Player ai, final SpellAbility sa, final int damage) {
+        if (sa.getApi() == ApiType.ChangeZone && !sa.getParamOrDefault("Origin", "").equals("Battlefield")) {
+            return null;
+        }
+        Card best = null;
+        for (final Card c : ai.getSingleOpponent().getCardsIn(ZoneType.Battlefield)) {
+            if (!c.isLand() && sa.canTarget(c) && (sa.getApi() != ApiType.Destroy || c.canBeDestroyed()) && (sa.getApi() != ApiType.DealDamage || c.isCreature() && damage >= c.getLethalDamage())
+                    && (best == null || Rival.role(c) > Rival.role(best))) {
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    /** The card that was taken is cast at once: it is free for this turn only. */
+    private static SpellAbility taken(final Player ai) {
+        final Card c = TAKES.get();
+        if (c == null || !c.isInZone(ZoneType.Exile) || ability(ai, VOIDWALKER, ApiType.ChooseCard) == null && c.getCounters(CounterType.getType("VOID")) == 0) {
+            return null;
+        }
+        for (final SpellAbility sa : c.getAllPossibleAbilities(ai, true)) {
+            if (!sa.isSpell() || sa.getPayCosts() != null && sa.getPayCosts().hasManaCost() && !sa.getPayCosts().getTotalMana().isZero()) {
+                continue;
+            }
+            sa.setActivatingPlayer(ai);
+            if (sa.usesTargeting()) {
+                sa.resetTargets();
+                final int damage = sa.getApi() == ApiType.DealDamage ? forge.game.ability.AbilityUtils.calculateAmount(c, sa.getParam("NumDmg"), sa) : 0;
+                final Card target = target(ai, sa, damage);
+                if (damage >= ai.getSingleOpponent().getLife() && sa.canTarget(ai.getSingleOpponent())) {
+                    sa.getTargets().add(ai.getSingleOpponent());
+                } else if (target != null) {
+                    sa.getTargets().add(target);
+                } else if (sa.getApi() == ApiType.Draw && sa.canTarget(ai)) {
+                    sa.getTargets().add(ai);
+                } else if (sa.canTarget(ai.getSingleOpponent())) {
+                    sa.getTargets().add(ai.getSingleOpponent());
+                }
+            }
+            if (sa.isTargetNumberValid() && sa.canPlay() && ComputerUtilCost.canPayCost(sa, ai, false)) {
+                TAKES.remove();
+                return sa;
+            }
+        }
+        return null;
     }
 
     /** What the Voidwalker takes, or null. */
