@@ -1,5 +1,5 @@
 minutes=80
-seed=3001
+seed=3010
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Dshow=2,-Drival.idle=50,-Dbrain=mull2,-Donly=Hogaak_Tempo+Lands+Tron+LED_Dredge+Mardu_Energy+Boros_Energy+Rakdos_Reanimator+Reanimator+Mystic_Forge_Combo+Doomsday+Eldrazi+Aluren+Elves
+opts=-Dfive=true,-Dshow=2,-Dbrain=live
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
