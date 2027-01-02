@@ -2104,7 +2104,7 @@ public class PlayerControllerAi extends PlayerController {
         if (delayedReveal != null) {
             reveal(delayedReveal);
         }
-        return forge.ai.rival.Explore.finds(player, sa, origin, fetchList, brains.chooseCardToHiddenOriginChangeZone(destination, origin, sa, fetchList, player, decider));
+        return forge.ai.rival.Rival.finds(player, sa, origin, fetchList, brains.chooseCardToHiddenOriginChangeZone(destination, origin, sa, fetchList, player, decider));
     }
 
     @Override

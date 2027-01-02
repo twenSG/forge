@@ -203,6 +203,24 @@ public final class Rival {
         Explore.blocks(ai, combat);
     }
 
+    /** What a tutor finds or an ability takes back. */
+    public static Card finds(final Player ai, final SpellAbility sa, final List<ZoneType> origin, final Iterable<Card> cards, final Card chosen) {
+        final String name = has("Y", ai) && plays(ai) ? guard(() -> SabertoothLoop.finds(ai, sa), null) : null;
+        if (name != null) {
+            for (final Card c : cards) {
+                if (c.getName().equals(name)) {
+                    return c;
+                }
+            }
+        }
+        return Explore.finds(ai, sa, origin, cards, chosen);
+    }
+
+    /** The land for earthbend, or null for the original choice. */
+    public static Card earth(final Player ai) {
+        return has("Y", ai) && plays(ai) ? guard(() -> SabertoothLoop.earth(ai), null) : null;
+    }
+
     /** The card for an ability that chooses one, or null for the original choice. */
     public static Card takes(final Player ai, final SpellAbility sa, final Iterable<Card> options) {
         final Card c = has("Y", ai) && plays(ai) ? guard(() -> Abilities.takes(ai, sa), null) : null;

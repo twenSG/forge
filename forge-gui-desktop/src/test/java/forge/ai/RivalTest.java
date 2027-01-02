@@ -3826,4 +3826,55 @@ public class RivalTest extends AITest {
         playUntilPhase(game, PhaseType.END_OF_TURN);
         AssertJUnit.assertTrue("ABILITY " + gameStateToString(game), ai.getCreaturesInPlay().anyMatch(c -> c.getName().equals("Griselbrand")));
     }
+
+    private void sabertoothLoop(final String big, final String elf, final String finisher, final ZoneType zone) {
+        addCard("Temur Sabertooth", ai);
+        addCard("Wirewood Symbiote", ai);
+        addCard(big, ai);
+        addCards(elf, 1, ai);
+        addCards("Llanowar Elves", 3, ai);
+        addCards("Grizzly Bears", 2, opponent);
+        addCardToZone(finisher, ai, zone);
+        if (zone == ZoneType.Library) { addCard("Formidable Speaker", ai); hand("Forest"); }
+        library();
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.UPKEEP, ai);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertTrue("LOOP life " + opponent.getLife() + " turn " + game.getPhaseHandler().getPlayerTurn() + " hand " + ai.getCardsIn(ZoneType.Hand) + " play " + ai.getCardsIn(ZoneType.Battlefield),
+                game.isGameOver() || opponent.getLife() <= 0);
+    }
+
+    @Test
+    public void theSabertoothLoopCastsCraterhoof() {
+        sabertoothLoop("Priest of Titania", "Elvish Mystic", "Craterhoof Behemoth", ZoneType.Hand);
+    }
+
+    @Test
+    public void theSabertoothLoopFindsCraterhoof() {
+        sabertoothLoop("Priest of Titania", "Elvish Mystic", "Craterhoof Behemoth", ZoneType.Library);
+    }
+
+    @Test
+    public void theCubWakesTheCradle() {
+        addCard("Gaea's Cradle", ai);
+        addCards("Forest", 2, ai);
+        hand("Badgermole Cub");
+        library();
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.UPKEEP, ai);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertTrue("LOOP " + ai.getCreaturesInPlay(), ai.getCreaturesInPlay().anyMatch(c -> c.getName().equals("Gaea's Cradle")));
+    }
+
+    @Test
+    public void noLoopWithoutAWin() {
+        addCard("Temur Sabertooth", ai);
+        addCard("Wirewood Symbiote", ai);
+        addCard("Priest of Titania", ai);
+        addCards("Llanowar Elves", 4, ai);
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, ai);
+        final SpellAbility sa = plays();
+        AssertJUnit.assertTrue("LOOP " + sa, sa == null || !sa.isManaAbility());
+    }
 }

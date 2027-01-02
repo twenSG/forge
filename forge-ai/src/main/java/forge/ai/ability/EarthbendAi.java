@@ -43,8 +43,9 @@ public class EarthbendAi extends SpellAbilityAi {
             tgtLand = ComputerUtilCard.getBestLandToAnimate(lands);
         }
 
+        final Card rival = forge.ai.rival.Rival.earth(aiPlayer);
         sa.resetTargets();
-        sa.getTargets().add(tgtLand);
+        sa.getTargets().add(rival != null && sa.canTarget(rival) ? rival : tgtLand);
 
         return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
     }

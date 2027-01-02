@@ -43,7 +43,7 @@ final class Abilities {
         return LANDS_PAY.get() && c.isCreature() ? 200 : 0;
     }
 
-    private static SpellAbility ability(final Player ai, final String name, final ApiType api) {
+    static SpellAbility ability(final Player ai, final String name, final ApiType api) {
         for (final Card c : ai.getCreaturesInPlay()) {
             if (c.getName().equals(name)) {
                 for (final SpellAbility sa : c.getSpellAbilities()) {
@@ -65,6 +65,10 @@ final class Abilities {
         if (ai.getGame().isSimulationCopy() || ai.getSingleOpponent() == null) {
             return chosen;
         }
+        final SpellAbility loop = SabertoothLoop.next(ai);
+        if (loop != null) {
+            return Collections.singletonList(loop);
+        }
         final SpellAbility wins = shepherd(ai, chosen);
         if (wins != null) {
             LANDS_PAY.set(Boolean.TRUE);
@@ -85,8 +89,7 @@ final class Abilities {
     }
 
     private static int makes(final Player ai, final Card c) {
-        final long cubs = ai.getCreaturesInPlay().stream().filter(b -> b.getName().equals("Badgermole Cub")).count();
-        return c.getManaAbilities().isEmpty() ? 0 : c.getName().equals("Gaea's Cradle") ? ai.getCreaturesInPlay().size() : 1 + (int) cubs;
+        return SabertoothLoop.makes(ai, c);
     }
 
     private static SpellAbility symbiote(final Player ai, final boolean passes) {
@@ -145,7 +148,7 @@ final class Abilities {
         return null;
     }
 
-    private static SpellAbility returning(final Player ai, final SpellAbility sa, final Card elf, final Card wanted) {
+    static SpellAbility returning(final Player ai, final SpellAbility sa, final Card elf, final Card wanted) {
         Card target = wanted;
         for (final Card c : ai.getCreaturesInPlay()) {
             if (target == null && c != elf && sa.canTarget(c)) {
