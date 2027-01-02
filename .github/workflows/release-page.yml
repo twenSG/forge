@@ -1,0 +1,31 @@
+name: Release page
+
+# After each new app: one release with the date, with the Android, iPhone and Windows app attached.
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Build iOS IPA, Build Android app, Build Windows app]
+    types: [completed]
+    branches: [master]
+
+permissions:
+  contents: write
+
+concurrency: release-page
+
+jobs:
+  page:
+    if: github.repository_owner != 'Card-Forge' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Make the page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash .github/release-page.sh
