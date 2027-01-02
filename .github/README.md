@@ -21,10 +21,11 @@ In the game, choose **Rival** as the AI profile.
 
 - **Knows the metagame.** It recognizes your deck from the cards that you show, and it counters, removes and discards what matters in that deck. The deck data comes from recent MTGO tournaments and is updated every day.
 - **Plays on your turn.** Brainstorm at the end of your turn or in response to discard, Wasteland in your upkeep, Daze only when you cannot pay, answers to reanimation, and removal in response to Thassa's Oracle.
-- **Plays combo.** Doomsday piles, and the Goblin Welder and Sewer-veillance Cam loops with Emry, Lion's Eye Diamond and Agatha's Soul Cauldron.
+- **Plays combo.** Doomsday piles, storm (Black Storm, The EPIC Storm), Dredge, and the Goblin Welder and Sewer-veillance Cam loops with Emry, Lion's Eye Diamond and Agatha's Soul Cauldron.
+- **Mulligans like a player.** It knows from about 700,000 opening hands which ones win less than a new hand. In test games this gave 5.7 more wins in 100 games with such a hand.
 - **Learns.** Cards that hurt it get a higher value in later games. **Settings > Rival: what it learned** shows the list and can reset it.
 - **Stays fair.** It does not look at your hand or at your library. It must recognize your deck from the cards that you play. If it recognized your deck in one game, it remembers it for the other games of the match, as a person does. (One exception: after game 1, the sideboard plan of Forge reads your main deck.)
-- **Updates itself.** Small rules and numbers of the AI come from this page when the game starts, so most improvements need no new app. **Settings > Rival: what it learned** shows the version of the rules.
+- **Updates itself.** Small rules and numbers of the AI come from this page when the game starts, so most improvements need no new app. **Settings > Rival: what it learned** shows the version of the rules, and [this list](https://github.com/twenSG/forge-rival/tree/rival-brain) shows what is new in each.
 
 ## Which Legacy decks can it play?
 
@@ -32,34 +33,37 @@ The goal is a tick for each of the 20 most played Legacy decks ([MTGGoldfish](ht
 
 ✅ plays it well (clearly above 50%) · 🟡 average (about 50%) · ❌ not good yet (clearly below 50%)
 
-| | Deck | Win rate |
-|---|---|---|
-| ✅ | Boros Energy | 75% |
-| ✅ | Mardu Energy | 68% |
-| ✅ | Eldrazi | 67% |
-| ✅ | Doomsday | 60% |
-| ✅ | Hogaak Tempo | 59% |
-| ✅ | Death and Taxes | 54% |
-| ✅ | Sneak and Show | 53% |
-| 🟡 | Dimir Reanimator | 53% |
-| 🟡 | Mystic Forge Combo | 50% |
-| 🟡 | Elves | 50% |
-| 🟡 | Sewer-Cam Combo | 49% |
-| 🟡 | Beanstalk Control | 47% |
-| ❌ | Aluren | 46% |
-| ❌ | Rakdos Reanimator | 44% |
-| ❌ | Azorius Tempo | 44% |
-| ❌ | Selesnya Depths | 44% |
-| ❌ | LED Dredge | 43% |
-| ❌ | Izzet Delver | 43% |
-| ❌ | Lands | 42% |
-| ❌ | The EPIC Storm | 9% |
+| | Deck | Win rate | On 27 December |
+|---|---|---|---|
+| ✅ | Boros Energy | **67%** | 75% |
+| ✅ | Eldrazi | **66%** | 67% |
+| ✅ | Mardu Energy | **62%** | 68% |
+| ✅ | LED Dredge | **58%** | 43% |
+| 🟡 | Rakdos Reanimator | **53%** | 44% |
+| 🟡 | Dimir Reanimator | **52%** | 53% |
+| 🟡 | Doomsday | **51%** | 60% |
+| 🟡 | Hogaak Tempo | **51%** | 59% |
+| 🟡 | Black Storm | **49%** | not tested |
+| 🟡 | Death and Taxes | **48%** | 54% |
+| 🟡 | Sneak and Show | **48%** | 53% |
+| 🟡 | Izzet Delver | **48%** | 43% |
+| 🟡 | Mystic Forge Combo | **47%** | 50% |
+| 🟡 | The EPIC Storm | **46%** | 9% |
+| 🟡 | Tron | **46%** | not tested |
+| 🟡 | Selesnya Depths | **45%** | 44% |
+| ❌ | Elves | **45%** | 50% |
+| ❌ | Aluren | **45%** | 46% |
+| ❌ | Azorius Tempo | **43%** | 44% |
+| ❌ | Lands | **43%** | 42% |
+| ❌ | Beanstalk Control | **42%** | 47% |
+| ❌ | Sewer-Cam Combo | **41%** | 49% |
+| ❌ | Echo Storm | **18%** | not tested |
 
-Test of 27 December 2026: 12,219 games, every deck against every other deck, with real lists that went 5-0 in MTGO leagues in the last 60 days. Each deck played about 1,221 games. Rival played both sides, so 50% is the average deck. The error is about ±3%. A win rate also depends on how strong the deck is, and it says nothing about games against people: energy decks win more here than in real tournaments, and storm decks win much less. You can play *against* all of these decks, also the ones without a tick.
+Test of 2 January 2027, with the rules Version 9: 12,865 games with real lists that went 5-0 in MTGO leagues. Each win rate is against the same 20 decks as on 27 December, and each of these opponents counts the same. Each deck played about 750 of these games, and the error is up to ±5%. Rival played both sides, so the average of these 20 decks is always 50%: when one deck becomes better, the others go down. The storm deck that won 9% is now an equal opponent, and all decks now counter Doomsday when they can. The lists are also newer than in December. A win rate also depends on how strong the deck is, and it says nothing about games against people: energy decks win more here than in real tournaments. You can play *against* all of these decks, also the ones without a tick.
 
 ## How strong is it?
 
-Measured in AI games against *Hardest*, the hardest AI profile of Forge. Each deck meets random Legacy tournament decks, so 50% is not the target for each deck: only the change counts. These tests are older and have other opponents than the list above, so the numbers are different.
+Measured in AI games against *Hardest*, the hardest AI profile of Forge. Each deck meets random Legacy tournament decks, so 50% is not the target for each deck: only the change counts. These tests are from December 2026 and have other opponents than the list above, so the numbers are different.
 
 | Legacy deck | Before | Now | Games |
 |---|---|---|---|
