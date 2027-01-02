@@ -3887,11 +3887,12 @@ public class RivalTest extends AITest {
         hand("Natural Order");
         hand("Llanowar Elves");
         addCardToZone("Craterhoof Behemoth", ai, ZoneType.Library);
+        addCardToZone("Badgermole Cub", ai, ZoneType.Library);
         library();
         awake();
         game.getPhaseHandler().devModeSet(PhaseType.MAIN1, ai);
         playUntilPhase(game, PhaseType.END_OF_TURN);
         AssertJUnit.assertTrue("LOOP " + ai.getCardsIn(ZoneType.Hand) + ai.getCardsIn(ZoneType.Graveyard) + ai.getCreaturesInPlay(),
-                ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.getName().equals("Natural Order")) && ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.getName().equals("Craterhoof Behemoth")));
+                ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.getName().equals("Natural Order")) && ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.getName().equals("Badgermole Cub")));
     }
 }

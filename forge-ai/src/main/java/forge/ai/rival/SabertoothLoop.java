@@ -234,7 +234,7 @@ final class SabertoothLoop {
     static String finds(final Player ai, final SpellAbility sa) {
         final String name = sa.getHostCard() == null ? "" : sa.getHostCard().getName();
         if (!isOn(ai) || big(ai) == null) {
-            return null;
+            return name.equals(SPEAKER) ? wanted(ai) : null;
         }
         if (name.equals(TOOTH)) {
             final int pool = ai.getManaPool().totalMana();
@@ -242,7 +242,30 @@ final class SabertoothLoop {
                     && find(ai, ZoneType.Battlefield, SPEAKER) != null && ai.getCardsIn(ZoneType.Hand).size() > 0 && pool >= 3 + HOOF_COSTS ? SPEAKER : SYMBIOTE;
         }
         //the Zenith finds it only with enough mana: else the Behemoth is not among the choices
-        return (name.equals(ZENITH) || name.equals(SPEAKER) && ai.getManaPool().totalMana() >= HOOF_COSTS) && find(ai, ZoneType.Hand, HOOF) == null ? HOOF : null;
+        return (name.equals(ZENITH) || name.equals(SPEAKER) && ai.getManaPool().totalMana() >= HOOF_COSTS) && find(ai, ZoneType.Hand, HOOF) == null ? HOOF
+                : name.equals(SPEAKER) ? wanted(ai) : null;
+    }
+
+    private static boolean has(final Player ai, final String name) {
+        return find(ai, ZoneType.Battlefield, name) != null || find(ai, ZoneType.Hand, name) != null;
+    }
+
+    /** What Formidable Speaker finds: the win when the mana is there, else the next part of the engine. Natural Order wants the Behemoth in the library. */
+    private static String wanted(final Player ai) {
+        final boolean free = find(ai, ZoneType.Library, HOOF) != null && !has(ai, HOOF) && find(ai, ZoneType.Hand, "Natural Order") == null;
+        int mana = 0;
+        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
+            mana += makes(ai, c);
+        }
+        if (free && mana >= 7 && ai.getCreaturesInPlay().size() >= 3) {
+            return HOOF;
+        }
+        for (final String part : new String[] {CUB, SYMBIOTE, TOOTH, SHEPHERD}) {
+            if (!has(ai, part) && find(ai, ZoneType.Library, part) != null && (!part.equals(TOOTH) || mana >= 4)) {
+                return part;
+            }
+        }
+        return free ? HOOF : null;
     }
 
     /** Badgermole Cub makes Gaea's Cradle a creature: then Wirewood Symbiote and Formidable Speaker untap it. */
