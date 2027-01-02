@@ -34,6 +34,7 @@ final class Abilities {
 
     /** The card that the Voidwalker takes: chosen with the Voidwalker still in play. */
     private static final ThreadLocal<Card> TAKES = new ThreadLocal<>();
+    private static final ThreadLocal<int[]> TRIES = ThreadLocal.withInitial(() -> new int[1]);
     /** While the Shepherd is paid: the lands pay, the Elves attack. */
     private static final ThreadLocal<Boolean> LANDS_PAY = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
@@ -286,6 +287,7 @@ final class Abilities {
             return null;
         }
         TAKES.set(prize);
+        TRIES.get()[0] = 0;
         return sa;
     }
 
@@ -414,8 +416,7 @@ final class Abilities {
                 }
             }
             if (sa.isTargetNumberValid() && sa.canPlay() && ComputerUtilCost.canPayCost(sa, ai, false)) {
-                TAKES.remove();
-                return sa;
+                return ++TRIES.get()[0] <= 3 ? sa : null; //it leaves the exile when it is cast
             }
         }
         return null;

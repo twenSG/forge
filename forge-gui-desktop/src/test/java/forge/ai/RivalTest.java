@@ -3941,6 +3941,12 @@ public class RivalTest extends AITest {
         addCard("Dauthi Voidwalker", ai);
         voided("Orcish Bowmasters");
         voided("Ancestral Recall");
-        { final boolean walks = voidwalkerWalks(); AssertJUnit.assertTrue("VOID " + ai.getCardsIn(ZoneType.Battlefield) + opponent.getCardsIn(ZoneType.Exile), walks); }
+        { final boolean walks = voidwalkerWalks(); AssertJUnit.assertTrue("VOID " + llog() + ai.getCardsIn(ZoneType.Battlefield) + opponent.getCardsIn(ZoneType.Exile), walks); }
+    }
+
+    private String llog() {
+        final StringBuilder log = new StringBuilder();
+        game.getGameLog().getLogEntries(null).stream().limit(60).forEach(e -> log.insert(0, "LL " + e.message() + "\n"));
+        return log.toString();
     }
 }
