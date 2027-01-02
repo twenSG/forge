@@ -1,4 +1,4 @@
-brain 1 2027-01-02-test-1
+brain 1 2027-01-02-test-2
 # --- dredgeplan
 # The plan of a player for LED Dredge. A dredger into the graveyard, then replace every draw; Therapies with the creatures that come
 # back; Dread Return for the kill or for more cards; and never dredge the whole library away.
@@ -246,4 +246,612 @@ rule wait -20 own=Echo of Eons; card=Brain Freeze; storm<=13
 rule do +98 own=Echo of Eons; own=Lion's Eye Diamond; card=Brain Freeze; from=Hand; storm>=14; do.target=them
 # --- learned from counterspells by chance (seed 2870): the rollouts let Doomsday through
 rule must +1 card=Doomsday
+# --- learned mulligans: which seven cards win less than a new hand (seeds 3000 and 3001: +5.7 +-1.9 in these hands)
+rule group.Doomsday +0 own=Doomsday
+rule mull.Doomsday -59 hand.size>=7
+rule mull.Doomsday -48 hand.lands<=1
+rule mull.Doomsday -10 hand.cheap>=4; hand.cheap<=4
+rule mull.Doomsday +166 ihold=Doomsday
+rule mull.Doomsday +82 ihold=Dark Ritual
+rule mull.Doomsday +24 ihold=Ponder
+rule mull.Doomsday +13 ihold=Force of Will
+rule mull.Doomsday +20 ihold=Flow State
+rule mull.Doomsday +35 ihold=Lotus Petal
+rule mull.Doomsday -7 hand.cheap>=5
+rule mull.Doomsday +22 ihold=Brainstorm
+rule mull.Doomsday +52 ihold=Personal Tutor
+rule mull.Doomsday +16 ihold=Underground Sea
+rule mull.Doomsday -28 hand.lands>=5
+rule mull.Doomsday +6 ihold=Misty Rainforest
+rule mull.Doomsday -32 ihold=Cavern of Souls
+rule mull.Doomsday +10 ihold=Polluted Delta
+rule mull.Doomsday -6 hand.lands>=4; hand.lands<=4
+rule mull.Doomsday -8 hand.cheap>=3; hand.cheap<=3
+rule mull.Doomsday -11 ihold=Duress
+rule mull.Doomsday +26 ihold=Tamiyo, Inquisitive Student
+rule mull.Doomsday -10 ihold=Swamp
+rule mull.Doomsday +10 ihold=Edge of Autumn
+rule mull.Doomsday -11 ihold=Thoughtseize
+rule mull.Doomsday +5 ihold=Street Wraith
+rule mull.Doomsday -5 hand.lands>=3; hand.lands<=3
+rule mull.Doomsday +22 ihold=Marsh Flats
+rule mull.Doomsday +15 ihold=Consider
+rule mull.Doomsday -10 ihold=Lion's Eye Diamond
+rule mull.Doomsday -37 ihold=Island
+rule mull.Doomsday -7 ihold=Bloodstained Mire
+rule mull.Doomsday -9 ihold=Jace, Wielder of Mysteries
+rule mull.Doomsday +20 ihold=Flusterstorm
+rule mull.Doomsday -20 ihold=Thassa's Oracle
+rule mull.Doomsday +8 ihold=Verdant Catacombs
+rule mull.Doomsday -35 ihold=Snow-Covered Swamp
+rule mull.Doomsday -18 ihold=Wasteland
+rule mull.Doomsday -22 ihold=Echo of Eons
+rule mull.Doomsday -13 ihold=Mox Opal
+rule mull.Doomsday -11 ihold=Gamble
+rule mull.Doomsday -21 ihold=Cabal Ritual
+rule mull.Doomsday -12 hand.cheap>=1; hand.cheap<=1
+rule mull.Doomsday +9 ihold=Fatal Push
+rule mull.Doomsday -11 ihold=Burning Wish
+rule mull.Doomsday -7 ihold=Chrome Mox
+rule mull.Doomsday -32 ihold=Hexing Squelcher
+rule mull.Doomsday +30 ihold=Teferi, Time Raveler
+rule mull.Doomsday -13 ihold=Quantum Riddler
+rule mull.Doomsday +9 ihold=Murktide Regent
+rule mull.Doomsday -12 ihold=Snow-Covered Island
+rule mull.Doomsday -32 ihold=Pact of Negation
+rule mull.Doomsday -49 hand.cheap>=0; hand.cheap<=0
+rule mull.Doomsday +13 ihold=Badlands
+rule group.HogaakTempo +0 own=Hogaak, Arisen Necropolis
+rule mull.HogaakTempo -38 hand.size>=7
+rule mull.HogaakTempo +21 hand.lands>=3; hand.lands<=3
+rule mull.HogaakTempo -10 hand.cheap>=2; hand.cheap<=2
+rule mull.HogaakTempo +10 ihold=Verdant Catacombs
+rule mull.HogaakTempo -20 ihold=Brainstorm
+rule mull.HogaakTempo +12 ihold=Misty Rainforest
+rule mull.HogaakTempo +39 ihold=Dark Matter Manipulator
+rule mull.HogaakTempo +5 ihold=Wasteland
+rule mull.HogaakTempo +21 ihold=Kaito, Bane of Nightmares
+rule mull.HogaakTempo +5 ihold=Hogaak, Arisen Necropolis
+rule mull.HogaakTempo +22 hand.lands>=2; hand.lands<=2
+rule mull.HogaakTempo +36 hand.cheap>=4; hand.cheap<=4
+rule mull.HogaakTempo +25 ihold=Stitcher's Supplier
+rule mull.HogaakTempo +55 ihold=Force of Will
+rule mull.HogaakTempo +22 hand.cheap>=3; hand.cheap<=3
+rule mull.HogaakTempo +61 ihold=Moonshadow
+rule mull.HogaakTempo +40 hand.cheap>=5
+rule mull.HogaakTempo -55 hand.cheap>=1; hand.cheap<=1
+rule mull.HogaakTempo -21 ihold=Dryad Arbor
+rule mull.HogaakTempo +18 ihold=Llanowar Elves
+rule mull.HogaakTempo +20 ihold=Gaea's Cradle
+rule mull.HogaakTempo -5 ihold=Once Upon a Time
+rule mull.HogaakTempo +25 ihold=Formidable Speaker
+rule mull.HogaakTempo -69 hand.lands<=1
+rule mull.HogaakTempo +94 ihold=Orcish Bowmasters
+rule mull.HogaakTempo +25 ihold=Brazen Borrower
+rule mull.HogaakTempo -17 ihold=Undercity Sewers
+rule mull.HogaakTempo -30 ihold=Ponder
+rule mull.HogaakTempo -9 ihold=Swamp
+rule mull.HogaakTempo -9 ihold=Mockingbird
+rule mull.HogaakTempo +6 ihold=Polluted Delta
+rule mull.HogaakTempo +16 ihold=Fatal Push
+rule mull.HogaakTempo +9 ihold=Snow-Covered Swamp
+rule mull.HogaakTempo -31 hand.lands>=5
+rule mull.HogaakTempo +13 ihold=Eumidian Hatchery
+rule mull.HogaakTempo -16 ihold=Underground Mortuary
+rule mull.HogaakTempo +11 ihold=Smallpox
+rule mull.HogaakTempo -26 ihold=Thoughtseize
+rule mull.HogaakTempo -80 ihold=Cabal Therapy
+rule mull.HogaakTempo -28 ihold=Green Sun's Zenith
+rule mull.HogaakTempo +5 ihold=Allosaurus Shepherd
+rule mull.HogaakTempo +22 ihold=Windswept Heath
+rule mull.HogaakTempo +9 ihold=Bayou
+rule mull.HogaakTempo +26 ihold=Mox Diamond
+rule mull.HogaakTempo +53 ihold=Eyetwitch
+rule mull.HogaakTempo -53 ihold=Witherbloom Command
+rule mull.HogaakTempo -65 ihold=Crop Rotation
+rule mull.HogaakTempo -20 ihold=Malevolent Rumble
+rule mull.HogaakTempo -16 ihold=Urza's Saga
+rule mull.HogaakTempo -143 ihold=Life from the Loam
+rule mull.HogaakTempo -47 ihold=Talon Gates of Madara
+rule mull.HogaakTempo +25 ihold=Wooded Foothills
+rule mull.HogaakTempo +61 ihold=Grist, the Hunger Tide
+rule mull.HogaakTempo +15 ihold=Forest
+rule mull.HogaakTempo +22 ihold=Natural Order
+rule mull.HogaakTempo -27 ihold=Lotus Petal
+rule mull.HogaakTempo -28 ihold=Wight of the Reliquary
+rule mull.HogaakTempo -21 ihold=Quirion Ranger
+rule mull.HogaakTempo +29 ihold=Badgermole Cub
+rule mull.HogaakTempo -86 hand.cheap>=0; hand.cheap<=0
+rule mull.HogaakTempo +7 ihold=Watery Grave
+rule mull.HogaakTempo +44 ihold=Dauthi Voidwalker
+rule mull.HogaakTempo +15 ihold=Ignoble Hierarch
+rule mull.HogaakTempo -17 ihold=Birthing Ritual
+rule group.Aluren +0 own=Aluren
+rule mull.Aluren -37 hand.size>=7
+rule mull.Aluren +13 hand.lands>=2; hand.lands<=2
+rule mull.Aluren -29 hand.cheap>=3; hand.cheap<=3
+rule mull.Aluren -9 ihold=Brainstorm
+rule mull.Aluren +25 ihold=Stock Up
+rule mull.Aluren -6 ihold=Polluted Delta
+rule mull.Aluren -10 ihold=Lotus Petal
+rule mull.Aluren -31 hand.lands>=4; hand.lands<=4
+rule mull.Aluren +26 ihold=Omniscience
+rule mull.Aluren +64 ihold=Atraxa, Grand Unifier
+rule mull.Aluren -14 hand.cheap>=2; hand.cheap<=2
+rule mull.Aluren +7 ihold=Ancient Tomb
+rule mull.Aluren +12 hand.lands>=3; hand.lands<=3
+rule mull.Aluren +54 ihold=Aluren
+rule mull.Aluren +91 ihold=Show and Tell
+rule mull.Aluren +13 ihold=Tropical Island
+rule mull.Aluren +9 ihold=Island
+rule mull.Aluren +6 ihold=Flooded Strand
+rule mull.Aluren -23 hand.lands<=1
+rule mull.Aluren +112 ihold=Acererak the Archlich
+rule mull.Aluren -11 ihold=Bayou
+rule mull.Aluren -26 ihold=Veil of Summer
+rule mull.Aluren -22 hand.cheap>=5
+rule mull.Aluren -32 ihold=Tundra
+rule mull.Aluren -15 ihold=Forest
+rule mull.Aluren -12 hand.cheap>=4; hand.cheap<=4
+rule mull.Aluren -33 ihold=Savannah
+rule mull.Aluren -48 hand.lands>=5
+rule group.SneakandShow +0 own=Sneak Attack
+rule mull.SneakandShow -70 hand.size>=7
+rule mull.SneakandShow -46 hand.lands<=1
+rule mull.SneakandShow -12 ihold=Ponder
+rule mull.SneakandShow +37 ihold=Force of Will
+rule mull.SneakandShow -26 ihold=City of Traitors
+rule mull.SneakandShow +32 ihold=Omniscience
+rule mull.SneakandShow +36 ihold=Stock Up
+rule mull.SneakandShow +25 ihold=Lotus Petal
+rule mull.SneakandShow +10 hand.lands>=2; hand.lands<=2
+rule mull.SneakandShow -23 hand.cheap>=0; hand.cheap<=0
+rule mull.SneakandShow +40 ihold=Sneak Attack
+rule mull.SneakandShow +72 ihold=Atraxa, Grand Unifier
+rule mull.SneakandShow +5 ihold=Scalding Tarn
+rule mull.SneakandShow +92 ihold=Show and Tell
+rule mull.SneakandShow -6 hand.cheap>=2; hand.cheap<=2
+rule mull.SneakandShow -9 ihold=Brainstorm
+rule mull.SneakandShow +20 ihold=Ancient Tomb
+rule mull.SneakandShow -29 ihold=Mountain
+rule mull.SneakandShow +14 ihold=Volcanic Island
+rule mull.SneakandShow +6 ihold=Prismari Charm
+rule mull.SneakandShow +74 ihold=Emrakul, the Aeons Torn
+rule mull.SneakandShow -23 ihold=Daze
+rule mull.SneakandShow -9 hand.lands>=4; hand.lands<=4
+rule mull.SneakandShow +11 ihold=Flusterstorm
+rule mull.SneakandShow +15 ihold=Spell Pierce
+rule mull.SneakandShow -37 hand.cheap>=5
+rule mull.SneakandShow +79 ihold=Archon of Cruelty
+rule mull.SneakandShow -54 hand.lands>=5
+rule mull.SneakandShow -28 hand.cheap>=4; hand.cheap<=4
+rule group.MysticForgeCombo +0 own=Mystic Forge
+rule mull.MysticForgeCombo -40 hand.size>=7
+rule mull.MysticForgeCombo +15 hand.lands>=3; hand.lands<=3
+rule mull.MysticForgeCombo +14 hand.cheap>=1; hand.cheap<=1
+rule mull.MysticForgeCombo +6 ihold=Kozilek's Command
+rule mull.MysticForgeCombo -36 ihold=Tezzeret, Cruel Captain
+rule mull.MysticForgeCombo -33 ihold=Mystic Forge
+rule mull.MysticForgeCombo +56 ihold=Urza's Tower
+rule mull.MysticForgeCombo -13 ihold=Urza's Saga
+rule mull.MysticForgeCombo +21 ihold=Urza's Workshop
+rule mull.MysticForgeCombo +49 ihold=Ugin, Eye of the Storms
+rule mull.MysticForgeCombo -13 hand.cheap>=3; hand.cheap<=3
+rule mull.MysticForgeCombo -42 ihold=The One Ring
+rule mull.MysticForgeCombo +96 ihold=Grim Monolith
+rule mull.MysticForgeCombo -10 ihold=Ancient Tomb
+rule mull.MysticForgeCombo -34 ihold=Mishra's Research Desk
+rule mull.MysticForgeCombo +14 ihold=Karn, the Great Creator
+rule mull.MysticForgeCombo -25 ihold=Pithing Needle
+rule mull.MysticForgeCombo +67 ihold=Glaring Fleshraker
+rule mull.MysticForgeCombo +58 ihold=Planar Nexus
+rule mull.MysticForgeCombo -66 hand.lands>=5
+rule mull.MysticForgeCombo +42 hand.cheap>=0; hand.cheap<=0
+rule mull.MysticForgeCombo -13 ihold=Trinisphere
+rule mull.MysticForgeCombo -30 hand.cheap>=4; hand.cheap<=4
+rule mull.MysticForgeCombo +23 ihold=Lotus Petal
+rule mull.MysticForgeCombo -8 hand.lands>=4; hand.lands<=4
+rule mull.MysticForgeCombo -5 hand.cheap>=2; hand.cheap<=2
+rule mull.MysticForgeCombo -28 ihold=Soul-Guide Lantern
+rule mull.MysticForgeCombo -77 hand.cheap>=5
+rule mull.MysticForgeCombo +28 ihold=Mox Opal
+rule mull.MysticForgeCombo -16 ihold=Disruptor Flute
+rule mull.MysticForgeCombo -33 ihold=Petrified Hamlet
+rule mull.MysticForgeCombo -12 hand.lands<=1
+rule group.LEDDredge +0 own=Golgari Grave-Troll
+rule mull.LEDDredge -51 hand.size>=7
+rule mull.LEDDredge -13 hand.lands>=2; hand.lands<=2
+rule mull.LEDDredge -13 hand.cheap>=2; hand.cheap<=2
+rule mull.LEDDredge -9 ihold=Dread Return
+rule mull.LEDDredge -30 ihold=Golgari Thug
+rule mull.LEDDredge +15 ihold=Cephalid Coliseum
+rule mull.LEDDredge -60 ihold=Narcomoeba
+rule mull.LEDDredge +13 ihold=Stinkweed Imp
+rule mull.LEDDredge +21 ihold=Flooded Strand
+rule mull.LEDDredge +41 ihold=Scalding Tarn
+rule mull.LEDDredge +7 ihold=Poxwalkers
+rule mull.LEDDredge -30 ihold=Cabal Therapy
+rule mull.LEDDredge +43 hand.cheap>=4; hand.cheap<=4
+rule mull.LEDDredge +72 ihold=Faithless Looting
+rule mull.LEDDredge +92 ihold=Otherworldly Gaze
+rule mull.LEDDredge -57 hand.lands<=1
+rule mull.LEDDredge +62 hand.cheap>=5
+rule mull.LEDDredge -11 ihold=Ox of Agonas
+rule mull.LEDDredge +28 ihold=Lion's Eye Diamond
+rule mull.LEDDredge +57 ihold=Breakthrough
+rule mull.LEDDredge +24 hand.cheap>=3; hand.cheap<=3
+rule mull.LEDDredge +47 ihold=Volcanic Island
+rule mull.LEDDredge -24 ihold=Anger
+rule mull.LEDDredge -55 hand.cheap>=1; hand.cheap<=1
+rule mull.LEDDredge +40 ihold=Underground Sea
+rule mull.LEDDredge +16 ihold=Mountain
+rule mull.LEDDredge +35 ihold=Golgari Grave-Troll
+rule mull.LEDDredge -12 ihold=Ashen Rider
+rule mull.LEDDredge -9 ihold=City of Brass
+rule mull.LEDDredge -100 hand.cheap>=0; hand.cheap<=0
+rule mull.LEDDredge +34 hand.lands>=5
+rule group.RakdosReanimator +0 own=Shallow Grave
+rule mull.RakdosReanimator -52 hand.size>=7
+rule mull.RakdosReanimator -23 hand.lands<=1
+rule mull.RakdosReanimator +63 ihold=Faithless Looting
+rule mull.RakdosReanimator +42 ihold=Animate Dead
+rule mull.RakdosReanimator +8 ihold=Shallow Grave
+rule mull.RakdosReanimator -22 ihold=Swamp
+rule mull.RakdosReanimator +100 ihold=Atraxa, Grand Unifier
+rule mull.RakdosReanimator +29 ihold=Lotus Petal
+rule mull.RakdosReanimator -49 hand.cheap>=5
+rule mull.RakdosReanimator +22 ihold=Raucous Theater
+rule mull.RakdosReanimator +87 ihold=Reanimate
+rule mull.RakdosReanimator +18 ihold=Thoughtseize
+rule mull.RakdosReanimator -20 hand.lands>=3; hand.lands<=3
+rule mull.RakdosReanimator +8 ihold=Verdant Catacombs
+rule mull.RakdosReanimator -16 ihold=Marsh Flats
+rule mull.RakdosReanimator +18 ihold=Badlands
+rule mull.RakdosReanimator +94 ihold=Archon of Cruelty
+rule mull.RakdosReanimator -12 ihold=Underground Sea
+rule mull.RakdosReanimator +14 ihold=Dark Ritual
+rule mull.RakdosReanimator -5 ihold=Polluted Delta
+rule mull.RakdosReanimator +73 ihold=Griselbrand
+rule mull.RakdosReanimator -10 hand.lands>=2; hand.lands<=2
+rule mull.RakdosReanimator +10 ihold=Bloodstained Mire
+rule mull.RakdosReanimator -8 ihold=Undercity Sewers
+rule mull.RakdosReanimator -52 ihold=Unmask
+rule mull.RakdosReanimator -37 hand.cheap>=2; hand.cheap<=2
+rule mull.RakdosReanimator +152 ihold=Raph & Mikey, Troublemakers
+rule mull.RakdosReanimator -27 hand.lands>=4; hand.lands<=4
+rule mull.RakdosReanimator +25 ihold=Collective Brutality
+rule group.Reanimator +0 own=Reanimate
+rule mull.Reanimator -26 hand.size>=7
+rule mull.Reanimator +12 hand.lands>=3; hand.lands<=3
+rule mull.Reanimator +13 hand.cheap>=2; hand.cheap<=2
+rule mull.Reanimator +50 ihold=Archon of Cruelty
+rule mull.Reanimator +70 ihold=Reanimate
+rule mull.Reanimator +31 ihold=Atraxa, Grand Unifier
+rule mull.Reanimator +32 hand.lands>=2; hand.lands<=2
+rule mull.Reanimator +47 ihold=Animate Dead
+rule mull.Reanimator -21 ihold=Brainstorm
+rule mull.Reanimator -10 ihold=Force of Will
+rule mull.Reanimator -18 ihold=Polluted Delta
+rule mull.Reanimator +5 hand.cheap>=4; hand.cheap<=4
+rule mull.Reanimator -18 ihold=Fatal Push
+rule mull.Reanimator +32 ihold=Brazen Borrower
+rule mull.Reanimator +28 ihold=Chart a Course
+rule mull.Reanimator +18 hand.cheap>=3; hand.cheap<=3
+rule mull.Reanimator -22 ihold=Misty Rainforest
+rule mull.Reanimator -17 ihold=Flooded Strand
+rule mull.Reanimator +40 ihold=Careful Study
+rule mull.Reanimator -28 hand.lands>=4; hand.lands<=4
+rule mull.Reanimator -28 ihold=Marsh Flats
+rule mull.Reanimator -29 ihold=Tamiyo, Inquisitive Student
+rule mull.Reanimator -11 hand.lands<=1
+rule mull.Reanimator -14 ihold=Swamp
+rule mull.Reanimator +11 ihold=Hapless Researcher
+rule mull.Reanimator -16 hand.cheap>=5
+rule mull.Reanimator +32 ihold=Emperor of Bones
+rule mull.Reanimator +16 ihold=Verdant Catacombs
+rule mull.Reanimator +64 ihold=Dark Matter Manipulator
+rule mull.Reanimator +12 ihold=Daze
+rule mull.Reanimator -15 ihold=Wasteland
+rule mull.Reanimator -18 ihold=Bitter Triumph
+rule mull.Reanimator -32 hand.cheap>=1; hand.cheap<=1
+rule mull.Reanimator +30 ihold=Lotus Petal
+rule mull.Reanimator -10 ihold=Scalding Tarn
+rule mull.Reanimator -42 hand.lands>=5
+rule mull.Reanimator -26 hand.cheap>=0; hand.cheap<=0
+rule group.Lands +0 own=Exploration
+rule mull.Lands -66 hand.size>=7
+rule mull.Lands -44 hand.lands>=5
+rule mull.Lands -9 hand.cheap>=2; hand.cheap<=2
+rule mull.Lands +112 ihold=Exploration
+rule mull.Lands -11 ihold=Bojuka Bog
+rule mull.Lands +28 ihold=Boseiju, Who Endures
+rule mull.Lands +29 ihold=Crop Rotation
+rule mull.Lands +18 ihold=Wasteland
+rule mull.Lands +76 ihold=Thespian's Stage
+rule mull.Lands -7 hand.lands>=4; hand.lands<=4
+rule mull.Lands -30 hand.cheap>=3; hand.cheap<=3
+rule mull.Lands -23 ihold=Blast Zone
+rule mull.Lands +52 ihold=Mox Diamond
+rule mull.Lands -6 hand.lands>=3; hand.lands<=3
+rule mull.Lands -29 ihold=Pithing Needle
+rule mull.Lands +41 ihold=Icetill Explorer
+rule mull.Lands -6 ihold=Skateboard
+rule mull.Lands +13 ihold=Karakas
+rule mull.Lands +37 ihold=Yavimaya, Cradle of Growth
+rule mull.Lands +29 ihold=Malevolent Rumble
+rule mull.Lands -16 hand.cheap>=1; hand.cheap<=1
+rule mull.Lands +32 ihold=Dark Depths
+rule mull.Lands +7 ihold=Lush Portico
+rule mull.Lands -32 ihold=Disruptor Flute
+rule mull.Lands -16 ihold=Ghost Quarter
+rule mull.Lands -50 hand.lands>=2; hand.lands<=2
+rule mull.Lands -31 hand.cheap>=5
+rule mull.Lands -12 ihold=Life from the Loam
+rule mull.Lands +27 ihold=Carnivorous Cultivator
+rule mull.Lands +16 ihold=Forest
+rule mull.Lands -7 ihold=Soul-Guide Lantern
+rule mull.Lands -36 hand.cheap>=4; hand.cheap<=4
+rule mull.Lands -27 ihold=Otawara, Soaring City
+rule mull.Lands +58 ihold=Sphere of Resistance
+rule mull.Lands +38 ihold=Expedition Map
+rule mull.Lands -6 ihold=Grafdigger's Cage
+rule mull.Lands -21 ihold=Sejiri Steppe
+rule mull.Lands -24 ihold=Verdant Catacombs
+rule mull.Lands +7 ihold=Misty Rainforest
+rule mull.Lands +20 ihold=The Tabernacle at Pendrell Vale
+rule mull.Lands +13 ihold=Swords to Plowshares
+rule mull.Lands -7 ihold=Windswept Heath
+rule mull.Lands +12 ihold=Savannah
+rule mull.Lands -5 ihold=Shifting Woodland
+rule mull.Lands -32 ihold=Glacial Chasm
+rule mull.Lands -29 ihold=Walk-In Closet // Forgotten Cellar
+rule mull.Lands -17 ihold=Riftstone Portal
+rule mull.Lands +6 hand.cheap>=0; hand.cheap<=0
+rule mull.Lands +30 ihold=Taiga
+rule mull.Lands -9 hand.lands<=1
+rule group.Elves +0 own=Glimpse of Nature|Allosaurus Shepherd|Heritage Druid
+rule mull.Elves -56 hand.size>=7
+rule mull.Elves +8 hand.cheap>=3; hand.cheap<=3
+rule mull.Elves -5 ihold=Wirewood Symbiote
+rule mull.Elves +17 ihold=Verdant Catacombs
+rule mull.Elves +12 ihold=Craterhoof Behemoth
+rule mull.Elves +54 ihold=Gaea's Cradle
+rule mull.Elves +6 ihold=Quirion Ranger
+rule mull.Elves +59 ihold=Badgermole Cub
+rule mull.Elves +20 ihold=Wooded Foothills
+rule mull.Elves +5 hand.lands>=2; hand.lands<=2
+rule mull.Elves +18 hand.cheap>=4; hand.cheap<=4
+rule mull.Elves +29 ihold=Fyndhorn Elves
+rule mull.Elves +25 ihold=Bayou
+rule mull.Elves -6 ihold=Once Upon a Time
+rule mull.Elves +51 ihold=Natural Order
+rule mull.Elves +22 ihold=Elvish Mystic
+rule mull.Elves +12 ihold=Temur Sabertooth
+rule mull.Elves +33 ihold=Forest
+rule mull.Elves -52 hand.cheap>=1; hand.cheap<=1
+rule mull.Elves +13 ihold=Misty Rainforest
+rule mull.Elves +25 ihold=Dryad Arbor
+rule mull.Elves +11 ihold=Formidable Speaker
+rule mull.Elves +14 ihold=Windswept Heath
+rule mull.Elves -21 hand.lands>=4; hand.lands<=4
+rule mull.Elves -12 hand.cheap>=2; hand.cheap<=2
+rule mull.Elves +10 ihold=Allosaurus Shepherd
+rule mull.Elves -48 ihold=Atraxa, Grand Unifier
+rule mull.Elves +34 ihold=Llanowar Elves
+rule mull.Elves +31 ihold=Eladamri, Korvecdal
+rule mull.Elves +21 ihold=Snow-Covered Forest
+rule mull.Elves +5 ihold=Vibrance
+rule mull.Elves +16 ihold=Boseiju, Who Endures
+rule mull.Elves +18 ihold=Elvish Visionary
+rule mull.Elves -11 ihold=Green Sun's Zenith
+rule mull.Elves +28 ihold=Alpha Deathclaw
+rule mull.Elves -35 hand.lands>=5
+rule mull.Elves -57 hand.lands<=1
+rule mull.Elves +16 ihold=Collector Ouphe
+rule mull.Elves -33 ihold=Nature's Rhythm
+rule mull.Elves -71 hand.cheap>=0; hand.cheap<=0
+rule group.Eldrazi +0 own=Eldrazi Temple
+rule mull.Eldrazi -92 hand.size>=7
+rule mull.Eldrazi -12 hand.lands>=2; hand.lands<=2
+rule mull.Eldrazi -17 hand.cheap>=5
+rule mull.Eldrazi +70 ihold=Chalice of the Void
+rule mull.Eldrazi +55 ihold=It That Heralds the End
+rule mull.Eldrazi +52 ihold=Ancient Tomb
+rule mull.Eldrazi +45 ihold=Lotus Petal
+rule mull.Eldrazi -79 hand.lands>=5
+rule mull.Eldrazi -6 hand.cheap>=2; hand.cheap<=2
+rule mull.Eldrazi -6 ihold=Abundant Countryside
+rule mull.Eldrazi +24 ihold=Wastescape Battlemage
+rule mull.Eldrazi +24 ihold=Eldrazi Linebreaker
+rule mull.Eldrazi +9 ihold=Reality Smasher
+rule mull.Eldrazi +16 ihold=Thought-Knot Seer
+rule mull.Eldrazi +20 ihold=Eye of Ugin
+rule mull.Eldrazi +22 hand.lands>=3; hand.lands<=3
+rule mull.Eldrazi +56 ihold=Glaring Fleshraker
+rule mull.Eldrazi -8 ihold=Secluded Courtyard
+rule mull.Eldrazi +73 ihold=Eldrazi Temple
+rule mull.Eldrazi +16 hand.cheap>=0; hand.cheap<=0
+rule mull.Eldrazi -26 ihold=City of Traitors
+rule mull.Eldrazi +5 ihold=Sire of Seven Deaths
+rule mull.Eldrazi -22 hand.cheap>=3; hand.cheap<=3
+rule mull.Eldrazi -23 ihold=Petrified Hamlet
+rule mull.Eldrazi -37 hand.cheap>=4; hand.cheap<=4
+rule mull.Eldrazi -53 ihold=Mountain
+rule mull.Eldrazi +6 hand.lands<=1
+rule group.MarduEnergy +0 own=Guide of Souls; own=Orcish Bowmasters
+rule mull.MarduEnergy -37 hand.size>=7
+rule mull.MarduEnergy +11 hand.lands>=3; hand.lands<=3
+rule mull.MarduEnergy +31 hand.cheap>=4; hand.cheap<=4
+rule mull.MarduEnergy +32 ihold=Karakas
+rule mull.MarduEnergy -67 ihold=Cabal Therapy
+rule mull.MarduEnergy -46 ihold=Goblin Bombardment
+rule mull.MarduEnergy -29 ihold=Shadowy Backstreet
+rule mull.MarduEnergy +22 ihold=Ajani, Nacatl Pariah
+rule mull.MarduEnergy +28 ihold=Swords to Plowshares
+rule mull.MarduEnergy +66 ihold=Guide of Souls
+rule mull.MarduEnergy +8 ihold=Marsh Flats
+rule mull.MarduEnergy +33 ihold=Amped Raptor
+rule mull.MarduEnergy +30 ihold=Scrubland
+rule mull.MarduEnergy +15 hand.lands>=2; hand.lands<=2
+rule mull.MarduEnergy +9 hand.cheap>=5
+rule mull.MarduEnergy +38 ihold=Orcish Bowmasters
+rule mull.MarduEnergy +64 ihold=Ocelot Pride
+rule mull.MarduEnergy -8 ihold=Voice of Victory
+rule mull.MarduEnergy -6 ihold=Swamp
+rule mull.MarduEnergy +6 ihold=Plateau
+rule mull.MarduEnergy -24 ihold=Thoughtseize
+rule mull.MarduEnergy -17 ihold=Elegant Parlor
+rule mull.MarduEnergy -9 ihold=Plains
+rule mull.MarduEnergy +15 hand.lands>=4; hand.lands<=4
+rule mull.MarduEnergy -16 hand.cheap>=3; hand.cheap<=3
+rule mull.MarduEnergy -12 ihold=Badlands
+rule mull.MarduEnergy +14 ihold=Prismatic Ending
+rule mull.MarduEnergy +26 ihold=Silent Clearing
+rule mull.MarduEnergy -50 hand.lands>=5
+rule mull.MarduEnergy -27 hand.cheap>=2; hand.cheap<=2
+rule mull.MarduEnergy -20 ihold=Mountain
+rule mull.MarduEnergy -6 hand.cheap>=1; hand.cheap<=1
+rule group.BorosEnergy +0 own=Guide of Souls; own=Ajani, Nacatl Pariah
+rule mull.BorosEnergy -30 hand.size>=7
+rule mull.BorosEnergy +39 hand.lands>=3; hand.lands<=3
+rule mull.BorosEnergy -31 hand.cheap>=3; hand.cheap<=3
+rule mull.BorosEnergy +25 ihold=Swords to Plowshares
+rule mull.BorosEnergy +64 ihold=Guide of Souls
+rule mull.BorosEnergy +6 ihold=Marsh Flats
+rule mull.BorosEnergy -14 ihold=Elegant Parlor
+rule mull.BorosEnergy +46 ihold=Phlage, Titan of Fire's Fury
+rule mull.BorosEnergy -13 hand.cheap>=4; hand.cheap<=4
+rule mull.BorosEnergy +14 ihold=Flooded Strand
+rule mull.BorosEnergy +6 ihold=Plateau
+rule mull.BorosEnergy -50 ihold=Goblin Bombardment
+rule mull.BorosEnergy +75 ihold=Ocelot Pride
+rule mull.BorosEnergy +36 ihold=Amped Raptor
+rule mull.BorosEnergy -16 hand.lands>=2; hand.lands<=2
+rule mull.BorosEnergy +29 hand.cheap>=5
+rule mull.BorosEnergy +8 ihold=Ajani, Nacatl Pariah
+rule mull.BorosEnergy -17 ihold=Static Prison
+rule mull.BorosEnergy -25 ihold=Hexing Squelcher
+rule mull.BorosEnergy -12 ihold=Windswept Heath
+rule mull.BorosEnergy +9 ihold=Arid Mesa
+rule mull.BorosEnergy +7 ihold=Plains
+rule mull.BorosEnergy -26 ihold=Lazotep Quarry
+rule mull.BorosEnergy +36 hand.lands>=4; hand.lands<=4
+rule mull.BorosEnergy +7 ihold=Sunbaked Canyon
+rule mull.BorosEnergy -17 ihold=Sand Scout
+rule mull.BorosEnergy +35 ihold=Karakas
+rule mull.BorosEnergy +16 ihold=Lightning Bolt
+rule mull.BorosEnergy +9 ihold=Thalia, Guardian of Thraben
+rule mull.BorosEnergy -13 ihold=Flagstones of Trokair
+rule mull.BorosEnergy -52 ihold=Erode
+rule mull.BorosEnergy -38 hand.lands>=5
+rule mull.BorosEnergy -8 hand.cheap>=2; hand.cheap<=2
+rule mull.BorosEnergy +19 ihold=Forth Eorlingas!
+rule mull.BorosEnergy +40 ihold=White Orchid Phantom
+rule mull.BorosEnergy +7 ihold=Once Upon a Time
+rule mull.BorosEnergy +15 ihold=Savannah
+rule mull.BorosEnergy -13 ihold=Reckless Pyrosurfer
+rule mull.BorosEnergy +36 hand.cheap>=1; hand.cheap<=1
+rule mull.BorosEnergy -8 hand.lands<=1
+rule group.Tron +0 own=Urza's Tower
+rule mull.Tron -64 hand.size>=7
+rule mull.Tron -11 hand.lands>=3; hand.lands<=3
+rule mull.Tron -8 hand.cheap>=1; hand.cheap<=1
+rule mull.Tron +56 ihold=Urza's Tower
+rule mull.Tron -28 ihold=The One Ring
+rule mull.Tron -20 ihold=Stock Up
+rule mull.Tron +26 ihold=Thundertrap Trainer
+rule mull.Tron +12 ihold=Karn, the Great Creator
+rule mull.Tron +33 ihold=Urza's Mine
+rule mull.Tron +39 ihold=Trinisphere
+rule mull.Tron -30 ihold=Petrified Hamlet
+rule mull.Tron +65 ihold=Planar Nexus
+rule mull.Tron +38 ihold=Lotus Petal
+rule mull.Tron -38 hand.lands>=2; hand.lands<=2
+rule mull.Tron -41 hand.cheap>=4; hand.cheap<=4
+rule mull.Tron +20 ihold=Kozilek's Command
+rule mull.Tron +35 ihold=Urza's Power Plant
+rule mull.Tron +81 ihold=Force of Will
+rule mull.Tron +6 ihold=Giant's Boulder
+rule mull.Tron +10 hand.lands>=4; hand.lands<=4
+rule mull.Tron -8 hand.cheap>=0; hand.cheap<=0
+rule mull.Tron +21 ihold=Eldrazi Confluence
+rule mull.Tron -19 ihold=Ancient Tomb
+rule mull.Tron -15 hand.lands>=5
+rule mull.Tron -16 hand.cheap>=2; hand.cheap<=2
+rule mull.Tron +19 ihold=Manifold Key
+rule mull.Tron +21 ihold=Expedition Map
+rule mull.Tron -12 ihold=Karakas
+rule mull.Tron +47 ihold=Ugin, Eye of the Storms
+rule mull.Tron -18 hand.cheap>=3; hand.cheap<=3
+rule mull.Tron +9 ihold=Crop Rotation
+rule mull.Tron -29 ihold=Boseiju, Who Endures
+rule mull.Tron +27 ihold=Sink into Stupor
+rule mull.Tron -10 ihold=Disruptor Flute
+rule mull.Tron -41 ihold=Blast Zone
+rule mull.Tron +50 ihold=Force of Negation
+rule mull.Tron +71 ihold=Grim Monolith
+rule mull.Tron -20 ihold=Urza's Saga
+rule mull.Tron +32 ihold=Cityscape Leveler
+rule mull.Tron +118 ihold=Glaring Fleshraker
+rule mull.Tron -22 ihold=Island
+rule mull.Tron +65 ihold=Chalice of the Void
+rule mull.Tron -30 ihold=Forest
+rule mull.Tron +21 ihold=Mox Opal
+rule mull.Tron +11 ihold=Pithing Needle
+rule mull.Tron -16 hand.cheap>=5
+rule mull.Tron -54 hand.lands<=1
+rule group.BlackStorm +0 own=Ad Nauseam; own=Infernal Tutor
+rule mull.BlackStorm -43 hand.size>=7
+rule mull.BlackStorm -11 hand.lands>=2; hand.lands<=2
+rule mull.BlackStorm -21 hand.cheap>=4; hand.cheap<=4
+rule mull.BlackStorm -11 ihold=Duress
+rule mull.BlackStorm +44 ihold=Cabal Ritual
+rule mull.BlackStorm +11 ihold=Spire of Industry
+rule mull.BlackStorm +60 ihold=Vault of Whispers
+rule mull.BlackStorm +23 ihold=Burning Wish
+rule mull.BlackStorm -43 ihold=Tendrils of Agony
+rule mull.BlackStorm +27 ihold=Urza's Saga
+rule mull.BlackStorm +62 ihold=Infernal Tutor
+rule mull.BlackStorm -107 ihold=Gaea's Will
+rule mull.BlackStorm +11 ihold=Chrome Mox
+rule mull.BlackStorm -52 hand.cheap>=2; hand.cheap<=2
+rule mull.BlackStorm +86 ihold=Dark Ritual
+rule mull.BlackStorm +16 ihold=Verdant Catacombs
+rule mull.BlackStorm +22 ihold=Polluted Delta
+rule mull.BlackStorm +6 ihold=Tropical Island
+rule mull.BlackStorm -23 hand.lands<=1
+rule mull.BlackStorm -6 hand.cheap>=5
+rule mull.BlackStorm +85 ihold=Lion's Eye Diamond
+rule mull.BlackStorm +7 ihold=Bloodstained Mire
+rule mull.BlackStorm +57 ihold=Lotus Petal
+rule mull.BlackStorm -20 ihold=Raucous Theater
+rule mull.BlackStorm +91 ihold=Wishclaw Talisman
+rule mull.BlackStorm +19 ihold=Scalding Tarn
+rule mull.BlackStorm +22 ihold=Flow State
+rule mull.BlackStorm +7 ihold=Mox Opal
+rule mull.BlackStorm +7 ihold=Undercity Sewers
+rule mull.BlackStorm +16 ihold=Brainstorm
+rule mull.BlackStorm -10 ihold=Underground Sea
+rule mull.BlackStorm -12 ihold=Thoughtseize
+rule mull.BlackStorm -25 ihold=Giant's Boulder
+rule mull.BlackStorm +58 ihold=Beseech the Mirror
+rule mull.BlackStorm +24 ihold=City of Traitors
+rule mull.BlackStorm +11 ihold=Urza's Bauble
+rule mull.BlackStorm -7 ihold=Mishra's Bauble
+rule mull.BlackStorm +47 ihold=Ad Nauseam
+rule mull.BlackStorm -30 hand.cheap>=3; hand.cheap<=3
+rule mull.BlackStorm +28 ihold=Echo of Eons
+rule mull.BlackStorm +33 ihold=Gemstone Mine
+rule mull.BlackStorm -19 ihold=Gamble
+rule mull.BlackStorm -22 ihold=Silence
+rule mull.BlackStorm +12 ihold=Bayou
+rule mull.BlackStorm +34 ihold=Badlands
+rule mull.BlackStorm +8 ihold=Flooded Strand
+rule mull.BlackStorm +8 ihold=Island
+rule mull.BlackStorm +9 ihold=Marsh Flats
+rule mull.BlackStorm -69 hand.lands>=5
+rule mull.BlackStorm -19 ihold=Veil of Summer
+rule mull.BlackStorm -16 ihold=Volcanic Island
+rule mull.BlackStorm -25 ihold=Underground Mortuary
+rule mull.BlackStorm +40 ihold=Past in Flames
 end
