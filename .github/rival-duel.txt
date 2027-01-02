@@ -1,5 +1,5 @@
-minutes=4
-seed=2971
-jobs=[0,1]
-opts=-Dfive=true,-Dshow=12,-Dbrain=carpet,-Donly=Elves
+minutes=78
+seed=2970
+jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+opts=-Dfive=true,-Dshow=8,-Dbrain=carpet,-Donly=Elves,-Drival.not.Y=A -Dfive=true,-Dshow=8,-Dbrain=carpet,-Donly=Elves
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
