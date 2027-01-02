@@ -2953,6 +2953,48 @@ public class RivalTest extends AITest {
         AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Nethergoyf"));
     }
 
+    private boolean usesTheCrypt(final PhaseType phase, final Player turn, final String... graveyard) {
+        final Card crypt = addCard("Tormod's Crypt", ai);
+        for (final String name : graveyard) {
+            addCardToZone(name, opponent, ZoneType.Graveyard);
+        }
+        awake();
+        game.getPhaseHandler().devModeSet(phase, turn);
+        final SpellAbility sa = chosen();
+        return sa != null && sa.getHostCard().equals(crypt);
+    }
+
+    @Test
+    public void cryptIsNotForADeadCreature() {
+        AssertJUnit.assertFalse(usesTheCrypt(PhaseType.MAIN1, ai, "Delver of Secrets", "Orcish Bowmasters", "Ponder"));
+        game.getPhaseHandler().devModeSet(PhaseType.UPKEEP, opponent);
+        AssertJUnit.assertNull(chosen());
+    }
+
+    @Test
+    public void cryptWaitsForTheTurnOfTheOpponent() {
+        AssertJUnit.assertFalse(usesTheCrypt(PhaseType.MAIN1, ai, "Hogaak, Arisen Necropolis", "Bloodghast", "Ponder"));
+    }
+
+    @Test
+    public void cryptIsForHogaak() {
+        AssertJUnit.assertTrue(usesTheCrypt(PhaseType.UPKEEP, opponent, "Hogaak, Arisen Necropolis", "Bloodghast", "Ponder"));
+    }
+
+    @Test
+    public void cryptAnswersLifeFromTheLoam() {
+        final Card crypt = addCard("Tormod's Crypt", ai);
+        final Card one = addCardToZone("Wasteland", opponent, ZoneType.Graveyard), two = addCardToZone("Urza's Saga", opponent, ZoneType.Graveyard);
+        awake();
+        opponentCasts("Life from the Loam", one, two);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertNotNull(sa);
+        AssertJUnit.assertEquals(crypt, sa.getHostCard());
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        playUntilStackClear(game);
+        AssertJUnit.assertEquals(ZoneType.Exile, one.getGame().getCardState(one).getZone().getZoneType());
+    }
+
     @Test
     public void theFetchLandWaitsForTheEndStep() {
         final Card fetch = addCard("Polluted Delta", ai);

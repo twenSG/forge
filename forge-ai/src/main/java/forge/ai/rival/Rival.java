@@ -45,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQUGVPY");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQUGVPYr");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -512,6 +512,10 @@ public final class Rival {
         final SpellAbility save = has("v") ? guard(() -> Growth.save(ai, choices, canCast), null) : null;
         if (save != null) {
             return save;
+        }
+        final SpellAbility yard = has("r", ai) ? guard(() -> YardHate.answer(ai, ai.getGame().getStack().peekAbility(), choices, canCast), null) : null;
+        if (yard != null) {
+            return yard;
         }
         final SpellAbility answer = has("y") ? guard(() -> GraveyardAnswer.find(ai, choices, canCast), null) : null;
         return answer == null && has("b") ? guard(() -> Timing.answer(ai, choices, canCast), null) : answer;
@@ -1202,6 +1206,7 @@ public final class Rival {
                 || has("x") && plays(ai) && guard(() -> ShutGraveyard.waits(ai, sa), false)
                 || has("u") && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> Bauble.waits(ai, sa), false)
                 || has("y") && plays(ai) && guard(() -> GraveyardAnswer.waits(ai, sa), false)
+                || has("r", ai) && plays(ai) && !ai.getGame().isSimulationCopy() && guard(() -> YardHate.waits(ai, sa), false)
                 || (has("w") && sa.isActivatedAbility() || has("b") && sa.isSpell()) && plays(ai) && !ai.getGame().isSimulationCopy()
                         && guard(() -> Timing.waits(ai, sa), false);
     }
