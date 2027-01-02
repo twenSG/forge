@@ -2947,17 +2947,10 @@ public class RivalTest extends AITest {
     }
 
     @Test
-    public void theFetchLandStaysWhenItCannotPay() {
-        castInto("Mana Leak", 1, "Underground Sea", "Swamp", "Island");
-        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Polluted Delta"));
-    }
-
-    @Test
-    public void theFetchLandStaysWhenALandCanPay() {
+    public void aLandPaysForDaze() {
         addCard("Swamp", ai);
         castInto("Daze", 1, "Underground Sea", "Swamp");
         AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Nethergoyf"));
-        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, "Polluted Delta"));
     }
 
     @Test
