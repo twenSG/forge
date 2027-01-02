@@ -787,8 +787,7 @@ public class UIScene extends Scene {
 
     @Override
     public void resize(int width, int height) {
-        if (GuiBase.isIOS())
-            ui.fitToUICanvas();
+        ui.fitToUICanvas();
         stage.getViewport().update(width, height, true);
     }
 }

@@ -165,7 +165,7 @@ public class WebGuiGame extends NetworkGuiGame {
     private Integer typedNumber;
     /** Written on the dispatch thread. The socket thread resends it to a reloading browser. */
     private final WebGameLog gameLog;
-    private final BrowserSounds sounds = new BrowserSounds(this::getCurrentPlayer);
+    private final BrowserSounds sounds = new BrowserSounds(this::isLocalPlayer);
     /** The settings of the player this GUI shows the match to. Only the host's settings are the shared preferences. */
     private final PlayerSettings settings;
     private volatile BrowserChannel browser;
@@ -742,6 +742,11 @@ public class WebGuiGame extends NetworkGuiGame {
                 mirrorLock.lock();
             }
         }
+    }
+
+    /** Waits until the player has read what the match is about. Called on the game's thread. */
+    public void awaitStart() {
+        requests.await(new BriefingRequest(), v -> true);
     }
 
     private boolean isInMirror(final CardView card) {
