@@ -153,7 +153,7 @@ final class Mulligan {
             }
         }
         if (gone.size() < amount) {
-            gone.addAll(forge.ai.OpeningHand.toBottom(ai, rest, amount - gone.size(), ai.getGame().getStartingPlayer() == ai,
+            gone.addAll(forge.ai.simulation.OpeningHand.toBottom(ai, rest, amount - gone.size(), ai.getGame().getStartingPlayer() == ai,
                     ((forge.ai.PlayerControllerAi) ai.getController()).getAi().deckPlan(ai)));
         }
         return gone.size() == amount ? gone : null;
