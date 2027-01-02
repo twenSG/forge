@@ -74,7 +74,7 @@ final class FiveDuel {
             types.values().removeIf(List::isEmpty);
         }
         final String against = System.getProperty("against");
-        if (against != null) { field.removeIf(d -> !names.get(d).contains(against.replace('_', ' '))); }
+        if (against != null) { field.removeIf(d -> java.util.Arrays.stream(against.replace('_', ' ').split("\\+")).noneMatch(names.get(d)::contains)); }
         final java.util.Set<String> planned = new java.util.HashSet<>();
         final int[] logs = {0};
         int shown = 0;

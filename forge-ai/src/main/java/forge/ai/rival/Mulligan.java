@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import forge.game.card.Card;
+import forge.game.card.CardCollection;
 import forge.game.card.CardCollectionView;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
@@ -23,6 +24,7 @@ final class Mulligan {
             "Wishclaw Talisman", "Peer into the Abyss", "Brainstorm", "Ponder", "Urza's Saga", "Galvanic Relay"));
     private static final Set<String> HATE = new HashSet<>(Arrays.asList("Leyline of the Void", "Rest in Peace", "Grafdigger's Cage", "Endurance", "Surgical Extraction",
             "Faerie Macabre", "Tormod's Crypt", "Soul-Guide Lantern", "Nihil Spellbomb", "Ghost Vacuum"));
+    private static final String LEYLINE = "Leyline of the Void";
     /** For tests: only this player. */
     private static final String ONLY = System.getProperty("rival.only");
 
@@ -102,6 +104,59 @@ final class Mulligan {
         }
         final Set<String> names = new HashSet<>(Arrays.asList(needed));
         return !hand.anyMatch(c -> names.contains(c.getName()) || c.getName().equals(sign) && !c.isCreature());
+    }
+
+    /**
+     * Game two or three against a deck that does nothing without its graveyard: a Leyline of the Void in the opening hand wins
+     * 80 to 98 games in 100, and a hand without it about half. So the AI keeps such a hand, and looks for it.
+     */
+    static Boolean forHate(final Player ai, final int cardsToReturn) {
+        final String name = needsItsGraveyard(ai);
+        if (name == null) {
+            return null;
+        }
+        final CardCollectionView hand = ai.getCardsIn(ZoneType.Hand);
+        final int size = hand.size() - cardsToReturn;
+        if (hand.anyMatch(c -> LEYLINE.equals(c.getName()))) {
+            return hand.anyMatch(c -> c.isLand() || FREE.contains(c.getName())) ? Boolean.TRUE : null;
+        }
+        if (size < 6 || hand.anyMatch(c -> HATE.contains(c.getName()))
+                || ai.getCardsIn(ZoneType.Library).stream().filter(c -> LEYLINE.equals(c.getName())).count() < 3) {
+            return null;
+        }
+        return Explore.idle(ai, "leyline " + size + " " + name, Brain.number("keep.search", 0) >= 8 - size) ? Boolean.FALSE : null;
+    }
+
+    /** The name of the deck of the opponent, known from an earlier game, if it is such a deck. */
+    private static String needsItsGraveyard(final Player ai) {
+        final Player opponent = ai.getSingleOpponent();
+        if (opponent == null || ai.getGame().getMatch().getOutcomes().isEmpty() || !DeckReader.isKnown(opponent)) {
+            return null;
+        }
+        final DeckReader.Reading reading = DeckReader.read(opponent);
+        final String name = reading.archetype == null ? "" : reading.archetype.name;
+        return name.contains("Oops") || name.contains("Dredge") || name.contains("Reanimator") ? name : null;
+    }
+
+    /** The cards for the bottom after a mulligan: one Leyline of the Void stays against such a deck, the rest as before. */
+    static CardCollectionView bottoms(final Player ai, final CardCollectionView hand, final int amount) {
+        final Card leyline = hand.stream().filter(c -> LEYLINE.equals(c.getName())).findFirst().orElse(null);
+        if (leyline == null || amount >= hand.size() || needsItsGraveyard(ai) == null) {
+            return null;
+        }
+        final CardCollection rest = new CardCollection(hand), gone = new CardCollection();
+        rest.remove(leyline);
+        for (final Card c : hand) {
+            if (rest.contains(c) && LEYLINE.equals(c.getName()) && gone.size() < amount) {
+                gone.add(c);
+                rest.remove(c);
+            }
+        }
+        if (gone.size() < amount) {
+            gone.addAll(forge.ai.OpeningHand.toBottom(ai, rest, amount - gone.size(), ai.getGame().getStartingPlayer() == ai,
+                    ((forge.ai.PlayerControllerAi) ai.getController()).getAi().deckPlan(ai)));
+        }
+        return gone.size() == amount ? gone : null;
     }
 
     private static boolean stopsTheGraveyard(final Player ai, final CardCollectionView hand) {

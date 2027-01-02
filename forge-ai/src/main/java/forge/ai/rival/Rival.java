@@ -823,7 +823,10 @@ public final class Rival {
 
     /** The cards of the opening hand that go to the bottom, or null for the original choice. */
     public static CardCollectionView bottoms(final Player ai, final CardCollectionView hand, final int amount) {
-        return amount > 0 && oops(ai) ? guard(() -> OopsLine.bottoms(ai, hand, amount), null) : null;
+        if (amount > 0 && oops(ai)) {
+            return guard(() -> OopsLine.bottoms(ai, hand, amount), null);
+        }
+        return amount > 0 && has("M") && plays(ai) ? guard(() -> Mulligan.bottoms(ai, hand, amount), null) : null;
     }
 
     /** A number to choose for an own spell, or -1 for the original choice. */
@@ -1109,6 +1112,10 @@ public final class Rival {
         }
         if (oops(ai)) {
             return guard(() -> OopsLine.keeps(ai, cardsToReturn), null);
+        }
+        final Boolean hate = has("M") ? guard(() -> Mulligan.forHate(ai, cardsToReturn), null) : null;
+        if (hate != null) {
+            return hate;
         }
         final Boolean rule = Brain.hasRules("keep") ? guard(() -> Brain.keeps(ai, cardsToReturn), null) : null;
         if (rule == null && cardsToReturn == 0 && has("H", ai) && guard(() -> Brain.mulls(ai), false)) {
