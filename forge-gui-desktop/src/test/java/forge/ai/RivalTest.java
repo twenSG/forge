@@ -3840,7 +3840,9 @@ public class RivalTest extends AITest {
         awake();
         game.getPhaseHandler().devModeSet(PhaseType.UPKEEP, ai);
         playUntilPhase(game, PhaseType.END_OF_TURN);
-        AssertJUnit.assertTrue("LOOP life " + opponent.getLife() + " turn " + game.getPhaseHandler().getPlayerTurn() + " hand " + ai.getCardsIn(ZoneType.Hand) + " play " + ai.getCardsIn(ZoneType.Battlefield),
+        final StringBuilder log = new StringBuilder();
+        game.getGameLog().getLogEntries(null).stream().limit(400).forEach(e -> log.insert(0, "LL " + e.message() + "\n"));
+        AssertJUnit.assertTrue(log + "LOOP life " + opponent.getLife() + " turn " + game.getPhaseHandler().getPlayerTurn() + " hand " + ai.getCardsIn(ZoneType.Hand) + " play " + ai.getCardsIn(ZoneType.Battlefield),
                 game.isGameOver() || opponent.getLife() <= 0);
     }
 
