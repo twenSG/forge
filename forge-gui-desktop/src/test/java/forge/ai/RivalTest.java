@@ -3700,4 +3700,38 @@ public class RivalTest extends AITest {
     public void redElementalBlastDestroysABlueCreature() {
         blastDestroys("Red Elemental Blast", "Mountain", "Murktide Regent");
     }
+
+    private SpellAbility deadCard(final String name, final String land, final String... theirs) {
+        addCards(land, 4, ai);
+        for (final String s : theirs) { addCard(s, opponent); }
+        final Card c = hand(name);
+        for (int i = 0; i < 20; i++) { addCardToZone(land, ai, ZoneType.Library); addCardToZone("Island", opponent, ZoneType.Library); }
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, ai);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("DEAD " + name + ": " + sa + " " + why(c).split("\n")[0], sa != null && c.equals(sa.getHostCard()));
+        return sa;
+    }
+
+    @Test public void disruptorFluteIsCast() { deadCard("Disruptor Flute", "Island", "Sensei's Divining Top", "Goblin Welder"); }
+    @Test public void nullRodIsCast() { deadCard("Null Rod", "Island", "Mox Opal", "Grim Monolith", "Mystic Forge"); }
+    @Test public void carpetOfFlowersIsCast() { deadCard("Carpet of Flowers", "Forest", "Island", "Island", "Underground Sea"); }
+    @Test public void sylvanLibraryIsCast() { deadCard("Sylvan Library", "Forest", "Island"); }
+    @Test public void meltdownIsCast() { deadCard("Meltdown", "Mountain", "Mox Opal", "Grim Monolith", "Sensei's Divining Top", "Aether Spellbomb"); }
+    @Test public void forceOfVigorIsCast() { deadCard("Force of Vigor", "Forest", "Mox Opal", "Grim Monolith", "Mystic Forge"); }
+    @Test public void restInPeaceIsCast() { deadCard("Rest in Peace", "Plains", "Hogaak, Arisen Necropolis"); }
+    @Test public void omniscienceIsCast() { addCards("Island", 8, ai); hand("Emrakul, the Aeons Torn"); deadCard("Omniscience", "Island", "Island"); }
+
+    @Test
+    public void mindbreakTrapExilesTheStormSpell() {
+        addCards("Island", 1, ai);
+        final Card trap = hand("Mindbreak Trap");
+        awake();
+        opponentCasts("Lotus Petal");
+        opponentCasts("Dark Ritual");
+        opponentCasts("Dark Ritual");
+        opponentCasts("Ad Nauseam");
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue("DEAD Mindbreak Trap: " + sa + " " + why(trap).split("\n")[0], sa != null && trap.equals(sa.getHostCard()));
+    }
 }
