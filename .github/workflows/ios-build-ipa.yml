@@ -86,6 +86,9 @@ jobs:
           date +%s > "$RUNNER_TEMP/number.txt"
           sed -i.bak "s/NUMBER = 0L/NUMBER = $(cat "$RUNNER_TEMP/number.txt")L/" forge-gui-mobile/src/forge/assets/AppBuild.java
           grep "NUMBER = [1-9]" forge-gui-mobile/src/forge/assets/AppBuild.java && rm forge-gui-mobile/src/forge/assets/AppBuild.java.bak
+          # SideStore and AltStore see by this number that there is a new version
+          sed -i.bak "s/^app\.build=.*/app.build=$(cat "$RUNNER_TEMP/number.txt")/" forge-gui-ios/robovm.properties.template && rm forge-gui-ios/robovm.properties.template.bak
+          grep "^app.build=" forge-gui-ios/robovm.properties.template
 
       - name: Cache pipeline tool jars
         uses: actions/cache@v5

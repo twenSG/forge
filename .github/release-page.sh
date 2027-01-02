@@ -39,7 +39,7 @@ done
   echo "- **Install it on top of the old app. Do not delete the old app, or your decks are lost.**"
   echo "- iPhone and iPad: sign the file with Sideloadly and your own Apple account. With a free account, do this again every 7 days."
   echo "- Windows: if a blue warning comes, choose More info, then Run anyway."
-  echo "- versions.txt and the two \"Source code\" files are not apps."
+  echo "- versions.txt, source.json and the two \"Source code\" files are not apps."
   echo
   echo "## What is new"
   echo
@@ -50,6 +50,8 @@ done
   echo "This is a changed version of [Forge](https://github.com/Card-Forge/forge), not made by the Forge project."
 } > notes.md
 cat notes.md
+
+python3 .github/ios-source.py "$page"
 
 title="Forge Rival - $(LC_ALL=C date -d "$page" '+%-d %B %Y')"
 if gh release view "$page" > /dev/null 2>&1; then
