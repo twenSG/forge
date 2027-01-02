@@ -3,6 +3,9 @@
 - Dauthi Voidwalker: also takes a card that helps more than its 3/2 body, above all with a second Voidwalker.
 - Casts Pyroblast and Hydroblast correctly.
 
+**For players**
+- Save code: if the paste does not work, the app now tries again and says what is wrong.
+
 **From Forge**
 - All changes of the original project up to 2 January, for example new screens that adapt to a new window size.
 - Saved gauntlets get a new format at the first start. The old file stays as a backup (.bak). Make a backup in the app before you install this version.

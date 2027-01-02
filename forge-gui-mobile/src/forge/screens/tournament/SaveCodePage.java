@@ -3,6 +3,7 @@ package forge.screens.tournament;
 import com.google.common.collect.ImmutableList;
 
 import forge.Forge;
+import forge.gui.FThreads;
 import forge.localinstance.achievements.SaveCode;
 import forge.toolbox.FOptionPane;
 
@@ -29,8 +30,22 @@ public final class SaveCodePage {
     }
 
     private static void paste() {
-        final SaveCode.Result result = SaveCode.read(Forge.getClipboard().getContents());
-        tell(result == null ? Forge.getLocalizer().getMessage("lblSaveCodeWrong")
+        Forge.readClipboard(text -> {
+            if (text.trim().isEmpty()) { //Android gives nothing while the other screen has the focus: once more after a moment
+                FThreads.delayInEDT(700, () -> Forge.readClipboard(SaveCodePage::take));
+            } else {
+                take(text);
+            }
+        });
+    }
+
+    private static void take(final String text) {
+        if (text.trim().isEmpty()) {
+            tell(Forge.getLocalizer().getMessage("lblSaveCodeEmpty"));
+            return;
+        }
+        final SaveCode.Result result = SaveCode.read(text);
+        tell(result == null ? Forge.getLocalizer().getMessage("lblSaveCodeWrong", String.valueOf(text.length()))
                 : Forge.getLocalizer().getMessage("lblSaveCodePasted", String.valueOf(result.cards), String.valueOf(result.achievements)));
     }
 
