@@ -1,5 +1,5 @@
 minutes=4
-seed=2991
+seed=2992
 jobs=[0,1]
-opts=-Dfive=true,-Dshow=4,-Drival.idle=50,-Dbrain=carpet
+opts=-Dfive=true,-Dshow=2,-Drival.idle=50,-Dbrain=mull2
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy

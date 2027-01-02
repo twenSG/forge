@@ -1097,7 +1097,7 @@ public final class Rival {
         }
         final Boolean rule = Brain.hasRules("keep") ? guard(() -> Brain.keeps(ai, cardsToReturn), null) : null;
         if (rule == null && cardsToReturn == 0 && has("H", ai) && guard(() -> Brain.mulls(ai), false)) {
-            return Boolean.FALSE;
+            return !Explore.idle(ai, "rule", true);
         }
         return rule == null && has("M") ? guard(() -> Mulligan.keeps(ai, cardsToReturn), null) : rule;
     }

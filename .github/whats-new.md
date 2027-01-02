@@ -4,6 +4,7 @@
 - Casts Pyroblast and Hydroblast correctly.
 
 **For players**
+- After a game, the game log shows the hand of the AI at the end of each turn. Press Copy to Clipboard to send it.
 - Save code: if the paste does not work, the app now tries again and says what is wrong.
 
 **From Forge**

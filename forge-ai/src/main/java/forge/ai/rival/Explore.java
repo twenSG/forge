@@ -322,12 +322,12 @@ public final class Explore {
 
     private static final int IDLE = Integer.getInteger("rival.idle", 0);
 
-    static boolean idle(final Player ai, final int lands, final boolean wanted) {
+    static boolean idle(final Player ai, final String why, final boolean wanted) {
         if (IDLE <= 0) {
             return wanted;
         }
         final boolean back = RANDOM.nextInt(100) < IDLE;
-        System.out.println("PAIR IDLE | " + ai.getName() + " | " + lands + " | " + (back ? "back" : "keep"));
+        System.out.println("PAIR IDLE | " + ai.getName() + " | " + why + " | " + (back ? "back" : "keep"));
         return back;
     }
 

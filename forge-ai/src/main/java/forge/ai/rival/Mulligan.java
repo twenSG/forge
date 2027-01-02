@@ -65,7 +65,7 @@ final class Mulligan {
                 || misses(ai, hand, "Acererak the Archlich", "Aluren", "Show and Tell", "Brainstorm", "Ponder", "Stock Up"))) {
             return Boolean.FALSE;
         }
-        if (size == 7 && isIdle(hand, lands) && Explore.idle(ai, lands, Brain.number("keep.idle", 1) == 0)) {
+        if (size == 7 && isIdle(hand, lands) && Explore.idle(ai, lands + " lands", Brain.number("keep.idle", 1) == 0)) {
             return Boolean.FALSE;
         }
         final int sources = lands + (free > 0 ? 1 : 0);
