@@ -619,6 +619,10 @@ public class UiSmokeTest {
         ui(() -> { forge.screens.settings.SettingsScreen.show(true); return null; });
         Thread.sleep(1500);
         picture("restart-settings");
+        ui(() -> { forge.assets.AppUpdate.check(); return null; });
+        Thread.sleep(1500);
+        picture("restart-update");
+        press("OK");
         ui(() -> { forge.screens.tournament.SaveCodePage.show(); return null; });
         Thread.sleep(1500);
         picture("restart-savecode");

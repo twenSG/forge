@@ -80,6 +80,13 @@ jobs:
           java-version: '17'
           cache: 'maven'
 
+      # the app compares this number with the newest version, see AppUpdate.java
+      - name: Number of this build
+        run: |
+          date +%s > "$RUNNER_TEMP/number.txt"
+          sed -i.bak "s/NUMBER = 0L/NUMBER = $(cat "$RUNNER_TEMP/number.txt")L/" forge-gui-mobile/src/forge/assets/AppBuild.java
+          grep "NUMBER = [1-9]" forge-gui-mobile/src/forge/assets/AppBuild.java && rm forge-gui-mobile/src/forge/assets/AppBuild.java.bak
+
       - name: Cache pipeline tool jars
         uses: actions/cache@v5
         with:
@@ -123,7 +130,7 @@ jobs:
           cp forge-gui-ios/target/robovm/*.ipa "$RUNNER_TEMP/forge-ios-unsigned.ipa"
           gh release view ios > /dev/null 2>&1 || gh release create ios --title "Forge Rival for iPhone and iPad" --target "$GITHUB_SHA" --latest=false --notes \
             "Download **forge-ios-unsigned.ipa** and install it with Sideloadly or AltStore, which sign it with your own Apple account. With a free account, sign it again every 7 days. For a new version: install it on top, do not delete the app, or your decks are lost. This is a changed version of [Forge](https://github.com/Card-Forge/forge), not made by the Forge project."
-          gh release upload ios "$RUNNER_TEMP/forge-ios-unsigned.ipa" --clobber
+          gh release upload ios "$RUNNER_TEMP/forge-ios-unsigned.ipa" "$RUNNER_TEMP/number.txt" --clobber
 
       - name: Upload build reports
         if: always()

@@ -39,6 +39,13 @@ jobs:
           curl -fsSL --retry 5 --retry-all-errors -o forge-gui/res/lists/meta-decks.zip \
             "https://github.com/${{ github.repository }}/raw/refs/heads/meta-decks/meta-decks.zip"
 
+      # the app compares this number with the newest version, see AppUpdate.java
+      - name: Number of this build
+        run: |
+          date +%s > "$RUNNER_TEMP/number.txt"
+          sed -i.bak "s/NUMBER = 0L/NUMBER = $(cat "$RUNNER_TEMP/number.txt")L/" forge-gui-mobile/src/forge/assets/AppBuild.java
+          grep "NUMBER = [1-9]" forge-gui-mobile/src/forge/assets/AppBuild.java && rm forge-gui-mobile/src/forge/assets/AppBuild.java.bak
+
       - name: Make it the app of this fork
         run: python3 .github/android/prepare.py "${{ github.repository }}"
 
@@ -64,7 +71,7 @@ jobs:
             -Dandroid.sdk.path="$ANDROID_SDK_ROOT" -Dandroid.buildToolsVersion=35.0.0
           mkdir "$RUNNER_TEMP/upload"
           cd forge-gui-android/target
-          cp assets.zip cardsfolder.zip assets.manifest.gz classes/assets/version.txt classes/assets/build.txt "$RUNNER_TEMP/upload/"
+          cp assets.zip cardsfolder.zip assets.manifest.gz classes/assets/version.txt classes/assets/build.txt "$RUNNER_TEMP/number.txt" "$RUNNER_TEMP/upload/"
           # the name that the update check in the app looks for, and one that is the same in each version
           cp *-aligned-debugSigned.apk "$RUNNER_TEMP/upload/forge-android-$(cat classes/assets/version.txt)-signed-aligned.apk"
           cp *-aligned-debugSigned.apk "$RUNNER_TEMP/upload/forge-thor.apk"

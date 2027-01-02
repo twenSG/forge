@@ -42,6 +42,13 @@ jobs:
         run: |
           curl -fsSL --retry 5 --retry-all-errors -o forge-gui/res/lists/meta-decks.zip \
             "https://github.com/${{ github.repository }}/raw/refs/heads/meta-decks/meta-decks.zip"
+      # the app compares this number with the newest version, see AppUpdate.java
+      - name: Number of this build
+        run: |
+          date +%s > "$RUNNER_TEMP/number.txt"
+          sed -i.bak "s/NUMBER = 0L/NUMBER = $(cat "$RUNNER_TEMP/number.txt")L/" forge-gui-mobile/src/forge/assets/AppBuild.java
+          grep "NUMBER = [1-9]" forge-gui-mobile/src/forge/assets/AppBuild.java && rm forge-gui-mobile/src/forge/assets/AppBuild.java.bak
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -53,6 +60,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/up/jar" "$RUNNER_TEMP/up/windows"
           cp forge-gui-mobile-dev/target/*-jar-with-dependencies.jar "$RUNNER_TEMP/up/jar/forge.jar"
           python3 -c "import re;print(re.search('<mandatory.java.args>(.*?)</',open('forge-gui-mobile-dev/pom.xml').read())[1])" > "$RUNNER_TEMP/up/args.txt"
+          cp "$RUNNER_TEMP/number.txt" "$RUNNER_TEMP/up/"
           cp .github/windows/* forge-gui-mobile-dev/src/main/config/forge.ico "$RUNNER_TEMP/up/windows/"
           cp LICENSE* forge-gui/LICENSE* "$RUNNER_TEMP/up/" 2>/dev/null || true
           # one file for the 34,000 cards, as in the other packages: much faster to install
@@ -120,4 +128,4 @@ jobs:
         run: |
           gh release view windows > /dev/null 2>&1 || gh release create windows --title "Forge Rival for Windows" --target "$GITHUB_SHA" --latest=false --notes \
             "Download **forge-windows-setup.exe** and open it. If Windows shows a blue warning: More info > Run anyway (the program has no paid signature). For a new version: install it on top, your decks stay. This is a changed version of [Forge](https://github.com/Card-Forge/forge), not made by the Forge project."
-          gh release upload windows forge-windows-setup.exe --clobber
+          gh release upload windows forge-windows-setup.exe number.txt --clobber

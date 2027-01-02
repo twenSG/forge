@@ -38,3 +38,11 @@ Name: "{userdesktop}\Forge Rival"; Filename: "{app}\Forge.exe"; WorkingDir: "{ap
 
 [Run]
 Filename: "{app}\Forge.exe"; WorkingDir: "{app}"; Description: "Start Forge"; Flags: nowait postinstall skipifsilent
+; an update from inside the app: start it again
+Filename: "{app}\Forge.exe"; WorkingDir: "{app}"; Flags: nowait; Check: FromTheApp
+
+[Code]
+function FromTheApp: Boolean;
+begin
+  Result := ExpandConstant('{param:fromtheapp|0}') = '1';
+end;

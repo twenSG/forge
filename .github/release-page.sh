@@ -11,7 +11,7 @@ page=$today
 # The three builds end at different times: all of them belong to one page, also after midnight
 [ $(( $(date +%s) - $(date -d "$lastTime" +%s) )) -lt 43200 ] && page=$lastTag
 
-mkdir -p files; table=""
+mkdir -p files; table=""; : > files/versions.txt
 for n in "${names[@]}"; do
   IFS=: read -r device tag file name <<< "$n"
   ok=""
@@ -22,6 +22,9 @@ for n in "${names[@]}"; do
     sleep 60
   done
   [ -n "$ok" ] || { echo "::error::$tag/$file could not be read"; exit 1; }
+  # for the update inside the app; an app from before this has no number
+  number=$(gh release download "$tag" -p number.txt -O - 2>/dev/null || true)
+  [ -n "$number" ] && echo "$tag $number $(stat -c %s "files/$name") ${want:7:64} $name" >> files/versions.txt
   table+="| **$device** | $name | $(LC_ALL=C date -d "${want#* }" '+%-d %B %Y, %H:%M') |"$'\n'
 done
 
@@ -36,7 +39,7 @@ done
   echo "- **Install it on top of the old app. Do not delete the old app, or your decks are lost.**"
   echo "- iPhone and iPad: sign the file with Sideloadly and your own Apple account. With a free account, do this again every 7 days."
   echo "- Windows: if a blue warning comes, choose More info, then Run anyway."
-  echo "- The two \"Source code\" files are not apps. GitHub adds them by itself."
+  echo "- versions.txt and the two \"Source code\" files are not apps."
   echo
   echo "## What is new"
   echo

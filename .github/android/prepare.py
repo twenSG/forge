@@ -37,3 +37,5 @@ edit('forge-gui-android/src/forge/app/Main.java',
 edit('forge-gui-android/res/values/strings.xml', (r'<string name="app_name">Forge</string>', '<string name="app_name">Forge Thor</string>'))
 # the original project has a secret key; this one uses the debug key of the signer, which is the same in each build
 edit('forge-gui-android/pom.xml', (r'<argument>--ks</argument>.*?(?=<argument>--debug</argument>)', ''))
+# a second version on the same day counts too
+edit('forge-gui-mobile/src/forge/assets/AssetsDownloader.java', (r'getElapsedHours\(buildTimeStamp, snapsTimestamp\) > 23', 'getElapsedHours(buildTimeStamp, snapsTimestamp) > 0'))

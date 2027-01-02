@@ -533,6 +533,7 @@ public class Forge implements ApplicationListener {
                 //load Drafts
                 preloadBoosterDrafts();
                 splashStep(null, 1000);
+                forge.assets.AppUpdate.start();
                 final long giveUpAt = System.currentTimeMillis() + 2000; //never hold the splash if the bar cannot settle (no frames drawn, odd maximum)
                 Timer.schedule(new Timer.Task() {
                     @Override public void run() {
