@@ -3742,7 +3742,8 @@ public class RivalTest extends AITest {
         opponentCasts("Dark Ritual");
         opponentCasts("Dark Ritual");
         opponentCasts("Ad Nauseam");
-        final SpellAbility sa = chosen();
+        final List<SpellAbility> plays = ai.getController().chooseSpellAbilityToPlay();
+        final SpellAbility sa = plays == null || plays.isEmpty() ? null : plays.get(0);
         AssertJUnit.assertTrue("DEAD Mindbreak Trap: " + sa + " " + why(trap).split("\n")[0], sa != null && trap.equals(sa.getHostCard()));
     }
 }
