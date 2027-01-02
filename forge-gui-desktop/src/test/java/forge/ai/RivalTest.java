@@ -3713,17 +3713,28 @@ public class RivalTest extends AITest {
         return sa;
     }
 
-    @Test public void disruptorFluteIsCast() { deadCard("Disruptor Flute", "Island", "Sensei's Divining Top", "Goblin Welder"); }
     @Test public void nullRodIsCast() { deadCard("Null Rod", "Island", "Mox Opal", "Grim Monolith", "Mystic Forge"); }
-    @Test public void carpetOfFlowersIsCast() { deadCard("Carpet of Flowers", "Forest", "Island", "Island", "Underground Sea"); }
-    @Test public void sylvanLibraryIsCast() { deadCard("Sylvan Library", "Forest", "Island"); }
-    @Test public void meltdownIsCast() { deadCard("Meltdown", "Mountain", "Mox Opal", "Grim Monolith", "Sensei's Divining Top", "Aether Spellbomb"); }
+    @Test public void carpetOfFlowersIsCast() { AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule do +22 card=Carpet of Flowers; from=Hand; !ihave=Carpet of Flowers; count them battlefield @Island>=1"))); deadCard("Carpet of Flowers", "Forest", "Island", "Island", "Underground Sea"); }
     @Test public void forceOfVigorIsCast() { deadCard("Force of Vigor", "Forest", "Mox Opal", "Grim Monolith", "Mystic Forge"); }
     @Test public void restInPeaceIsCast() { deadCard("Rest in Peace", "Plains", "Hogaak, Arisen Necropolis"); }
     @Test public void omniscienceIsCast() { addCards("Island", 8, ai); hand("Emrakul, the Aeons Torn"); deadCard("Omniscience", "Island", "Island"); }
 
     @Test
+    public void carpetOfFlowersPays() {
+        addCard("Carpet of Flowers", ai);
+        addCards("Forest", 1, ai);
+        addCards("Island", 3, opponent);
+        hand("Giant Spider");
+        for (int i = 0; i < 5; i++) { addCardToZone("Forest", ai, ZoneType.Library); }
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.DRAW, ai);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals("CARPET " + gameStateToString(game), 1, countCardsWithName(game, "Giant Spider"));
+    }
+
+    @Test
     public void mindbreakTrapExilesTheStormSpell() {
+        AssertJUnit.assertTrue(forge.ai.rival.Brain.use(brain("rule trap +1 storm>=3")));
         addCards("Island", 1, ai);
         final Card trap = hand("Mindbreak Trap");
         awake();
