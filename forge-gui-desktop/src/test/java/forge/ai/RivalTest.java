@@ -3631,4 +3631,73 @@ public class RivalTest extends AITest {
         sa = chosen();
         AssertJUnit.assertTrue("" + sa, sa != null && yorion.equals(sa.getHostCard()));
     }
+
+    /** What each mode of a modal spell says. */
+    private String modes(final Card c) {
+        final StringBuilder text = new StringBuilder();
+        for (final SpellAbility sa : c.getSpellAbilities()) {
+            sa.setActivatingPlayer(ai);
+            text.append("MODES ").append(sa.getApi()).append(" play=").append(sa.canPlay()).append(" pay=").append(ComputerUtilCost.canPayCost(sa, ai, false))
+                    .append(" ai=").append(((PlayerControllerAi) ai.getController()).getAi().canPlaySa(sa)).append(": ");
+            for (final forge.game.spellability.AbilitySub sub : forge.game.ability.effects.CharmEffect.makePossibleOptions(sa)) {
+                sub.setActivatingPlayer(ai);
+                text.append(sub.getApi()).append(" ").append(SpellApiToAi.Converter.get(sub).canPlayWithSubs(ai, sub)).append(" targets=").append(sub.getTargets())
+                        .append(" met=").append(sub.metConditions()).append("; ");
+            }
+        }
+        return text.toString();
+    }
+
+    private void blastCounters(final String blast, final String land, final String spell) {
+        addCards(land, 2, ai);
+        addCards("Mountain", 2, opponent);
+        final Card c = hand(blast);
+        awake();
+        opponentCasts(spell);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue(blast + " " + spell + " " + sa + " " + modes(c), sa != null && c.equals(sa.getHostCard()));
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        playUntilStackClear(game);
+        AssertJUnit.assertEquals(gameStateToString(game), 1, countCardsWithName(game, spell, ZoneType.Graveyard));
+    }
+
+    @Test
+    public void hydroblastCountersARedSpell() {
+        blastCounters("Hydroblast", "Island", "Fury");
+    }
+
+    @Test
+    public void pyroblastCountersABlueSpell() {
+        blastCounters("Pyroblast", "Mountain", "Jace, the Mind Sculptor");
+    }
+
+    @Test
+    public void redElementalBlastCountersABlueSpell() {
+        blastCounters("Red Elemental Blast", "Mountain", "Jace, the Mind Sculptor");
+    }
+
+    private void blastDestroys(final String blast, final String land, final String permanent) {
+        addCards(land, 2, ai);
+        addCard(permanent, opponent);
+        final Card c = hand(blast);
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, ai);
+        final SpellAbility sa = chosen();
+        AssertJUnit.assertTrue(blast + " " + permanent + " " + sa + " " + modes(c), sa != null && c.equals(sa.getHostCard()));
+    }
+
+    @Test
+    public void hydroblastDestroysARedCreature() {
+        blastDestroys("Hydroblast", "Island", "Fury");
+    }
+
+    @Test
+    public void pyroblastDestroysABlueCreature() {
+        blastDestroys("Pyroblast", "Mountain", "Murktide Regent");
+    }
+
+    @Test
+    public void redElementalBlastDestroysABlueCreature() {
+        blastDestroys("Red Elemental Blast", "Mountain", "Murktide Regent");
+    }
 }
