@@ -3810,7 +3810,7 @@ public class RivalTest extends AITest {
         awake();
         game.getPhaseHandler().devModeSet(PhaseType.UPKEEP, ai);
         playUntilPhase(game, PhaseType.END_OF_TURN);
-        AssertJUnit.assertTrue("ABILITY " + gameStateToString(game), game.isGameOver() || opponent.getLife() <= 0);
+        AssertJUnit.assertTrue("ABILITY life " + opponent.getLife() + " turn " + game.getPhaseHandler().getPlayerTurn(), game.isGameOver() || opponent.getLife() <= 0);
     }
 
     @Test
