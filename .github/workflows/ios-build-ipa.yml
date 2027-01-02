@@ -52,15 +52,7 @@ jobs:
       # Only for this build: nothing is pushed, so the repository stays as it is
       - name: Add the newest cards of the original project
         if: github.event_name == 'schedule' || inputs.latest_cards
-        run: |
-          git config user.name build && git config user.email build@localhost
-          git fetch -q --filter=blob:none https://github.com/Card-Forge/forge master
-          if ! git merge -q --no-edit FETCH_HEAD; then
-            echo "::error title=Conflict with the original project::These files changed on both sides. Build again without the newest cards, or have the conflict solved."
-            git diff --name-only --diff-filter=U
-            exit 1
-          fi
-          git log -1 --format='newest change of the original: %h %cs %s' FETCH_HEAD
+        run: bash .github/add-newest.sh
 
       - name: Regular expressions for the iPhone
         run: python3 .github/ios/regex.py
