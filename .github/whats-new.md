@@ -1,9 +1,8 @@
 **Rival, the AI**
-- Plays the storm decks better: Black Storm and Echo Storm. It has a plan for Infernal Tutor, Ad Nauseam, Wishclaw Talisman and Past in Flames.
-- Has a plan for the first turns of Oops! All Spells, and protects the win with Pact of Negation.
-- Does not draw its own library empty with Echo of Eons.
-- Always counters Doomsday when it can. In test games it won about 9 more games in 100 against that deck.
+- Elves: knows the abilities of Wirewood Symbiote, Allosaurus Shepherd and Formidable Speaker, and the mana loop with Temur Sabertooth. In test games the deck won about 3 more games in 100.
+- Dauthi Voidwalker: also takes a card that helps more than its 3/2 body, above all with a second Voidwalker.
+- Casts Pyroblast and Hydroblast correctly.
 
-**Repairs**
-- Android: the app of the morning of 2 January could not be installed over an older app. Now it can.
-- The weekly builds no longer stop when new code of Forge does not fit.
+**From Forge**
+- All changes of the original project up to 2 January, for example new screens that adapt to a new window size.
+- Saved gauntlets get a new format at the first start. The old file stays as a backup (.bak). Make a backup in the app before you install this version.
