@@ -1,0 +1,259 @@
+package forge.ai.rival;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import forge.ai.ComputerUtilCard;
+import forge.ai.ComputerUtilCombat;
+import forge.ai.ComputerUtilCost;
+import forge.ai.ComputerUtilMana;
+import forge.game.ability.ApiType;
+import forge.game.card.Card;
+import forge.game.card.CardCollection;
+import forge.game.card.CounterType;
+import forge.game.combat.Combat;
+import forge.game.combat.CombatUtil;
+import forge.game.keyword.Keyword;
+import forge.game.phase.PhaseHandler;
+import forge.game.phase.PhaseType;
+import forge.game.player.Player;
+import forge.game.spellability.SpellAbility;
+import forge.game.zone.ZoneType;
+
+/**
+ * Abilities that the AI never used in thousands of games (neveruse.py): Wirewood Symbiote, Allosaurus Shepherd and Dauthi Voidwalker.
+ * <p>
+ * Symbiote: an Elf blocks and goes back to the hand, in each turn; an Elf that a spell would kill goes back to the hand; a creature makes its
+ * mana twice; Formidable Speaker and Elvish Visionary enter again. Shepherd: the attack that wins. Voidwalker: a big card of the opponent for free.
+ */
+final class Abilities {
+    private static final String SYMBIOTE = "Wirewood Symbiote", SHEPHERD = "Allosaurus Shepherd", VOIDWALKER = "Dauthi Voidwalker";
+    private static final List<String> ENTERS = Arrays.asList("Formidable Speaker", "Elvish Visionary");
+    /** The Elf that pays for the Symbiote, for the game thread that asks. */
+    private static final ThreadLocal<Card> PAYS = new ThreadLocal<>();
+
+    private Abilities() { }
+
+    private static SpellAbility ability(final Player ai, final String name, final ApiType api) {
+        for (final Card c : ai.getCreaturesInPlay()) {
+            if (c.getName().equals(name)) {
+                for (final SpellAbility sa : c.getSpellAbilities()) {
+                    if (sa.isActivatedAbility() && sa.getApi() == api) {
+                        sa.setActivatingPlayer(ai);
+                        if (sa.canPlay()) {
+                            return sa;
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    static List<SpellAbility> change(final Player ai, final List<SpellAbility> chosen) {
+        PAYS.remove();
+        if (ai.getGame().isSimulationCopy() || ai.getSingleOpponent() == null) {
+            return chosen;
+        }
+        final SpellAbility wins = shepherd(ai, chosen);
+        if (wins != null) {
+            return Collections.singletonList(wins);
+        }
+        final SpellAbility steals = voidwalker(ai);
+        if (steals != null) {
+            return Collections.singletonList(steals);
+        }
+        final SpellAbility symbiote = symbiote(ai, chosen == null || chosen.isEmpty());
+        return symbiote == null ? chosen : Collections.singletonList(symbiote);
+    }
+
+    //---- Wirewood Symbiote
+
+    private static boolean isElf(final Card c) {
+        return c.isCreature() && c.getType().hasCreatureType("Elf");
+    }
+
+    private static int makes(final Player ai, final Card c) {
+        final long cubs = ai.getCreaturesInPlay().stream().filter(b -> b.getName().equals("Badgermole Cub")).count();
+        return c.getManaAbilities().isEmpty() ? 0 : c.getName().equals("Gaea's Cradle") ? ai.getCreaturesInPlay().size() : 1 + (int) cubs;
+    }
+
+    private static SpellAbility symbiote(final Player ai, final boolean passes) {
+        final SpellAbility sa = ability(ai, SYMBIOTE, ApiType.Untap);
+        if (sa == null) {
+            return null;
+        }
+        final PhaseHandler phase = ai.getGame().getPhaseHandler();
+        if (!ai.getGame().getStack().isEmpty()) {
+            final SpellAbility top = ai.getGame().getStack().peekAbility();
+            if (passes && top != null && top.getActivatingPlayer() != null && top.getActivatingPlayer().isOpponentOf(ai) && top.usesTargeting()) {
+                for (final Card c : top.getTargets().getTargetCards()) {
+                    if (isElf(c) && c.getController() == ai && !c.isToken()) {
+                        return returning(ai, sa, c, null);
+                    }
+                }
+            }
+            return null;
+        }
+        if (phase.is(PhaseType.COMBAT_DECLARE_BLOCKERS) && !phase.isPlayerTurn(ai) && ai.getGame().getCombat() != null) {
+            final Combat combat = ai.getGame().getCombat();
+            for (final Card c : combat.getAllBlockers()) {
+                if (c.getController() == ai && isElf(c) && !c.isToken() && ComputerUtilCombat.blockerWouldBeDestroyed(ai, c, combat)) {
+                    return returning(ai, sa, c, null);
+                }
+            }
+            return null;
+        }
+        if (!passes || !phase.is(PhaseType.MAIN1, ai) && !phase.is(PhaseType.MAIN2, ai)) {
+            return null;
+        }
+        final int mana = ComputerUtilMana.getAvailableManaEstimate(ai, true);
+        Card best = null;
+        for (final Card c : ai.getCreaturesInPlay()) {
+            if (c.isTapped() && !c.isSick() && (best == null || makes(ai, c) > makes(ai, best))) {
+                best = c;
+            }
+        }
+        final int more = best == null ? 0 : makes(ai, best);
+        if (more > 0 && ai.getCardsIn(ZoneType.Hand).anyMatch(c -> !c.isLand() && c.getCMC() > mana && c.getCMC() <= mana + more)) {
+            Card pays = null;
+            for (final Card c : ai.getCreaturesInPlay()) {
+                if (isElf(c) && !c.isToken() && c != best && (c.isTapped() || c.isSick()) && (pays == null || c.getCMC() < pays.getCMC())) {
+                    pays = c;
+                }
+            }
+            if (pays != null) {
+                return returning(ai, sa, pays, best);
+            }
+        }
+        for (final Card c : ai.getCreaturesInPlay()) {
+            if (ENTERS.contains(c.getName()) && mana >= c.getCMC() && (!c.getName().equals("Formidable Speaker") || ai.getCardsIn(ZoneType.Hand).size() > 0)) {
+                return returning(ai, sa, c, best);
+            }
+        }
+        return null;
+    }
+
+    private static SpellAbility returning(final Player ai, final SpellAbility sa, final Card elf, final Card wanted) {
+        Card target = wanted;
+        for (final Card c : ai.getCreaturesInPlay()) {
+            if (target == null && c != elf && sa.canTarget(c)) {
+                target = c;
+            }
+        }
+        sa.resetTargets();
+        if (target == null || !sa.canTarget(target)) {
+            return null;
+        }
+        sa.getTargets().add(target);
+        PAYS.set(elf);
+        if (ComputerUtilCost.canPayCost(sa, ai, false)) {
+            return sa;
+        }
+        PAYS.remove();
+        sa.resetTargets();
+        return null;
+    }
+
+    /** The Elf that was chosen above, or null. */
+    static CardCollection returns(final Player ai, final CardCollection options, final int amount) {
+        final Card c = PAYS.get();
+        return c != null && amount == 1 && c.getController() == ai && options.contains(c) ? new CardCollection(c) : null;
+    }
+
+    /** An Elf blocks the biggest attacker that nobody blocks, and the Symbiote takes it back. */
+    static void blocks(final Player ai, final Combat combat) {
+        if (ai.getGame().isSimulationCopy() || ability(ai, SYMBIOTE, ApiType.Untap) == null) {
+            return;
+        }
+        for (final Card c : combat.getAllBlockers()) {
+            if (c.getController() == ai && isElf(c) && ComputerUtilCombat.blockerWouldBeDestroyed(ai, c, combat)) {
+                return; //the Symbiote has its work
+            }
+        }
+        Card attacker = null;
+        for (final Card c : combat.getAttackers()) {
+            if (combat.getBlockers(c).isEmpty() && !c.hasKeyword(Keyword.TRAMPLE) && c.getNetCombatDamage() > 0 && (attacker == null || c.getNetCombatDamage() > attacker.getNetCombatDamage())
+                    && ai.getCreaturesInPlay().anyMatch(b -> isFree(b, combat) && CombatUtil.canBlock(c, b, combat))) {
+                attacker = c;
+            }
+        }
+        if (attacker == null) {
+            return;
+        }
+        Card blocker = null;
+        for (final Card c : ai.getCreaturesInPlay()) {
+            if (isFree(c, combat) && CombatUtil.canBlock(attacker, c, combat) && (blocker == null || c.getCMC() < blocker.getCMC())) {
+                blocker = c;
+            }
+        }
+        combat.addBlocker(attacker, blocker);
+        if (CombatUtil.validateBlocks(combat, ai) != null) {
+            combat.removeBlockAssignment(attacker, blocker);
+        }
+    }
+
+    private static boolean isFree(final Card c, final Combat combat) {
+        return isElf(c) && !c.isToken() && !c.isTapped() && !combat.isBlocking(c);
+    }
+
+    //---- Allosaurus Shepherd
+
+    private static SpellAbility shepherd(final Player ai, final List<SpellAbility> chosen) {
+        final Player opponent = ai.getSingleOpponent();
+        if (!ai.getGame().getStack().isEmpty() || !ai.getGame().getPhaseHandler().is(PhaseType.MAIN1, ai)) {
+            return null;
+        }
+        final SpellAbility sa = ability(ai, SHEPHERD, ApiType.AnimateAll);
+        if (sa == null || ai.getCreaturesInPlay().anyMatch(c -> isElf(c) && c.getNetPower() == 5 && c.getType().hasCreatureType("Dinosaur"))) {
+            return null;
+        }
+        int mana = 0;
+        for (final Card c : ai.getLandsInPlay()) {
+            mana += c.isTapped() || c.isCreature() ? 0 : makes(ai, c) > 1 && !c.getName().equals("Gaea's Cradle") ? 1 : makes(ai, c);
+        }
+        if (mana < 6) {
+            return null; //the Elves attack and do not pay
+        }
+        int attackers = 0, blockers = 0;
+        for (final Card c : ai.getCreaturesInPlay()) {
+            attackers += isElf(c) && CombatUtil.canAttack(c, opponent) ? 1 : 0;
+        }
+        for (final Card c : opponent.getCreaturesInPlay()) {
+            blockers += c.isTapped() ? 0 : 1;
+        }
+        final int damage = 5 * (attackers - blockers);
+        final boolean kills = damage >= opponent.getLife();
+        return (kills || damage >= 10 && (chosen == null || chosen.isEmpty())) && ComputerUtilCost.canPayCost(sa, ai, false) ? sa : null;
+    }
+
+    //---- Dauthi Voidwalker
+
+    private static SpellAbility voidwalker(final Player ai) {
+        if (!ai.getGame().getStack().isEmpty() || !ai.getGame().getPhaseHandler().is(PhaseType.MAIN1, ai)) {
+            return null;
+        }
+        final SpellAbility sa = ability(ai, VOIDWALKER, ApiType.ChooseCard);
+        return sa != null && !prizes(ai).isEmpty() && ComputerUtilCost.canPayCost(sa, ai, false) ? sa : null;
+    }
+
+    private static CardCollection prizes(final Player ai) {
+        final CardCollection prizes = new CardCollection();
+        for (final Card c : ai.getSingleOpponent().getCardsIn(ZoneType.Exile)) {
+            if (c.getCounters(CounterType.getType("VOID")) > 0 && c.isPermanent() && !c.isLand() && (c.getCMC() >= 5 || c.isCreature() && c.getNetPower() >= 5)) {
+                prizes.add(c);
+            }
+        }
+        return prizes;
+    }
+
+    /** What the Voidwalker takes, or null. */
+    static Card takes(final Player ai, final SpellAbility sa) {
+        if (sa == null || sa.getHostCard() == null || !sa.getHostCard().getName().equals(VOIDWALKER)) {
+            return null;
+        }
+        final CardCollection prizes = prizes(ai);
+        return prizes.isEmpty() ? null : ComputerUtilCard.getMostExpensivePermanentAI(prizes);
+    }
+}

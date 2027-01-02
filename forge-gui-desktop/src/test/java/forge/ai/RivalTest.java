@@ -3746,4 +3746,84 @@ public class RivalTest extends AITest {
         final SpellAbility sa = plays == null || plays.isEmpty() ? null : plays.get(0);
         AssertJUnit.assertTrue("DEAD Mindbreak Trap: " + sa + " " + why(trap).split("\n")[0], sa != null && trap.equals(sa.getHostCard()));
     }
+
+    private SpellAbility plays() {
+        final List<SpellAbility> plays = ai.getController().chooseSpellAbilityToPlay();
+        return plays == null || plays.isEmpty() ? null : plays.get(0);
+    }
+
+    private void library() {
+        for (int i = 0; i < 10; i++) { addCardToZone("Forest", ai, ZoneType.Library); addCardToZone("Island", opponent, ZoneType.Library); }
+    }
+
+    @Test
+    public void anElfBlocksAndTheSymbioteTakesItBack() {
+        addCard("Wirewood Symbiote", ai);
+        addCard("Llanowar Elves", ai);
+        addCard("Craw Wurm", opponent);
+        library();
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, opponent);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals("ABILITY " + gameStateToString(game), 20, ai.getLife());
+        AssertJUnit.assertEquals("ABILITY " + gameStateToString(game), 1, ai.getCardsIn(ZoneType.Hand).size());
+    }
+
+    @Test
+    public void theSymbioteSavesAnElf() {
+        addCard("Wirewood Symbiote", ai);
+        final Card elf = addCard("Formidable Speaker", ai);
+        addCard("Swamp", opponent);
+        awake();
+        opponentCasts("Murder", elf);
+        final SpellAbility sa = plays();
+        AssertJUnit.assertTrue("ABILITY " + sa, sa != null && "Wirewood Symbiote".equals(sa.getHostCard().getName()));
+        AssertJUnit.assertTrue(ComputerUtil.handlePlayingSpellAbility(ai, sa, null));
+        AssertJUnit.assertTrue("ABILITY " + gameStateToString(game), ai.getCardsIn(ZoneType.Hand).anyMatch(c -> c.getName().equals("Formidable Speaker")));
+    }
+
+    @Test
+    public void theSymbioteMakesMana() {
+        addCard("Wirewood Symbiote", ai);
+        addCard("Badgermole Cub", ai);
+        final Card a = addCard("Llanowar Elves", ai), b = addCard("Elvish Mystic", ai);
+        addCard("Forest", ai);
+        addCard("Forest", ai);
+        hand("Natural Order");
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, ai);
+        a.setTapped(true);
+        b.setTapped(true);
+        final SpellAbility sa = plays();
+        AssertJUnit.assertTrue("ABILITY " + sa, sa != null && "Wirewood Symbiote".equals(sa.getHostCard().getName()));
+    }
+
+    @Test
+    public void theShepherdWins() {
+        addCard("Allosaurus Shepherd", ai);
+        addCards("Llanowar Elves", 4, ai);
+        addCard("Gaea's Cradle", ai);
+        addCards("Forest", 1, ai);
+        addCard("Grizzly Bears", opponent);
+        opponent.setLife(20, null);
+        library();
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.UPKEEP, ai);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertTrue("ABILITY " + gameStateToString(game), game.isGameOver() || opponent.getLife() <= 0);
+    }
+
+    @Test
+    public void theVoidwalkerTakesAndCasts() {
+        addCard("Dauthi Voidwalker", ai);
+        addCards("Swamp", 1, ai);
+        final Card fat = addCardToZone("Griselbrand", opponent, ZoneType.Exile), small = addCardToZone("Grizzly Bears", opponent, ZoneType.Exile);
+        fat.addCounterInternal(forge.game.card.CounterType.getType("VOID"), 1, null, false, null, null);
+        small.addCounterInternal(forge.game.card.CounterType.getType("VOID"), 1, null, false, null, null);
+        library();
+        awake();
+        game.getPhaseHandler().devModeSet(PhaseType.UPKEEP, ai);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertTrue("ABILITY " + gameStateToString(game), ai.getCreaturesInPlay().anyMatch(c -> c.getName().equals("Griselbrand")));
+    }
 }

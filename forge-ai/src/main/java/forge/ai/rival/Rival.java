@@ -45,7 +45,7 @@ public final class Rival {
     private static final int AVERAGE = 50;
     private static final int TARGET = Integer.getInteger("rival.target", 6);
     /** For tests: counterspells, targets, discard, position. */
-    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQUGVP");
+    private static final String DEFAULT_PARTS = System.getProperty("rival.parts", "ctdpgakhyolwbmuvxzeqWnFSKZDfEARMJLBOINCHTQUGVPY");
     /** After so many failures Rival plays like the profile it is based on, until the app starts again. */
     private static final int MAX_FAILURES = 3;
 
@@ -192,11 +192,29 @@ public final class Rival {
 
     //---- what the original AI asks
 
+    /** After the AI has chosen its blockers. */
+    public static void blocks(final Player ai, final forge.game.combat.Combat combat) {
+        if (has("Y", ai) && plays(ai)) {
+            guard(() -> {
+                Abilities.blocks(ai, combat);
+                return null;
+            }, null);
+        }
+        Explore.blocks(ai, combat);
+    }
+
+    /** The card for an ability that chooses one, or null for the original choice. */
+    public static Card takes(final Player ai, final SpellAbility sa, final Iterable<Card> options) {
+        final Card c = has("Y", ai) && plays(ai) ? guard(() -> Abilities.takes(ai, sa), null) : null;
+        return c != null && com.google.common.collect.Iterables.contains(options, c) ? c : null;
+    }
+
     /** What the AI does with this priority. */
     public static java.util.List<SpellAbility> chooses(final Player ai, final Supplier<java.util.List<SpellAbility>> choice) {
         return Explore.tries(ai, () -> {
             final java.util.List<SpellAbility> chosen = choice.get();
-            return plays(ai) ? guard(() -> Must.change(ai, chosen), chosen) : chosen;
+            final java.util.List<SpellAbility> answers = plays(ai) ? guard(() -> Must.change(ai, chosen), chosen) : chosen;
+            return has("Y", ai) && plays(ai) ? guard(() -> Abilities.change(ai, answers), answers) : answers;
         });
     }
 
@@ -933,6 +951,10 @@ public final class Rival {
 
     /** The lands that go back to the hand as a cost, or null for the original choice. */
     public static CardCollection returns(final Player ai, final CardCollection options, final int amount) {
+        final CardCollection elf = has("Y", ai) && plays(ai) ? guard(() -> Abilities.returns(ai, options, amount), null) : null;
+        if (elf != null) {
+            return elf;
+        }
         return has("e") && plays(ai) ? guard(() -> FreeSpells.returns(ai, options, amount), null) : null;
     }
 
