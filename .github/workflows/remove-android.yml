@@ -1,0 +1,21 @@
+name: Remove the Android release
+
+# Once: the owner does not want the Android app any more (2 January 2027).
+
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  remove:
+    if: github.repository == 'twenSG/forge-rival'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          [ "$(gh release view android --json name -q .name)" = "Forge for the AYN Thor" ]
+          gh release delete android --yes --cleanup-tag
+          gh release list
