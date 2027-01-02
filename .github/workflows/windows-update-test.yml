@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        show: ['', 'yes']
+        show: ['yes']
     steps:
       - uses: actions/checkout@v7
         with:

@@ -34,6 +34,7 @@ $cfg = "$dir\app\Forge.cfg"
 Get-Content $cfg
 (Get-Content $cfg) -replace '^\[JavaOptions\]$', "[JavaOptions]`njava-options=-Dforge.app.number=1`njava-options=-Dforge.app.update=true" | Set-Content $cfg
 if ($env:SHOW) { # with the messages of the app
+    Copy-Item mesa\x64\*.dll "$env:JAVA_HOME_17_X64\bin"
     $o = @(Get-Content $cfg | Where-Object { $_ -like 'java-options=*' } | ForEach-Object { $_.Substring(13) }) + @("-Djpackage.app-path=$dir\Forge.exe", '-cp', "`"$dir\app\forge.jar`"", 'forge.app.Main')
     $o = $o | ForEach-Object { if ($_ -like '* *' -and $_ -notlike '"*') { "`"$_`"" } else { $_ } }
     $old = Start-Process -PassThru "$env:JAVA_HOME_17_X64\bin\java.exe" -WorkingDirectory $dir -ArgumentList $o -RedirectStandardOutput out.txt -RedirectStandardError err.txt
