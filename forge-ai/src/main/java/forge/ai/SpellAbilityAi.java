@@ -137,7 +137,7 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
             }
         }
 
-        return con.areMet(sa);
+        return forge.ai.rival.Modes.areMet(con, sa);
     }
 
     /**
