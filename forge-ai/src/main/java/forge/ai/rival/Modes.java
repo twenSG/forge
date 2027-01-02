@@ -10,11 +10,15 @@ import forge.game.spellability.SpellAbilityCondition;
  * The condition then looks for the targets in the spell, does not find those of the mode, and is never met: the AI never cast these cards.
  */
 public final class Modes {
+    /** For a duel: the player with this name plays as before. */
+    private static final String BLIND = System.getProperty("rival.blind");
+
     private Modes() { }
 
     /** Whether the condition is met, for a mode that is not chosen yet with its own targets. */
     public static boolean areMet(final SpellAbilityCondition condition, final SpellAbility sa) {
-        if (sa instanceof AbilitySub && sa.usesTargeting() && sa.getParent() != null && sa.getParent().getApi() == ApiType.Charm && !isPart(sa)) {
+        if (sa instanceof AbilitySub && sa.usesTargeting() && sa.getParent() != null && sa.getParent().getApi() == ApiType.Charm && !isPart(sa)
+                && (BLIND == null || sa.getActivatingPlayer() == null || !BLIND.equals(sa.getActivatingPlayer().getLobbyPlayer().getName()))) {
             final AbilitySub mode = (AbilitySub) sa;
             final SpellAbility parent = mode.getParent();
             mode.setParent(null);
