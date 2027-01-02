@@ -1,4 +1,4 @@
-brain 1 2027-01-02-stable-2
+brain 1 Version 9 (2 January 2027)
 # --- dredgeplan
 # The plan of a player for LED Dredge. A dredger into the graveyard, then replace every draw; Therapies with the creatures that come
 # back; Dread Return for the kill or for more cards; and never dredge the whole library away.

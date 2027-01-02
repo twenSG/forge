@@ -35,8 +35,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir "$RUNNER_TEMP/out" && cp .github/brain/stable.txt .github/brain/test.txt "$RUNNER_TEMP/out/" && cd "$RUNNER_TEMP/out"
-          printf '%s\n' "The newest rules of the AI Rival. The apps read them when they start." > README.md
+          mkdir "$RUNNER_TEMP/out" && cp .github/brain/stable.txt .github/brain/test.txt "$RUNNER_TEMP/out/" && cp .github/brain/VERSIONS.md "$RUNNER_TEMP/out/README.md" && cd "$RUNNER_TEMP/out"
           git init -q -b rival-brain
           git add .
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Rules $(head -1 test.txt)"
