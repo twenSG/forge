@@ -846,7 +846,7 @@ public final class Rival {
     public static int manaScore(final Card c) {
         final String name = c.getName();
         if (!name.equals("Wasteland") && !name.equals("Strip Mine") && !name.equals("Ghost Quarter")) {
-            return 0;
+            return Abilities.manaScore(c);
         }
         final Player ai = c.getController();
         return ai != null && has("w") && plays(ai) && ai.getOpponents().getCardsIn(ZoneType.Battlefield).anyMatch(l -> l.getName().equals("Dark Depths"))

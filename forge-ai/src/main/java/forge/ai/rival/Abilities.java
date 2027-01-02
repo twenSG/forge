@@ -33,7 +33,15 @@ final class Abilities {
     /** The Elf that pays for the Symbiote, for the game thread that asks. */
     private static final ThreadLocal<Card> PAYS = new ThreadLocal<>();
 
+    /** While the Shepherd is paid: the lands pay, the Elves attack. */
+    private static final ThreadLocal<Boolean> LANDS_PAY = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
     private Abilities() { }
+
+    /** How much dearer the mana of this card is now. */
+    static int manaScore(final Card c) {
+        return LANDS_PAY.get() && c.isCreature() ? 200 : 0;
+    }
 
     private static SpellAbility ability(final Player ai, final String name, final ApiType api) {
         for (final Card c : ai.getCreaturesInPlay()) {
@@ -53,11 +61,13 @@ final class Abilities {
 
     static List<SpellAbility> change(final Player ai, final List<SpellAbility> chosen) {
         PAYS.remove();
+        LANDS_PAY.set(Boolean.FALSE);
         if (ai.getGame().isSimulationCopy() || ai.getSingleOpponent() == null) {
             return chosen;
         }
         final SpellAbility wins = shepherd(ai, chosen);
         if (wins != null) {
+            LANDS_PAY.set(Boolean.TRUE);
             return Collections.singletonList(wins);
         }
         final SpellAbility steals = voidwalker(ai);
