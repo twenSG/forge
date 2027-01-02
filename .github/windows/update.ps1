@@ -32,7 +32,7 @@ function Shot($n) {
 # the options go into the file of the launcher, as the app would start it
 $cfg = "$dir\app\Forge.cfg"
 Get-Content $cfg
-(Get-Content $cfg) -replace '^\[JavaOptions\]$', "[JavaOptions]`njava-options=-Dforge.app.number=1`njava-options=-Dforge.app.update=true" | Set-Content $cfg
+(Get-Content $cfg) -replace '^\[JavaOptions\]$', "[JavaOptions]`njava-options=-Dforge.app.number=1" | Set-Content $cfg
 if ($env:SHOW) { # with the messages of the app
     Copy-Item mesa\x64\*.dll "$env:JAVA_HOME_17_X64\bin"
     $o = @(Get-Content $cfg | Where-Object { $_ -like 'java-options=*' } | ForEach-Object { $_.Substring(13) }) + @("-Djpackage.app-path=$dir\Forge.exe", '-cp', "`"$dir\app\forge.jar`"", 'forge.app.Main')
@@ -43,6 +43,16 @@ if ($env:SHOW) { # with the messages of the app
     Get-Process java, Forge* -ErrorAction SilentlyContinue | Stop-Process -Force
     exit 0
 }
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public class Mouse { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, UIntPtr e); }
+"@
+function Click($x, $y) { # parts of the screen
+    $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    [Mouse]::SetCursorPos([int]($x * $b.Width), [int]($y * $b.Height)) | Out-Null; Start-Sleep -Milliseconds 300
+    [Mouse]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 120; [Mouse]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
+}
+$env:CI = $null
 $old = Start-Process -PassThru "$dir\Forge.exe" -WorkingDirectory $dir
 $done = $false
 foreach ($i in 1..36) {
@@ -50,7 +60,9 @@ foreach ($i in 1..36) {
     $now = @(Get-Process Forge -ErrorAction SilentlyContinue)
     $setup = @(Get-Process 'Forge-Rival-Windows-setup*' -ErrorAction SilentlyContinue)
     Write-Host "TEST $($i * 10) s: Forge $($now.Id -join ',') installer $($setup.Id -join ',') old $(Test-Path $mark) loaded $((Get-Item "$env:TEMP\Forge-Rival-Windows-setup.exe" -ErrorAction SilentlyContinue).Length)"
-    if ($i -in 3, 6, 12, 24, 36) { Shot $i }
+    if ($i -eq 5) { Shot $i; Click 0.957 0.899 } # Not Now: the index of pictures
+    if ($i -eq 7) { Shot $i; Click 0.043 0.899 } # Update now
+    if ($i -in 8, 10, 12, 16, 24, 36) { Shot $i }
     if (!(Test-Path $mark) -and !$setup -and $now -and !($now.Id -contains $old.Id)) { $done = $true; break }
 }
 Get-ChildItem "$env:APPDATA\Forge\*.log" | ForEach-Object { Write-Host "== $_"; Get-Content $_ -Tail 40 -ErrorAction SilentlyContinue }

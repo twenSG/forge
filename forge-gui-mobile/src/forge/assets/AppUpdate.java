@@ -102,7 +102,7 @@ public final class AppUpdate {
                     return;
                 }
                 if (TEST) {
-                    load(version);
+                    FThreads.invokeInEdtLater(() -> load(version));
                     return;
                 }
                 for (int i = 0; i < 60; i++) { //only on the home screen, never in a game
