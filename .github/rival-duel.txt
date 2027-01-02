@@ -1,5 +1,5 @@
 minutes=78
-seed=2940
+seed=2950
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Dbo3=true,-Dshow=4,-Dbrain=must,-Donly=Boros_Energy+Mardu_Energy+Izzet_Delver+Sneak_and_Show+Beanstalk_Control+Azorius_Tempo+Sewer-Cam_Combo+Aluren,-Drival.blind=A -Dfive=true,-Dbo3=true,-Dshow=4,-Dbrain=must,-Donly=Boros_Energy+Mardu_Energy+Izzet_Delver+Sneak_and_Show+Beanstalk_Control+Azorius_Tempo+Sewer-Cam_Combo+Aluren
+opts=-Dfive=true,-Dbo3=true,-Dshow=4,-Donly=Aluren+Beanstalk_Control,-Dbrain=must -Dfive=true,-Dbo3=true,-Dshow=4,-Donly=Aluren+Beanstalk_Control,-Dbrain=deadcards -Dfive=true,-Dbo3=true,-Dshow=4,-Donly=Lands+Eldrazi+Mystic_Forge_Combo+Sewer-Cam_Combo,-Dbrain=must -Dfive=true,-Dbo3=true,-Dshow=4,-Donly=Lands+Eldrazi+Mystic_Forge_Combo+Sewer-Cam_Combo,-Dbrain=deadcards
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
