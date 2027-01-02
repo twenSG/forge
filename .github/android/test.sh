@@ -20,6 +20,12 @@ alive() {
 adb root; sleep 3; adb wait-for-device
 adb shell wm size 1080x1920; adb shell wm density 400
 adb shell settings put system accelerometer_rotation 0
+# over the app that is out now: Android refuses a lower version code, as it did in the build of 1 January 2027
+if curl -fsSL --retry 3 -o out-now.apk "https://github.com/${GITHUB_REPOSITORY:-twenSG/forge-rival}/releases/download/android/forge-thor.apk"; then
+  adb install out-now.apk && { adb install -r "$app/forge-thor.apk" || fail "install over the old version"; adb uninstall $package; }
+fi
+code=$("$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/aapt" dump badging "$app/forge-thor.apk" | grep -oE "versionCode='[0-9]+'" | grep -oE "[0-9]+")
+echo "version code $code"; [ "$code" -gt 2027000000 ] || fail "version code $code is lower than that of an old version"
 adb install -g "$app/forge-thor.apk" || fail install
 adb shell appops set $package MANAGE_EXTERNAL_STORAGE allow
 
