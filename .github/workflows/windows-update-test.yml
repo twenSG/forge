@@ -1,0 +1,23 @@
+name: Test the Windows update
+
+# Installs the released app, lets it update itself without a question, and checks that the new one starts.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [rival]
+    paths: ['.github/workflows/windows-update-test.yml', '.github/windows/update.ps1']
+
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github
+      - name: Update
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github\windows\update.ps1
