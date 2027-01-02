@@ -1,5 +1,5 @@
 minutes=78
-seed=2950
+seed=2960
 jobs=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
-opts=-Dfive=true,-Dbo3=true,-Dshow=4,-Donly=Aluren+Beanstalk_Control,-Dbrain=must -Dfive=true,-Dbo3=true,-Dshow=4,-Donly=Aluren+Beanstalk_Control,-Dbrain=deadcards -Dfive=true,-Dbo3=true,-Dshow=4,-Donly=Lands+Eldrazi+Mystic_Forge_Combo+Sewer-Cam_Combo,-Dbrain=must -Dfive=true,-Dbo3=true,-Dshow=4,-Donly=Lands+Eldrazi+Mystic_Forge_Combo+Sewer-Cam_Combo,-Dbrain=deadcards
+opts=-Dfive=true,-Dshow=6,-Dbrain=carpet,-Donly=Elves,-Drival.not.Y=A -Dfive=true,-Dshow=6,-Dbrain=carpet,-Donly=Elves -Dfive=true,-Dshow=6,-Dbrain=carpet,-Donly=Elves,-Drival.not.Y=A -Dfive=true,-Dshow=6,-Dbrain=carpet,-Donly=Elves -Dfive=true,-Dshow=6,-Dbrain=carpet,-Donly=Hogaak_Tempo,-Drival.not.Y=A -Dfive=true,-Dshow=6,-Dbrain=carpet,-Donly=Hogaak_Tempo -Dfive=true,-Dshow=6,-Donly=Aluren,-Dbrain=must -Dfive=true,-Dshow=6,-Donly=Aluren,-Dbrain=carpet
 play=Rival Rival on Modern Pioneer Standard Pauper Vintage Legacy
