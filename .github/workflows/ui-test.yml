@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       shapes:
-        description: 'Only these: open closed thor'
-        default: 'open closed thor'
+        description: 'Only these: open closed'
+        default: 'open closed'
   push:
     branches: [master, rival]
     paths:
@@ -46,16 +46,15 @@ jobs:
         run: |
           OPENS=$(python3 -c "import re;print(re.search('<mandatory.java.args>(.*?)</',open('pom.xml').read())[1])")
           code=0
-          for shape in "open width=1734 height=1270" "closed width=764 height=1288" "thor width=1920 height=1080"; do
+          for shape in "open width=1734 height=1270" "closed width=764 height=1288"; do
             set -- $shape
             name=$1; shift
-            case " ${{ inputs.shapes || 'open closed thor' }} " in *" $name "*) ;; *) continue;; esac
+            case " ${{ inputs.shapes || 'open closed' }} " in *" $name "*) ;; *) continue;; esac
             export HOME="$RUNNER_TEMP/home-$name"
             mkdir -p "$HOME/.forge/preferences"
             printf 'UI_SELECTOR_MODE=Classic\nUI_LANGUAGE=en-US\n' > "$HOME/.forge/preferences/forge.preferences"
             for restart in false true; do
-              if [ $name = thor ] && [ $restart = true ]; then continue; fi
-              timeout 1200 xvfb-run -a -s "-screen 0 1920x1400x24" java $OPENS -Drestart=$restart -Dthor=$([ $name = thor ] && echo true) -Duser.home="$HOME" -Xmx4g \
+              timeout 1200 xvfb-run -a -s "-screen 0 1920x1400x24" java $OPENS -Drestart=$restart -Duser.home="$HOME" -Xmx4g \
                 -cp "$RUNNER_TEMP/classes:target/classes:$(cat "$RUNNER_TEMP/cp")" UiSmokeTest "$RUNNER_TEMP/shots/$name" "$@" >> "$RUNNER_TEMP/$name.log" 2>&1 || code=1
               # the app shows an error window for these and goes on
               ! grep -E "NullPointerException|ClassCastException|IndexOutOfBounds|ConcurrentModification" "$RUNNER_TEMP/$name.log" || code=1

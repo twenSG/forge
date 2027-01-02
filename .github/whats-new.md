@@ -4,7 +4,7 @@
 - Casts Pyroblast and Hydroblast correctly.
 
 **For players**
-- Settings > Update the app: looks for a new version. On Android and Windows the app gets it and opens the installer. On the iPhone it opens the page with the file.
+- Settings > Update the app: looks for a new version. On Windows the app gets it and installs it. On the iPhone it opens the page with the file.
 - After a game, the game log shows the hand of the AI at the end of each turn. Press Copy to Clipboard to send it.
 - Save code: if the paste does not work, the app now tries again and says what is wrong.
 

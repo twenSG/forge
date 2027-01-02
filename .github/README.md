@@ -10,9 +10,8 @@ Rival is an AI opponent for Magic: The Gathering that knows the metagame, plays 
 
 | Device | File | How to install |
 |---|---|---|
-| Windows | [forge-windows-setup.exe](https://github.com/twenSG/forge-rival/releases/tag/windows) | Open it. If Windows shows a blue warning: **More info > Run anyway** (the program has no paid signature). Java is included. |
-| Android, AYN Thor | [forge-thor.apk](https://github.com/twenSG/forge-rival/releases/tag/android) | Open it on the device. |
-| iPhone, iPad | [forge-ios-unsigned.ipa](https://github.com/twenSG/forge-rival/releases/tag/ios) | Install it with Sideloadly or AltStore and your own Apple account. With a free account, sign it again every 7 days. |
+| Windows | [Forge-Rival-Windows-setup.exe](https://github.com/twenSG/forge-rival/releases/latest) | Open it. If Windows shows a blue warning: **More info > Run anyway** (the program has no paid signature). Java is included. |
+| iPhone, iPad | [Forge-Rival-iPhone-unsigned.ipa](https://github.com/twenSG/forge-rival/releases/latest) | Install it with Sideloadly or AltStore and your own Apple account. With a free account, sign it again every 7 days. |
 
 Install a new version on top of the old one. If you delete the app first, your decks and results are lost.
 
@@ -74,11 +73,12 @@ These numbers say nothing about games against people. Many other rules make the 
 
 - Weekly tournaments and leagues against real metagame decks
 - A results page with your record for each deck
-- Two screens and controller buttons on the AYN Thor, and full screens on the iPhone Duo
+- Full screens on the iPhone Duo
+- **Settings > Update the app**: on Windows the app installs the new version by itself, on the iPhone it opens the page with the file
 
 ## Build it yourself
 
-Run one of these under **Actions** in your own fork: *Build Windows app*, *Build Android app* or *Build iOS IPA*. No Mac is needed. *Rival against another AI* plays the test games.
+Run one of these under **Actions** in your own fork: *Build Windows app* or *Build iOS IPA*. No Mac is needed. *Rival against another AI* plays the test games.
 
 The code of Rival is in [`forge-ai/src/main/java/forge/ai/rival`](../forge-ai/src/main/java/forge/ai/rival). All else about Forge is in the [original README](../README.md).
 
